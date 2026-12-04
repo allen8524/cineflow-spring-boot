@@ -8,35 +8,28 @@
     <link rel="stylesheet" th:href="@{/css/plugins.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-view.css}">
 </head>
-<body class="cf-editorial">
+<body class="cf-editorial cf-reel">
 <header th:replace="~{fragments/site-layout :: siteHeader('home')}"></header>
 <main class="cf-home" id="main-content" tabindex="-1">
-    <h1 class="cf-sr">CineFlow 영화와 예매</h1>
-
-    <section class="cf-feature-strip cf-shell" aria-labelledby="cf-feature-title">
-        <div class="cf-section-head cf-section-head--compact">
-            <div><h2 id="cf-feature-title">추천 영화</h2></div>
-            <div class="cf-rail-actions" aria-label="추천 영화 목록 이동" hidden>
-                <button type="button" data-rail-direction="-1" aria-label="이전 추천 영화" aria-controls="cf-feature-rail">‹</button>
-                <button type="button" data-rail-direction="1" aria-label="다음 추천 영화" aria-controls="cf-feature-rail">›</button>
+    <section class="cf-opening cf-shell" aria-labelledby="cf-opening-title">
+        <div class="cf-opening__intro">
+            <p class="cf-opening__eyebrow">영화와 예매</p>
+            <h1 id="cf-opening-title">보고 싶은 영화,<br>가고 싶은 극장.</h1>
+            <p>상영 중인 영화부터 개봉 예정작까지 둘러보고 좌석을 골라보세요.</p>
+            <div class="cf-opening__actions">
+                <a class="cf-button cf-button--red" th:href="@{/booking}">상영시간표 보기</a>
+                <a class="cf-button cf-opening__secondary" href="#now-playing">현재 상영작</a>
             </div>
         </div>
-        <div class="cf-feature-rail" id="cf-feature-rail" role="region" aria-label="추천 영화 목록" tabindex="0"
-             th:if="${!#lists.isEmpty(heroMovies)}">
-            <a class="cf-pick" th:each="movie, stat : ${heroMovies}" th:href="@{/movies/{id}(id=${movie.detailRouteId})}">
-                <img th:if="${movie.backdropImageUrl != null and !#strings.isEmpty(movie.backdropImageUrl) and !#strings.endsWith(movie.backdropImageUrl, '/movie-single.jpg')}"
-                     th:src="@{${movie.backdropImageUrl}}" alt="" width="560" height="380" th:loading="${stat.first ? 'eager' : 'lazy'}"
-                     onerror="this.hidden=true">
-                <div class="cf-pick__copy">
-                    <span th:text="${movie.statusLabel}">현재 상영작</span>
-                    <strong th:text="${movie.titleText}">영화 제목</strong>
-                    <small th:text="${movie.genreText + ' · ' + movie.runningTimeText}">장르 · 상영시간</small>
-                </div>
-                <span class="cf-pick__arrow" aria-hidden="true">↗</span>
-            </a>
-        </div>
-        <p class="cf-empty" th:if="${#lists.isEmpty(heroMovies)}">추천작을 준비 중이에요. 아래 영화 목록에서 다른 작품을 확인해 보세요.</p>
+        <a class="cf-opening__film" th:if="${!#lists.isEmpty(heroMovies)}" th:with="featured=${heroMovies[0]}"
+           th:href="@{/movies/{id}(id=${featured.detailRouteId})}">
+            <img th:src="@{${featured.posterImageUrl}}" alt="" width="160" height="240"
+                 th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
+            <span><small th:text="${featured.statusLabel}">현재 상영작</small><strong th:text="${featured.titleText}">추천 영화</strong>
+                <span>영화 상세 보기 <span aria-hidden="true">↗</span></span></span>
+        </a>
     </section>
 
     <section class="cf-program cf-shell" id="now-playing" aria-labelledby="cf-playing">
@@ -86,6 +79,31 @@
             </div>
             <p class="cf-empty" th:if="${#lists.isEmpty(comingSoonMovies)}">개봉 예정작을 준비 중이에요.</p>
         </section>
+    </section>
+
+    <section class="cf-feature-strip cf-shell" aria-labelledby="cf-feature-title">
+        <div class="cf-section-head cf-section-head--compact">
+            <div><h2 id="cf-feature-title">추천 영화</h2></div>
+            <div class="cf-rail-actions" aria-label="추천 영화 목록 이동" hidden>
+                <button type="button" data-rail-direction="-1" aria-label="이전 추천 영화" aria-controls="cf-feature-rail">‹</button>
+                <button type="button" data-rail-direction="1" aria-label="다음 추천 영화" aria-controls="cf-feature-rail">›</button>
+            </div>
+        </div>
+        <div class="cf-feature-rail" id="cf-feature-rail" role="region" aria-label="추천 영화 목록" tabindex="0"
+             th:if="${!#lists.isEmpty(heroMovies)}">
+            <a class="cf-pick" th:each="movie, stat : ${heroMovies}" th:href="@{/movies/{id}(id=${movie.detailRouteId})}">
+                <img th:if="${movie.backdropImageUrl != null and !#strings.isEmpty(movie.backdropImageUrl) and !#strings.endsWith(movie.backdropImageUrl, '/movie-single.jpg')}"
+                     th:src="@{${movie.backdropImageUrl}}" alt="" width="560" height="380" th:loading="${stat.first ? 'eager' : 'lazy'}"
+                     onerror="this.hidden=true">
+                <div class="cf-pick__copy">
+                    <span th:text="${movie.statusLabel}">현재 상영작</span>
+                    <strong th:text="${movie.titleText}">영화 제목</strong>
+                    <small th:text="${movie.genreText + ' · ' + movie.runningTimeText}">장르 · 상영시간</small>
+                </div>
+                <span class="cf-pick__arrow" aria-hidden="true">↗</span>
+            </a>
+        </div>
+        <p class="cf-empty" th:if="${#lists.isEmpty(heroMovies)}">추천작을 준비 중이에요. 아래 영화 목록에서 다른 작품을 확인해 보세요.</p>
     </section>
 
     <section class="cf-showtime" aria-labelledby="cf-showtime-title">

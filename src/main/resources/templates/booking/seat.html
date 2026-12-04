@@ -6,13 +6,13 @@
     <meta name="description" content="CineFlow 좌석 선택">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="format-detection" content="telephone-no">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Dosis:400,700,500|Nunito:300,400,600"/>
     <link rel="stylesheet" th:href="@{/css/plugins.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-view.css}">
 </head>
-<body class="cf-editorial">
+<body class="cf-editorial cf-checkout">
 <header th:replace="~{fragments/site-layout :: siteHeader('booking')}"></header>
 
 <main class="cinema-page booking-page booking-seat-page" id="main-content" tabindex="-1">
@@ -20,7 +20,6 @@
         <div class="container">
             <ul class="cinema-breadcrumb">
                 <li><a th:href="@{/}">홈</a></li>
-                <li><a th:href="@{/booking}">예매</a></li>
                 <li><a th:href="@{/booking}">빠른예매</a></li>
                 <li>좌석 선택</li>
             </ul>
@@ -32,11 +31,11 @@
                 </div>
             </div>
 
-            <ol class="booking-stepper">
-                <li><span>01</span><strong>상영정보</strong></li>
-                <li class="is-active" aria-current="step"><span>02</span><strong>인원 · 좌석</strong></li>
-                <li><span>03</span><strong>결제</strong></li>
-                <li><span>04</span><strong>완료</strong></li>
+            <ol class="booking-stepper" aria-label="예매 진행">
+                <li><span>1</span><strong>상영 선택</strong></li>
+                <li class="is-active" aria-current="step"><span>2</span><strong>좌석 선택</strong></li>
+                <li><span>3</span><strong>결제</strong></li>
+                <li><span>4</span><strong>완료</strong></li>
             </ol>
         </div>
     </section>
@@ -63,7 +62,7 @@
                         <div>
                             <h2>현재 상영 정보</h2>
                         </div>
-                        <span class="summary-chip">좌석 선택 진행 중</span>
+
                     </div>
                     <div class="screening-summary-grid">
                         <div class="summary-movie-group">
@@ -98,7 +97,7 @@
                         <article class="booking-panel seat-select-panel seat-select-panel--people">
                             <div class="panel-head">
                                 <div>
-                                    <h2>인원 선택</h2>
+                                    <h2>관람 인원</h2>
                                 </div>
                                 <p id="people-count-note" class="seat-panel-meta" aria-live="polite" aria-atomic="true">총 1명 | 선택 좌석 0석</p>
                             </div>
@@ -143,7 +142,7 @@
                         <article class="booking-panel seat-map-panel">
                             <div class="panel-head">
                                 <div>
-                                    <h2>좌석 선택</h2>
+                                    <h2>좌석 배치도</h2>
                                 </div>
                             </div>
                             <div class="seat-legend" aria-label="좌석 범례">
@@ -214,7 +213,7 @@
                             </ul>
                         </div>
                         <div class="summary-cta">
-                            <button type="submit" class="hero-btn primary">결제 페이지로</button>
+                            <button type="submit" class="hero-btn primary">결제 단계로</button>
                             <a th:href="@{/booking(movieId=${selectedSchedule.movieId}, theaterId=${selectedSchedule.theaterId}, date=${selectedSchedule.showDate}, scheduleId=${selectedSchedule.scheduleId})}" class="hero-btn secondary">상영시간표로 돌아가기</a>
                         </div>
                         <div class="seat-summary-links">

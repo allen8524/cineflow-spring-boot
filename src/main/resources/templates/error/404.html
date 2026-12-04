@@ -1,36 +1,28 @@
 <!DOCTYPE html>
-<html lang="ko" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
-    <title>CineFlow | 페이지를 찾을 수 없음</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="format-detection" content="telephone=no">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Dosis:400,700,500|Nunito:300,400,600"/>
-    <link rel="stylesheet" th:href="@{/css/plugins.css}">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <title>CineFlow | 페이지를 찾을 수 없음</title>
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-service-pages.css}">
 </head>
-<body class="cf-editorial">
-<a class="cf-skip-link" href="#main-content">본문 바로가기</a>
-<main class="page-single-2 cinema-error-page" id="main-content" tabindex="-1">
-    <div class="container">
-        <div class="row">
-            <div class="middle-content">
-                <a th:href="@{/}">
-                    <img class="md-logo" th:src="@{/images/logo1.png}" alt="CineFlow 로고">
-                </a>
-                <p class="cinema-error-code" aria-hidden="true">404</p>
-                <h1>페이지를 찾을 수 없습니다</h1>
-                <p class="describe">요청하신 페이지가 존재하지 않거나 이동되었습니다.</p>
-                <div class="error-page-actions">
-                    <a th:href="@{/}" class="redbtn">메인으로 이동</a>
-                    <a th:href="@{/movies}" class="redbtn">전체 영화 보기</a>
-                    <a th:href="@{/booking}" class="redbtn">빠른예매</a>
-                </div>
-            </div>
+<body class="cf-editorial cf-service">
+<header th:replace="~{fragments/site-layout :: siteHeader('')}"></header>
+<main class="svc-shell svc-auth" id="main-content" tabindex="-1">
+    <section class="svc-box svc-recovery" aria-labelledby="svc-not-found-title">
+        <span class="svc-code" aria-hidden="true">404</span>
+        <h1 id="svc-not-found-title">페이지를 찾을 수 없어요</h1>
+        <p>주소가 바뀌었거나 페이지가 없어졌을 수 있어요.</p>
+        <div class="svc-recovery-actions">
+            <a class="svc-button svc-button--primary" th:href="@{/}">홈으로 가기</a>
+            <a class="svc-button" th:href="@{/movies}">전체 영화</a>
+            <a class="svc-button" th:href="@{/booking}">빠른예매</a>
         </div>
-    </div>
+    </section>
 </main>
+<footer th:replace="~{fragments/site-layout :: siteFooter}"></footer>
 </body>
 </html>

@@ -6,13 +6,13 @@
     <meta name="description" content="CineFlow 예매 완료">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="format-detection" content="telephone-no">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Dosis:400,700,500|Nunito:300,400,600"/>
     <link rel="stylesheet" th:href="@{/css/plugins.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-view.css}">
 </head>
-<body class="cf-editorial">
+<body class="cf-editorial cf-checkout">
 <header th:replace="~{fragments/site-layout :: siteHeader('booking')}"></header>
 
 <main class="cinema-page booking-page booking-complete-page" id="main-content" tabindex="-1">
@@ -20,7 +20,6 @@
         <div class="container">
             <ul class="cinema-breadcrumb">
                 <li><a th:href="@{/}">홈</a></li>
-                <li><a th:href="@{/booking}">예매</a></li>
                 <li><a th:href="@{/booking/history}">예매내역</a></li>
                 <li>예매 상세</li>
             </ul>
@@ -32,11 +31,11 @@
                 </div>
             </div>
 
-            <ol class="booking-stepper" th:if="${booking != null and !booking.canceled}">
-                <li><span>01</span><strong>상영정보</strong></li>
-                <li><span>02</span><strong>인원 · 좌석</strong></li>
-                <li><span>03</span><strong>결제</strong></li>
-                <li class="is-active" aria-current="step"><span>04</span><strong>완료</strong></li>
+            <ol class="booking-stepper" aria-label="예매 진행" th:if="${booking != null and !booking.canceled}">
+                <li><span>1</span><strong>상영 선택</strong></li>
+                <li><span>2</span><strong>좌석 선택</strong></li>
+                <li><span>3</span><strong>결제</strong></li>
+                <li class="is-active" aria-current="step"><span>4</span><strong>완료</strong></li>
             </ol>
         </div>
     </section>
@@ -183,7 +182,7 @@
                         <article class="booking-panel complete-cta-card">
                             <div class="panel-head">
                                 <div>
-                                    <h2>다음 단계</h2>
+                                    <h2>예매 관리</h2>
                                 </div>
                             </div>
                             <div class="summary-cta complete-cta-grid">

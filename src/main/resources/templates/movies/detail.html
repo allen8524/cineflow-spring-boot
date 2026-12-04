@@ -6,13 +6,13 @@
     <meta name="description" content="TMDB 영화 상세 정보를 기준으로 보여주는 CineFlow 영화 상세 페이지">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="format-detection" content="telephone=no">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Dosis:400,700,500|Nunito:300,400,600" />
     <link rel="stylesheet" th:href="@{/css/plugins.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-view.css}">
 </head>
-<body class="cf-editorial">
+<body class="cf-editorial cf-movie-profile">
 <header th:replace="~{fragments/site-layout :: siteHeader('movies')}"></header>
 
 <main class="cinema-page storefront-detail-page" th:with="hasShowtime=${movie.bookable and nextSchedule != null}"
@@ -60,7 +60,7 @@
                             <span th:text="${movie.genreText}">장르 미정</span>
                         </li>
                         <li>
-                            <strong>러닝타임</strong>
+                            <strong>상영시간</strong>
                             <span th:text="${movie.runningTimeText}">시간 미정</span>
                         </li>
                         <li>
@@ -78,7 +78,7 @@
                         <div class="detail-action-main">
                             <a th:if="${hasShowtime}"
                                th:href="@{/booking(movieId=${movie.bookingMovieId})}"
-                               class="hero-btn primary">예매하기</a>
+                               class="hero-btn primary">전체 상영시간표</a>
                             <a th:unless="${hasShowtime}"
                                th:href="@{/#now-playing}"
                                class="hero-btn secondary">현재 상영작 보기</a>
@@ -92,24 +92,24 @@
 
                 <aside class="detail-booking-sticky detail-hero-booking"
                        th:if="${hasShowtime}">
-                    <h3>예매 요약</h3>
+                    <h3>가장 가까운 회차</h3>
                     <ul class="detail-booking-list">
                         <li>
-                            <span>추천 극장</span>
+                            <span>극장</span>
                             <strong th:text="${nextSchedule.theaterName}">CineFlow 강남</strong>
                         </li>
                         <li>
-                            <span>추천 날짜</span>
+                            <span>관람일</span>
                             <strong th:text="${#temporals.format(nextSchedule.showDate, 'yyyy.MM.dd (E)')}">2026.04.05 (토)</strong>
                         </li>
                         <li>
-                            <span>추천 시간</span>
+                            <span>시작 · 종료</span>
                             <strong th:text="${#temporals.format(nextSchedule.startTime, 'HH:mm') + ' ~ ' + #temporals.format(nextSchedule.endTime, 'HH:mm')}">19:40 ~ 21:52</strong>
                         </li>
                     </ul>
 
                     <a th:href="@{/booking(movieId=${movie.bookingMovieId}, theaterId=${nextSchedule.theaterId}, date=${nextSchedule.showDate}, scheduleId=${nextSchedule.scheduleId})}"
-                       class="hero-btn secondary detail-showtime-action">이 회차 예매</a>
+                       class="hero-btn primary detail-showtime-action">이 회차 예매</a>
                 </aside>
             </div>
         </div>
