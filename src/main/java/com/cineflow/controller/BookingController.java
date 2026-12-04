@@ -325,7 +325,7 @@ public class BookingController {
                     : bookingService.getAccessibleBookingByCodeOrLatest(null, currentUser);
             historyModeLabel = currentUser.getName() + "님의 예매내역";
             model.addAttribute("guestLookupMode", false);
-        } else if (StringUtils.hasText(bookingCode)) {
+        } else if (StringUtils.hasText(bookingCode) && StringUtils.hasText(customerPhone)) {
             Booking guestBooking = bookingService.findAccessibleBookingByCode(bookingCode, null)
                     .filter(booking -> matchesCustomerPhone(booking, customerPhone))
                     .orElse(null);

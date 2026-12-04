@@ -1,124 +1,100 @@
 <!DOCTYPE html>
-<html lang="ko" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>CineFlow | 관리자 상영일정 관리</title>
+    <title>CineFlow | 상영일정 관리</title>
     <meta charset="UTF-8">
-    <meta name="description" content="CineFlow 관리자 상영일정 관리">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="format-detection" content="telephone-no">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Dosis:400,700,500|Nunito:300,400,600"/>
-    <link rel="stylesheet" th:href="@{/css/plugins.css}">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-    <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-ops-dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-ops-pages.css}">
 </head>
-<body>
-<div class="topbar-cinema">
-    <div class="container">
-        <div class="topbar-wrap">
-            <p class="topbar-msg">상영일정을 관리하고 좌석 재고와 점유 현황을 한 화면에서 확인할 수 있습니다.</p>
-            <ul th:replace="~{fragments/auth-menu :: adminTopbarLinks}"></ul>
+<body class="ops-dashboard ops-management ops-schedules">
+<a class="ops-skip" href="#main-content">본문 바로가기</a>
+<div class="ops-frame">
+    <aside th:replace="~{fragments/admin-shell :: sidebar('schedules')}"></aside>
+<main class="ops-main" id="main-content" tabindex="-1">
+    <header class="ops-heading">
+        <div>
+            <h1>상영일정 관리</h1>
+            <p>영화, 극장, 날짜로 상영 회차를 조회합니다.</p>
         </div>
-    </div>
+        <a class="ops-button" th:href="@{/admin/schedules/new}">회차 등록</a>
+    </header>
+        <div th:if="${successMessage}" class="booking-feedback-banner is-success" role="status">
+            <strong>처리가 완료되었습니다.</strong>
+            <span th:text="${successMessage}">상영일정 정보가 반영되었습니다.</span>
+        </div>
+        <div th:if="${errorMessage}" class="booking-feedback-banner" role="alert">
+            <strong>작업을 진행하지 못했습니다.</strong>
+            <span th:text="${errorMessage}">요청 내용을 다시 확인해주세요.</span>
+        </div>
+
+        <article class="booking-panel admin-section">
+            <div class="panel-head">
+                <h2>필터</h2>
+
+            </div>
+            <form class="admin-filter-form" th:action="@{/admin/schedules}" method="get">
+                <label class="admin-filter-field"><span>영화</span><select name="movieId">
+                    <option value="">전체 영화</option>
+                    <option th:each="movie : ${movies}" th:value="${movie.id}" th:text="${movie.title}" th:selected="${selectedMovieId == movie.id}">영화 제목</option>
+                </select></label>
+                <label class="admin-filter-field"><span>극장</span><select name="theaterId">
+                    <option value="">전체 극장</option>
+                    <option th:each="theater : ${theaters}" th:value="${theater.id}" th:text="${theater.name}" th:selected="${selectedTheaterId == theater.id}">CineFlow 강남</option>
+                </select></label>
+                <label class="admin-filter-field"><span>상영 날짜</span><input type="date" name="date" th:value="${selectedDate}"></label>
+                <div class="admin-filter-actions"><button type="submit">조회</button><a class="detail-link" th:href="@{/admin/schedules}">초기화</a></div>
+            </form>
+        </article>
+
+        <article class="booking-panel admin-section">
+            <div class="panel-head">
+                <h2>상영일정 목록</h2>
+                <span class="input-help" th:text="${#lists.size(schedules) + '건'}">0건</span>
+            </div>
+            <div class="admin-table-wrap" tabindex="0" role="region" aria-label="관리 목록">
+                <table class="admin-table" role="table">
+                    <thead role="rowgroup">
+                    <tr role="row">
+                        <th role="columnheader" scope="col">영화</th>
+                        <th role="columnheader" scope="col">극장</th>
+                        <th role="columnheader" scope="col">상영관</th>
+                        <th role="columnheader" scope="col">시작</th>
+                        <th role="columnheader" scope="col">종료</th>
+                        <th role="columnheader" scope="col">잔여 좌석</th>
+                        <th role="columnheader" scope="col">총 좌석</th>
+                        <th role="columnheader" scope="col">점유율</th>
+                        <th role="columnheader" scope="col">관리</th>
+                    </tr>
+                    </thead>
+                    <tbody role="rowgroup">
+                    <tr role="row" th:each="schedule : ${schedules}">
+                        <td role="cell" data-label="영화" th:text="${schedule.movieTitle != null && !schedule.movieTitle.isBlank() ? schedule.movieTitle : '영화 정보 없음'}">영화 제목</td>
+                        <td role="cell" data-label="극장" th:text="${schedule.theaterName != null && !schedule.theaterName.isBlank() ? schedule.theaterName : '극장 정보 없음'}">CineFlow 강남</td>
+                        <td role="cell" data-label="상영관" th:text="${(schedule.screenName != null ? schedule.screenName : '상영관 정보 없음') + ' (' + (schedule.screenType != null ? schedule.screenType : '-') + ')'}">1관 (IMAX)</td>
+                        <td role="cell" data-label="시작" th:text="${schedule.startTime != null ? #temporals.format(schedule.startTime, 'yyyy.MM.dd HH:mm') : '-'}">2026.04.04 19:40</td>
+                        <td role="cell" data-label="종료" th:text="${schedule.endTime != null ? #temporals.format(schedule.endTime, 'yyyy.MM.dd HH:mm') : '-'}">2026.04.04 21:40</td>
+                        <td role="cell" data-label="잔여 좌석" th:text="${schedule.availableSeats + '석'}">67석</td>
+                        <td role="cell" data-label="총 좌석" th:text="${schedule.totalSeats + '석'}">120석</td>
+                        <td role="cell" data-label="점유율" th:text="${schedule.occupancyRate + '%'}">44%</td>
+                        <td role="cell" data-label="관리" class="admin-actions admin-actions--stack">
+                            <a th:href="@{/admin/schedules/{id}(id=${schedule.scheduleId})}" class="detail-link">상세</a>
+                            <a th:href="@{/admin/schedules/{id}/edit(id=${schedule.scheduleId})}" class="detail-link">수정</a>
+                            <form th:action="@{/admin/schedules/{id}/delete(id=${schedule.scheduleId})}" method="post" class="inline-post-form">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <button type="submit" class="hero-btn secondary admin-action-btn">비활성화</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr role="row" th:if="${#lists.isEmpty(schedules)}">
+                        <td role="cell" colspan="9">현재 조건에 맞는 상영일정이 없습니다.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+</main>
 </div>
 
-<main class="cinema-page admin-page">
-    <section class="cinema-page-hero admin-hero">
-        <div class="container">
-            <ul class="cinema-breadcrumb">
-                <li><a th:href="@{/admin}">관리자</a></li>
-                <li>상영일정</li>
-            </ul>
-            <h1>상영일정 관리</h1>
-            <p>영화, 극장, 날짜 기준으로 회차를 조회하고 상세 화면에서 좌석 점유 현황까지 확인할 수 있습니다.</p>
-            <div class="admin-subnav">
-                <a th:href="@{/admin}">대시보드</a>
-                <a th:href="@{/admin/movies}">영화</a>
-                <a th:href="@{/admin/theaters}">극장</a>
-                <a th:href="@{/admin/screens}">상영관</a>
-                <a th:href="@{/admin/schedules}" class="is-active">상영일정</a>
-                <a th:href="@{/admin/bookings}">예매 현황</a>
-            </div>
-        </div>
-    </section>
-
-    <section class="cinema-page-body admin-body">
-        <div class="container">
-            <div th:if="${successMessage}" class="booking-feedback-banner is-success">
-                <strong>처리가 완료되었습니다.</strong>
-                <span th:text="${successMessage}">상영일정 정보가 반영되었습니다.</span>
-            </div>
-            <div th:if="${errorMessage}" class="booking-feedback-banner">
-                <strong>작업을 진행하지 못했습니다.</strong>
-                <span th:text="${errorMessage}">요청 내용을 다시 확인해주세요.</span>
-            </div>
-
-            <article class="booking-panel admin-section">
-                <div class="panel-head">
-                    <h2>필터</h2>
-                    <a th:href="@{/admin/schedules/new}" class="detail-link">상영일정 등록</a>
-                </div>
-                <form class="admin-filter-form" th:action="@{/admin/schedules}" method="get">
-                    <select name="movieId" aria-label="영화">
-                        <option value="">전체 영화</option>
-                        <option th:each="movie : ${movies}" th:value="${movie.id}" th:text="${movie.title}" th:selected="${selectedMovieId == movie.id}">영화 제목</option>
-                    </select>
-                    <select name="theaterId" aria-label="극장">
-                        <option value="">전체 극장</option>
-                        <option th:each="theater : ${theaters}" th:value="${theater.id}" th:text="${theater.name}" th:selected="${selectedTheaterId == theater.id}">CineFlow 강남</option>
-                    </select>
-                    <input type="date" name="date" aria-label="상영 날짜" th:value="${selectedDate}">
-                    <button type="submit">조회</button>
-                </form>
-            </article>
-
-            <article class="booking-panel admin-section">
-                <div class="panel-head">
-                    <h2>상영일정 목록</h2>
-                    <span class="input-help" th:text="${#lists.size(schedules) + '건'}">0건</span>
-                </div>
-                <div class="admin-table-wrap">
-                    <table class="admin-table">
-                        <thead>
-                        <tr>
-                            <th>영화</th>
-                            <th>극장</th>
-                            <th>상영관</th>
-                            <th>시작</th>
-                            <th>종료</th>
-                            <th>잔여 좌석</th>
-                            <th>총 좌석</th>
-                            <th>점유율</th>
-                            <th>관리</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="schedule : ${schedules}">
-                            <td th:text="${schedule.movieTitle != null && !schedule.movieTitle.isBlank() ? schedule.movieTitle : '영화 정보 없음'}">영화 제목</td>
-                            <td th:text="${schedule.theaterName != null && !schedule.theaterName.isBlank() ? schedule.theaterName : '극장 정보 없음'}">CineFlow 강남</td>
-                            <td th:text="${(schedule.screenName != null ? schedule.screenName : '상영관 정보 없음') + ' (' + (schedule.screenType != null ? schedule.screenType : '-') + ')'}">1관 (IMAX)</td>
-                            <td th:text="${schedule.startTime != null ? #temporals.format(schedule.startTime, 'yyyy.MM.dd HH:mm') : '-'}">2026.04.04 19:40</td>
-                            <td th:text="${schedule.endTime != null ? #temporals.format(schedule.endTime, 'yyyy.MM.dd HH:mm') : '-'}">2026.04.04 21:40</td>
-                            <td th:text="${schedule.availableSeats + '석'}">67석</td>
-                            <td th:text="${schedule.totalSeats + '석'}">120석</td>
-                            <td th:text="${schedule.occupancyRate + '%'}">44%</td>
-                            <td class="admin-actions admin-actions--stack">
-                                <a th:href="@{/admin/schedules/{id}(id=${schedule.scheduleId})}" class="detail-link">상세</a>
-                                <a th:href="@{/admin/schedules/{id}/edit(id=${schedule.scheduleId})}" class="detail-link">수정</a>
-                                <form th:action="@{/admin/schedules/{id}/delete(id=${schedule.scheduleId})}" method="post" class="inline-post-form">
-                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                                    <button type="submit" class="hero-btn secondary admin-action-btn">비활성화</button>
-                                </form>
-                            </td>
-                        </tr>
-                        <tr th:if="${#lists.isEmpty(schedules)}">
-                            <td colspan="9">현재 조건에 맞는 상영일정이 없습니다.</td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </article>
-        </div>
-    </section>
-</main>
 </body>
 </html>

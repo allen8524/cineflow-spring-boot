@@ -20,7 +20,7 @@ public class TmdbClient {
 
     private static final String DEFAULT_POSTER_SIZE = "w500";
     private static final String DEFAULT_BACKDROP_SIZE = "w1280";
-    private static final String TMDB_SETUP_GUIDE = "TMDB integration is not configured. Check tmdb.base-url and set TMDB_BEARER_TOKEN to enable admin TMDB search.";
+    private static final String TMDB_SETUP_GUIDE = "TMDB 영화 검색을 사용하려면 TMDB_API_KEY 또는 TMDB_BEARER_TOKEN을 설정하세요.";
     private static final String TMDB_NETWORK_ERROR = "TMDB request failed because the TMDB server could not be reached. Please try again later.";
     private static final String TMDB_SEARCH_FAILURE = "TMDB movie search request failed. Please try again later.";
     private static final String TMDB_DETAIL_FAILURE = "TMDB movie detail request failed. Please try again later.";
@@ -33,7 +33,7 @@ public class TmdbClient {
 
     public boolean isConfigured() {
         return StringUtils.hasText(tmdbProperties.resolveBaseUrl())
-                && StringUtils.hasText(tmdbProperties.resolveBearerToken());
+                && (tmdbProperties.resolveBearerToken() != null || tmdbProperties.resolveApiKey() != null);
     }
 
     public TmdbMovieSearchResponseDto searchMovies(String query) {
@@ -49,9 +49,7 @@ public class TmdbClient {
                     .headers(this::applyAuthorization)
                     .retrieve()
                     .onStatus(HttpStatusCode::isError, (request, clientResponse) -> {
-                        throw TmdbClientException.upstream(
-                                TMDB_SEARCH_FAILURE + " status=" + clientResponse.getStatusCode().value()
-                        );
+                        throw upstreamFailure(TMDB_SEARCH_FAILURE, clientResponse.getStatusCode());
                     })
                     .body(TmdbMovieSearchResponseDto.class);
 
@@ -59,8 +57,8 @@ public class TmdbClient {
         } catch (TmdbClientException exception) {
             throw exception;
         } catch (RestClientException exception) {
-            log.warn("TMDB movie search request failed. query={}", query, exception);
-            throw TmdbClientException.network(TMDB_NETWORK_ERROR, exception);
+            log.warn("TMDB movie search request failed. Exception type: {}", exception.getClass().getSimpleName());
+            throw TmdbClientException.network(TMDB_NETWORK_ERROR, null);
         }
     }
 
@@ -97,9 +95,7 @@ public class TmdbClient {
                     .headers(this::applyAuthorization)
                     .retrieve()
                     .onStatus(HttpStatusCode::isError, (request, clientResponse) -> {
-                        throw TmdbClientException.upstream(
-                                TMDB_DETAIL_FAILURE + " status=" + clientResponse.getStatusCode().value()
-                        );
+                        throw upstreamFailure(TMDB_DETAIL_FAILURE, clientResponse.getStatusCode());
                     })
                     .body(TmdbMovieDetailDto.class);
 
@@ -110,8 +106,8 @@ public class TmdbClient {
         } catch (TmdbClientException exception) {
             throw exception;
         } catch (RestClientException exception) {
-            log.warn("TMDB movie detail request failed. movieId={}", movieId, exception);
-            throw TmdbClientException.network(TMDB_NETWORK_ERROR, exception);
+            log.warn("TMDB movie detail request failed. Exception type: {}", exception.getClass().getSimpleName());
+            throw TmdbClientException.network(TMDB_NETWORK_ERROR, null);
         }
     }
 
@@ -124,7 +120,7 @@ public class TmdbClient {
     }
 
     private java.net.URI buildSearchUri(UriBuilder uriBuilder, String query) {
-        return uriBuilder
+        return withApiKey(uriBuilder)
                 .path("/search/movie")
                 .queryParam("language", tmdbProperties.resolveLanguage())
                 .queryParam("query", query)
@@ -140,9 +136,7 @@ public class TmdbClient {
                     .headers(this::applyAuthorization)
                     .retrieve()
                     .onStatus(HttpStatusCode::isError, (request, clientResponse) -> {
-                        throw TmdbClientException.upstream(
-                                TMDB_LIST_FAILURE + " status=" + clientResponse.getStatusCode().value()
-                        );
+                        throw upstreamFailure(TMDB_LIST_FAILURE, clientResponse.getStatusCode());
                     })
                     .body(TmdbMovieSearchResponseDto.class);
 
@@ -150,13 +144,13 @@ public class TmdbClient {
         } catch (TmdbClientException exception) {
             throw exception;
         } catch (RestClientException exception) {
-            log.warn("TMDB movie list request failed. path={}", path, exception);
-            throw TmdbClientException.network(TMDB_NETWORK_ERROR, exception);
+            log.warn("TMDB movie list request failed. Exception type: {}", exception.getClass().getSimpleName());
+            throw TmdbClientException.network(TMDB_NETWORK_ERROR, null);
         }
     }
 
     private java.net.URI buildListUri(UriBuilder uriBuilder, String path) {
-        return uriBuilder
+        return withApiKey(uriBuilder)
                 .path(path)
                 .queryParam("language", tmdbProperties.resolveLanguage())
                 .queryParam("page", DEFAULT_LIST_PAGE)
@@ -164,7 +158,7 @@ public class TmdbClient {
     }
 
     private java.net.URI buildDetailUri(UriBuilder uriBuilder, Long movieId, boolean includeRelatedMedia) {
-        UriBuilder configuredUriBuilder = uriBuilder
+        UriBuilder configuredUriBuilder = withApiKey(uriBuilder)
                 .path("/movie/{movieId}")
                 .queryParam("language", tmdbProperties.resolveLanguage());
 
@@ -175,23 +169,30 @@ public class TmdbClient {
         return configuredUriBuilder.build(movieId);
     }
 
+    private UriBuilder withApiKey(UriBuilder uriBuilder) {
+        return tmdbProperties.resolveBearerToken() == null
+                ? uriBuilder.queryParam("api_key", tmdbProperties.resolveApiKey())
+                : uriBuilder;
+    }
+
     private void applyAuthorization(HttpHeaders headers) {
-        headers.setBearerAuth(resolveBearerToken());
+        String bearerToken = tmdbProperties.resolveBearerToken();
+        if (bearerToken != null) {
+            headers.setBearerAuth(bearerToken);
+        }
     }
 
     private void ensureApiConfigured() {
-        if (!StringUtils.hasText(tmdbProperties.resolveBaseUrl())) {
+        if (!isConfigured()) {
             throw TmdbClientException.configuration(TMDB_SETUP_GUIDE);
         }
-        resolveBearerToken();
     }
 
-    private String resolveBearerToken() {
-        String bearerToken = tmdbProperties.resolveBearerToken();
-        if (!StringUtils.hasText(bearerToken)) {
-            throw TmdbClientException.configuration(TMDB_SETUP_GUIDE);
+    private TmdbClientException upstreamFailure(String message, HttpStatusCode status) {
+        if (status.value() == 401 || status.value() == 403) {
+            return TmdbClientException.upstream("TMDB 인증이 거부됐어요. 설정한 API 키 또는 읽기 토큰을 확인해 주세요.");
         }
-        return bearerToken;
+        return TmdbClientException.upstream(message + " status=" + status.value());
     }
 
     private String buildImageUrl(String imagePath, String size) {

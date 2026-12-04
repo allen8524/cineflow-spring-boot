@@ -31,13 +31,13 @@
     <li><a th:href="@{/booking}" class="menu-cta">빠른예매</a></li>
 </ul>
 
-<ul th:fragment="adminTopbarLinks" class="topbar-links">
-    <li><a th:href="@{/admin}">대시보드</a></li>
-    <li><a th:href="@{/admin/movies}">영화 관리</a></li>
-    <li><a th:href="@{/admin/theaters}">극장 관리</a></li>
-    <li><a th:href="@{/admin/screens}">상영관 관리</a></li>
-    <li><a th:href="@{/admin/schedules}">상영일정 관리</a></li>
-    <li><a th:href="@{/admin/bookings}">예매 현황</a></li>
+<ul th:fragment="adminTopbarLinks(showManagement)" class="topbar-links">
+    <li th:if="${showManagement}"><a th:href="@{/admin}">대시보드</a></li>
+    <li th:if="${showManagement}"><a th:href="@{/admin/movies}">영화 관리</a></li>
+    <li th:if="${showManagement}"><a th:href="@{/admin/theaters}">극장 관리</a></li>
+    <li th:if="${showManagement}"><a th:href="@{/admin/screens}">상영관 관리</a></li>
+    <li th:if="${showManagement}"><a th:href="@{/admin/schedules}">상영일정 관리</a></li>
+    <li th:if="${showManagement}"><a th:href="@{/admin/bookings}">예매 현황</a></li>
     <li><a th:href="@{/mypage/bookings}">내 예매내역</a></li>
     <li><a th:href="@{/}">서비스 홈</a></li>
     <li class="auth-inline-item">

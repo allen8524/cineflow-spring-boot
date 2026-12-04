@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="ops-sidebar" th:fragment="sidebar(current)" aria-label="CineFlow 관리자">
+        <a class="ops-brand" th:href="@{/admin}">
+            <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+                <rect width="36" height="36" rx="9" fill="currentColor"/>
+                <path d="M9 11h18v4H9zm0 6h7v8H9zm9 0h9v3h-6v5h-3z" fill="#fff"/>
+            </svg>
+            <span><strong>CineFlow</strong><small>운영 관리</small></span>
+        </a>
+        <nav class="ops-nav" aria-label="관리 메뉴">
+            <a th:href="@{/admin}" th:attr="aria-current=${current == 'dashboard' ? 'page' : null}">대시보드</a>
+            <a th:href="@{/admin/movies}" th:attr="aria-current=${current == 'movies' ? 'page' : null}">영화</a>
+            <a th:href="@{/admin/theaters}" th:attr="aria-current=${current == 'theaters' ? 'page' : null}">극장</a>
+            <a th:href="@{/admin/screens}" th:attr="aria-current=${current == 'screens' ? 'page' : null}">상영관</a>
+            <a th:href="@{/admin/schedules}" th:attr="aria-current=${current == 'schedules' ? 'page' : null}">상영일정</a>
+            <a th:href="@{/admin/bookings}" th:attr="aria-current=${current == 'bookings' ? 'page' : null}">예매 현황</a>
+        </nav>
+        <div class="ops-account">
+            <a th:href="@{/}">서비스 홈 <span aria-hidden="true">↗</span></a>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit">로그아웃</button>
+            </form>
+        </div>
+    </aside>
+</body>
+</html>

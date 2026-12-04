@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var peopleCountNote = document.getElementById("people-count-note");
     var selectedSeatCount = document.getElementById("selected-seat-count");
     var summaryAmount = document.getElementById("summary-amount");
+    var selectionFeedback = document.getElementById("seat-selection-feedback");
     var resetButton = document.getElementById("reset-seat-selection");
 
     var countInputs = {
@@ -79,7 +80,18 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    function showValidation(message, focus) {
+        selectionFeedback.textContent = message;
+        if (focus) selectionFeedback.focus();
+    }
+
     function renderSummary() {
+        showValidation("");
+        seatButtons.forEach(function (button) {
+            if (!button.disabled) {
+                button.setAttribute("aria-pressed", String(button.classList.contains("selected")));
+            }
+        });
         var totalPeople = getPeopleCount();
         var totalPrice = selectedSeats.reduce(function (sum, seat) {
             return sum + seat.price;
@@ -128,7 +140,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (selectedSeats.length >= getPeopleCount()) {
-            window.alert("선택한 인원 수만큼만 좌석을 선택할 수 있습니다.");
+            showValidation("선택한 인원 수만큼만 좌석을 선택할 수 있습니다.");
             return;
         }
 
@@ -204,13 +216,13 @@ document.addEventListener("DOMContentLoaded", function () {
     form.addEventListener("submit", function (event) {
         if (getPeopleCount() <= 0) {
             event.preventDefault();
-            window.alert("관람 인원은 1명 이상 선택해 주세요.");
+            showValidation("관람 인원은 1명 이상 선택해 주세요.", true);
             return;
         }
 
         if (selectedSeats.length !== getPeopleCount()) {
             event.preventDefault();
-            window.alert("선택한 좌석 수와 관람 인원이 일치해야 합니다.");
+            showValidation("선택한 좌석 수와 관람 인원이 일치해야 합니다.", true);
         }
     });
 

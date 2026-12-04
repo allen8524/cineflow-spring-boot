@@ -10,29 +10,19 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
     <link rel="stylesheet" th:href="@{/css/auth-cinema.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
 </head>
-<body>
+<body class="cf-editorial">
 <header th:replace="~{fragments/site-layout :: siteHeader('auth')}"></header>
 
-<main class="auth-page">
+<main class="auth-page auth-entry" id="main-content" tabindex="-1">
     <section class="cinema-page-body">
         <div class="container">
             <div class="auth-layout">
-                <section class="auth-intro-card">
-                    <span class="summary-chip">CineFlow MEMBERSHIP</span>
-                    <h1>로그인</h1>
-                    <p>회원으로 로그인하면 예매내역을 더 편리하게 확인하고, 로그인 상태에서 진행한 예매를 계정과 자연스럽게 연결할 수 있습니다.</p>
-                    <ul class="auth-feature-list">
-                        <li>로그인 상태 예매 시 계정과 예매 정보가 자동으로 연결됩니다.</li>
-                        <li>내 예매내역에서 예정, 지난, 취소 예매를 한 번에 확인할 수 있습니다.</li>
-                        <li>관리자 계정은 운영 대시보드와 백오피스 기능을 사용할 수 있습니다.</li>
-                    </ul>
-                </section>
-
                 <section class="booking-panel auth-form-panel">
-                    <div class="panel-head">
-                        <h2>회원 로그인</h2>
-                        <span class="input-help">세션 기반 로그인으로 안전하게 예매를 이어갈 수 있습니다.</span>
+                    <div class="auth-form-heading">
+                        <h1>로그인</h1>
+                        <p>예약한 영화와 예매내역을 확인하세요.</p>
                     </div>
 
                     <div th:if="${param.error}" class="booking-feedback-banner">

@@ -1,144 +1,67 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <body>
+<th:block th:fragment="brand">
+    <a class="cf-brand" th:href="@{/}" aria-label="CineFlow 홈">
+        <svg viewBox="0 0 32 32" width="34" height="34" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="currentColor"/>
+            <path d="M8 9.5h16v4H8zm0 5.8h6.5v7.2H8zm8.3 0H24v2.6h-5v4.6h-2.7z" fill="#fff"/>
+            <path d="m11 9.5 2.1 4m5.1-4 2.1 4" stroke="#b92c24" stroke-width="1.5"/>
+        </svg>
+        <span>Cine<span>Flow</span></span>
+    </a>
+</th:block>
 <th:block th:fragment="siteHeader(activeMenu)">
-    <header class="ht-header full-width-hd cinema-header storefront-header">
-        <div class="storefront-header__utility">
-            <div class="container">
-                <div class="storefront-header__utility-inner">
-                    <p class="storefront-header__utility-copy">영화 탐색부터 예매 완료까지 한 흐름으로 이어지는 CineFlow 시네마 서비스</p>
-                    <div class="storefront-header__utility-links">
-                        <a th:href="@{/movies}">현재 상영작</a>
-                        <a th:href="@{/booking}">빠른예매</a>
-                        <a th:href="@{/support}">고객센터</a>
-                    </div>
-                </div>
+    <a class="cf-skip-link" href="#main-content">본문 바로가기</a>
+    <header class="cf-header" id="page-top">
+        <div class="cf-shell cf-header__bar">
+            <th:block th:replace="~{fragments/site-layout :: brand}"></th:block>
+            <button class="cf-menu-button" type="button" aria-controls="cf-site-navigation" aria-expanded="false">
+                <span aria-hidden="true">☰</span> 메뉴
+            </button>
+            <div class="cf-header__navigation" id="cf-site-navigation">
+                <nav class="cf-nav" aria-label="주 메뉴">
+                    <a th:href="@{/movies}" th:attr="aria-current=${activeMenu == 'movies' ? 'page' : null}">영화</a>
+                    <a th:href="@{/booking}" th:attr="aria-current=${activeMenu == 'booking' ? 'page' : null}">상영시간표</a>
+                    <a th:href="@{/booking/history}" th:attr="aria-current=${activeMenu == 'bookingHistory' ? 'page' : null}">예매내역</a>
+                    <a th:href="@{/support}" th:attr="aria-current=${activeMenu == 'support' ? 'page' : null}">고객센터</a>
+                </nav>
+                <ul th:replace="~{fragments/auth-menu :: headerLinks}"></ul>
             </div>
         </div>
-
-        <div class="container">
-            <nav id="mainNav" class="navbar navbar-default navbar-custom storefront-navbar">
-                <div class="navbar-header logo storefront-brand-shell">
-                    <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1"
-                            aria-label="주 메뉴" aria-controls="bs-example-navbar-collapse-1" aria-expanded="false">
-                        <span class="storefront-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
-                    </button>
-                    <a th:href="@{/}" class="cinema-brand-mark storefront-brand">
-                        <img class="logo" th:src="@{/images/logo-header.png}" alt="CineFlow" width="190" height="54">
-                    </a>
-                </div>
-
-                <div class="collapse navbar-collapse storefront-navbar__collapse" id="bs-example-navbar-collapse-1">
-                    <div class="storefront-navbar__content">
-                        <ul class="nav navbar-nav flex-child-menu menu-left storefront-primary-nav">
-                            <li>
-                                <a class="btn btn-default lv1"
-                                   th:classappend="${activeMenu == 'movies'} ? ' active' : ''"
-                                   th:attr="aria-current=${activeMenu == 'movies' ? 'page' : null}"
-                                   th:href="@{/movies}">영화</a>
-                            </li>
-                            <li>
-                                <a class="btn btn-default lv1"
-                                   th:classappend="${activeMenu == 'booking'} ? ' active' : ''"
-                                   th:attr="aria-current=${activeMenu == 'booking' ? 'page' : null}"
-                                   th:href="@{/booking}">빠른예매</a>
-                            </li>
-                            <li>
-                                <a class="btn btn-default lv1"
-                                   th:classappend="${activeMenu == 'bookingHistory'} ? ' active' : ''"
-                                   th:attr="aria-current=${activeMenu == 'bookingHistory' ? 'page' : null}"
-                                   th:href="@{/booking/history}">예매내역</a>
-                            </li>
-                            <li>
-                                <a class="btn btn-default lv1"
-                                   th:classappend="${activeMenu == 'support'} ? ' active' : ''"
-                                   th:attr="aria-current=${activeMenu == 'support' ? 'page' : null}"
-                                   th:href="@{/support}">고객센터</a>
-                            </li>
-                        </ul>
-                        <ul th:replace="~{fragments/auth-menu :: headerLinks}"></ul>
-                    </div>
-                </div>
-            </nav>
-        </div>
-
-        <div class="storefront-header__shortcut">
-            <div class="container">
-                <div class="storefront-shortcut-grid">
-                    <a th:href="@{/booking}" class="storefront-shortcut-card">
-                        <span>빠른예매</span>
-                        <strong>영화, 극장, 날짜를 바로 선택</strong>
-                    </a>
-                    <a th:href="@{/movies}" class="storefront-shortcut-card">
-                        <span>상영작 탐색</span>
-                        <strong>지금 보고 싶은 영화 찾기</strong>
-                    </a>
-                    <a th:href="@{/booking/history}" class="storefront-shortcut-card">
-                        <span>예매내역</span>
-                        <strong>예매번호와 관람 일정 확인</strong>
-                    </a>
-                    <a th:href="@{/support}" class="storefront-shortcut-card">
-                        <span>고객센터</span>
-                        <strong>취소, 환불, FAQ 바로가기</strong>
-                    </a>
-                </div>
-            </div>
-        </div>
+        <script defer th:src="@{/js/cineflow-navigation.js}"></script>
     </header>
 </th:block>
-
 <th:block th:fragment="siteFooter">
-    <footer class="ht-footer full-width-ft cinema-footer storefront-footer">
-        <div class="container">
-            <div class="storefront-footer__grid">
-                <div class="storefront-footer__brand">
-                    <a th:href="@{/}" class="storefront-footer__logo">
-                        <img class="logo" th:src="@{/images/logo1.png}" alt="CineFlow">
-                    </a>
-                    <p class="storefront-footer__headline">CineFlow CINEMA</p>
-                    <p>서울 강남구 시네마로 100, 4층</p>
-                    <p>대표번호 1544-0000</p>
-                    <p>help@cineflow.co.kr</p>
+    <footer class="cf-footer">
+        <div class="cf-shell">
+            <div class="cf-footer__grid">
+                <div>
+                    <th:block th:replace="~{fragments/site-layout :: brand}"></th:block>
+                    <p>서울 강남구 시네마로 100, 4층<br>1544-0000 · help@cineflow.co.kr</p>
                 </div>
-
-                <div class="storefront-footer__menu">
-                    <h4>예매 서비스</h4>
-                    <ul>
-                        <li><a th:href="@{/movies}">영화</a></li>
-                        <li><a th:href="@{/booking}">빠른예매</a></li>
-                        <li><a th:href="@{/booking/history}">예매내역</a></li>
-                        <li><a th:href="@{/support}">고객센터</a></li>
-                    </ul>
+                <div>
+                    <h2>예매</h2>
+                    <a th:href="@{/movies}">전체 영화</a>
+                    <a th:href="@{/booking}">빠른예매</a>
+                    <a th:href="@{/booking/history}">예매내역</a>
                 </div>
-
-                <div class="storefront-footer__menu">
-                    <h4>이용 안내</h4>
-                    <ul>
-                        <li><a th:href="@{/support#faq}">자주 묻는 질문</a></li>
-                        <li><a th:href="@{/support#cancel-policy}">취소 · 환불 안내</a></li>
-                        <li><a th:href="@{/support#inquiry}">1:1 문의</a></li>
-                        <li><a th:href="@{/support#group}">단체 · 대관 문의</a></li>
-                    </ul>
+                <div>
+                    <h2>이용 안내</h2>
+                    <a th:href="@{/support#faq}">자주 묻는 질문</a>
+                    <a th:href="@{/support#cancel-policy}">취소 · 환불</a>
+                    <a th:href="@{/support#inquiry}">1:1 문의</a>
                 </div>
-
-                <div class="storefront-footer__menu">
-                    <h4>바로가기</h4>
-                    <ul>
-                        <li><a th:href="@{/booking}">빠른예매</a></li>
-                        <li><a th:href="@{/movies}">현재 상영작</a></li>
-                        <li><a th:href="@{/support#lost}">분실물 문의</a></li>
-                        <li><a th:href="@{/support}">고객지원</a></li>
-                    </ul>
+                <div>
+                    <h2>고객지원</h2>
+                    <a th:href="@{/support#group}">단체 · 대관</a>
+                    <a th:href="@{/support#lost}">분실물</a>
+                    <a href="#page-top">맨 위로 ↑</a>
                 </div>
             </div>
-
-            <div class="storefront-footer__bottom">
-                <p>© 2026 CineFlow. All rights reserved.</p>
-                <a href="#" id="back-to-top">맨 위로</a>
-            </div>
-
-            <div class="cinema-footer-attribution">
-                <p>영화 메타데이터와 이미지는 <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> 제공 정보를 포함할 수 있습니다.</p>
+            <div class="cf-footer__end">
+                <small>© 2026 CineFlow</small>
+                <small>영화 정보 및 이미지: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a></small>
             </div>
         </div>
     </footer>

@@ -248,6 +248,17 @@ class BookingControllerPageTest {
     }
 
     @Test
+    void historyKeepsPrefilledBookingCodeUntilPhoneIsEntered() throws Exception {
+        mockMvc.perform(get("/booking/history").param("bookingCode", "CF20260429-1940-ABCD"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("booking/history"))
+                .andExpect(model().attribute("lookupBookingCode", "CF20260429-1940-ABCD"))
+                .andExpect(model().attribute("guestLookupRequired", true))
+                .andExpect(model().attribute("currentBookingCount", 0))
+                .andExpect(model().attributeDoesNotExist("errorMessage"));
+    }
+
+    @Test
     void historyRendersGuestLookupWhenPhoneMatches() throws Exception {
         Booking booking = sampleBooking("CF20260429-1940-ABCD", "01012345678");
 

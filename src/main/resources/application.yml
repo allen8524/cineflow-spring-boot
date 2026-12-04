@@ -31,3 +31,4 @@ tmdb:
   image-base-url: https://image.tmdb.org/t/p
   language: ko-KR
   bearer-token: ${TMDB_BEARER_TOKEN:}
+  api-key: ${TMDB_API_KEY:}

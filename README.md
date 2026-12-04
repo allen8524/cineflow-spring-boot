@@ -750,7 +750,8 @@ local profile에서 사용하는 환경 변수는 다음과 같습니다.
 | `MYSQL_USERNAME` | `root` |
 | `MYSQL_PASSWORD` | `change-me` |
 | `APP_SEED_ENABLED` | `false` |
-| `TMDB_BEARER_TOKEN` | 빈 값 |
+| `TMDB_BEARER_TOKEN` | 빈 값 (읽기 토큰, 둘 다 설정하면 우선) |
+| `TMDB_API_KEY` | 빈 값 (v3 API 키, 읽기 토큰 대신 사용) |
 
 ## 실행 방법
 
