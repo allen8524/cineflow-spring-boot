@@ -1,217 +1,139 @@
 <!DOCTYPE html>
-<html lang="ko" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>CineFlow | 빠른예매</title>
     <meta charset="UTF-8">
-    <meta name="description" content="상영시간표가 등록된 영화만 선택할 수 있는 CineFlow 빠른예매">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="format-detection" content="telephone-no">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Dosis:400,700,500|Nunito:300,400,600" />
+    <meta name="description" content="영화, 극장과 날짜별 CineFlow 상영시간표">
+    <title>CineFlow | 상영시간표</title>
     <link rel="stylesheet" th:href="@{/css/plugins.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-showtimes.css}">
 </head>
-<body class="cf-editorial">
+<body class="cf-editorial cf-showtimes">
 <header th:replace="~{fragments/site-layout :: siteHeader('booking')}"></header>
 
-<main class="cinema-page booking-page booking-quick-page" id="main-content" tabindex="-1">
-    <section class="cinema-page-hero booking-hero booking-hero--primary">
-        <div class="container">
-            <ul class="cinema-breadcrumb">
-                <li><a th:href="@{/}">홈</a></li>
-                <li>예매</li>
-                <li>빠른예매</li>
-            </ul>
-            <div class="booking-hero__intro">
-                <div>
-                    <h1>상영시간표</h1>
-                    <p>영화와 극장, 관람 시간을 선택하고 좌석을 고르세요.</p>
-                </div>
-                <div class="booking-hero__actions">
-                    <a th:href="@{/movies}" class="hero-btn secondary">영화 목록 보기</a>
-                    <a th:href="@{/booking/history}" class="hero-btn secondary">예매내역</a>
-                </div>
-            </div>
-
-            <ol class="booking-stepper">
-                <li class="is-active" aria-current="step"><span>01</span><strong>상영정보 선택</strong></li>
-                <li><span>02</span><strong>인원 · 좌석</strong></li>
-                <li><span>03</span><strong>결제</strong></li>
-                <li><span>04</span><strong>완료</strong></li>
-            </ol>
-
+<main id="main-content" class="st-main" tabindex="-1">
+    <div class="st-head">
+        <div>
+            <h1>상영시간표</h1>
+            <p>보고 싶은 영화와 회차를 고르면 좌석을 선택할 수 있어요.</p>
         </div>
-    </section>
+        <a th:href="@{/booking/history}">예매내역 보기 <span aria-hidden="true">↗</span></a>
+    </div>
+    <ol class="st-steps" aria-label="예매 진행">
+        <li aria-current="step"><span>1</span> 상영 선택</li>
+        <li><span>2</span> 좌석 선택</li>
+        <li><span>3</span> 결제</li>
+    </ol>
 
-    <section class="cinema-page-body booking-body">
-        <div class="container">
-            <div class="booking-layout booking-layout--refined">
-                <div class="booking-main-grid booking-main-grid--refined">
-                    <section class="booking-panel booking-selector-panel movie-panel">
-                        <div class="panel-head">
-                            <div>
-                                <h2>영화 선택</h2>
-                            </div>
-                            <a th:href="@{/movies}" class="detail-link">영화 목록</a>
-                        </div>
-                        <p class="panel-description">상영시간표가 등록된 영화만 표시됩니다. 영화를 먼저 선택한 뒤 극장과 시간을 정해주세요.</p>
-                        <ul class="selection-list movie-selection-list">
-                            <li th:each="movie : ${movies}" th:classappend="${selectedMovie != null and movie.id == selectedMovie.id} ? ' is-selected' : ''">
-                                <a th:href="@{/booking(movieId=${movie.id})}" th:attr="aria-current=${selectedMovie != null and movie.id == selectedMovie.id ? 'true' : null}">
-                                    <span class="movie-title" th:text="${movie.titleText}">영화 제목</span>
-                                    <span class="meta-line">
-                                        <em th:class="${movie.ageBadgeCssClass}" th:text="${movie.ageBadgeText}">12</em>
-                                        <span th:text="${movie.metricName + ' ' + movie.bookingRateText}">예매율 31.2%</span>
-                                    </span>
-                                </a>
-                            </li>
-                        </ul>
-                    </section>
+    <div class="st-layout">
+        <div class="st-work">
+            <section class="st-filter" aria-labelledby="st-movie">
+                <div class="st-filter-head"><h2 id="st-movie">영화</h2><a th:href="@{/movies}">전체 영화 보기</a></div>
+                <ul class="st-options st-films" th:if="${!#lists.isEmpty(movies)}">
+                    <li th:each="movie : ${movies}">
+                        <a th:href="@{/booking(movieId=${movie.id})}"
+                           th:attr="aria-current=${selectedMovie != null and movie.id == selectedMovie.id ? 'true' : null}">
+                            <span th:text="${movie.titleText}">영화 제목</span>
+                        </a>
+                    </li>
+                </ul>
+                <p class="st-description" th:if="${#lists.isEmpty(movies)}">예매할 수 있는 영화가 아직 없어요.</p>
+            </section>
 
-                    <section class="booking-panel booking-selector-panel theater-panel">
-                        <div class="panel-head">
-                            <div>
-                                <h2>극장 선택</h2>
-                            </div>
-                        </div>
-                        <p class="panel-description">이용 가능한 지역을 확인하고, 아래에서 극장을 선택하세요.</p>
-                        <ul class="region-tabs" aria-label="이용 가능한 지역">
-                            <li th:each="region : ${regions}">
-                                <span class="booking-region-label" th:classappend="${selectedTheater != null and selectedTheater.region == region} ? ' is-active' : ''"
-                                      th:text="${region}">서울</span>
-                            </li>
-                        </ul>
-                        <ul class="selection-list theater-selection-list">
-                            <li th:classappend="${selectedTheater == null} ? ' is-selected' : ''">
-                                <a th:href="@{/booking(movieId=${selectedMovie != null ? selectedMovie.id : null}, date=${selectedDate})}" th:attr="aria-current=${selectedTheater == null ? 'true' : null}">전체 극장</a>
-                            </li>
-                            <li th:each="theater : ${theaters}" th:classappend="${selectedTheater != null and theater.id == selectedTheater.id} ? ' is-selected' : ''">
-                                <a th:href="@{/booking(movieId=${selectedMovie != null ? selectedMovie.id : null}, theaterId=${theater.id}, date=${selectedDate})}" th:attr="aria-current=${selectedTheater != null and theater.id == selectedTheater.id ? 'true' : null}">
-                                    <span class="movie-title" th:text="${theater.name}">CineFlow 강남</span>
-                                    <span class="meta-line"><span th:text="${theater.location}">서울 강남구 테헤란로 410</span></span>
-                                </a>
-                            </li>
-                        </ul>
-                    </section>
+            <section class="st-filter" aria-labelledby="st-theater" th:if="${selectedMovie != null}">
+                <div class="st-filter-head"><h2 id="st-theater">극장</h2></div>
+                <ul class="st-options">
+                    <li><a th:href="@{/booking(movieId=${selectedMovie.id},date=${selectedDate})}"
+                           th:attr="aria-current=${selectedTheater == null ? 'true' : null}">전체 극장</a></li>
+                    <li th:each="theater : ${theaters}">
+                        <a th:href="@{/booking(movieId=${selectedMovie.id},theaterId=${theater.id},date=${selectedDate})}"
+                           th:attr="aria-current=${selectedTheater != null and theater.id == selectedTheater.id ? 'true' : null}"
+                           th:text="${theater.name}">CineFlow 강남</a>
+                    </li>
+                </ul>
+            </section>
 
-                    <section class="booking-panel booking-selector-panel date-panel">
-                        <div class="panel-head">
-                            <div>
-                                <h2>날짜 선택</h2>
-                            </div>
-                        </div>
-                        <p class="panel-description">선택한 영화와 극장에 등록된 상영 날짜만 확인할 수 있습니다.</p>
-                        <ul class="date-list" th:if="${!#lists.isEmpty(availableDates)}">
-                            <li th:each="dateItem : ${availableDates}" th:classappend="${selectedDate != null and dateItem == selectedDate} ? ' is-selected' : ''">
-                                <a th:href="@{/booking(movieId=${selectedMovie != null ? selectedMovie.id : null}, theaterId=${selectedTheater != null ? selectedTheater.id : null}, date=${dateItem})}" th:attr="aria-current=${selectedDate != null and dateItem == selectedDate ? 'true' : null}">
-                                    <span class="day-label" th:text="${dateItem == T(java.time.LocalDate).now() ? '오늘' : (dateItem == T(java.time.LocalDate).now().plusDays(1) ? '내일' : '상영일')}">상영일</span>
-                                    <strong th:text="${#temporals.format(dateItem, 'MM.dd')}">MM.dd</strong>
-                                    <span class="weekday"
-                                          th:classappend="${dateItem.dayOfWeek.name() == 'SATURDAY'} ? ' sat' : (${dateItem.dayOfWeek.name() == 'SUNDAY'} ? ' sun' : '')"
-                                          th:text="${#temporals.format(dateItem, 'E')}">금</span>
-                                </a>
-                            </li>
-                        </ul>
-                        <div class="empty-state-card" th:if="${#lists.isEmpty(availableDates)}">선택한 조건에 등록된 상영 날짜가 없습니다.</div>
-                    </section>
+            <section class="st-filter st-date-panel" aria-labelledby="st-date" th:if="${selectedMovie != null}">
+                <div class="st-filter-head"><h2 id="st-date">관람일</h2></div>
+                <ul class="st-dates" th:if="${!#lists.isEmpty(availableDates)}">
+                    <li th:each="day : ${availableDates}">
+                        <a th:href="@{/booking#showtimes(movieId=${selectedMovie.id},theaterId=${selectedTheater != null ? selectedTheater.id : null},date=${day})}"
+                           th:attr="aria-current=${day == selectedDate ? 'date' : null},aria-label=${#temporals.format(day, 'M월 d일 EEEE')}">
+                            <span th:text="${day == T(java.time.LocalDate).now() ? '오늘' : (day == T(java.time.LocalDate).now().plusDays(1) ? '내일' : #temporals.format(day, 'E'))}">오늘</span>
+                            <strong th:text="${#temporals.format(day, 'MM.dd')}">12.05</strong>
+                        </a>
+                    </li>
+                </ul>
+                <p class="st-description" th:if="${#lists.isEmpty(availableDates)}">이 조건에 등록된 관람일이 없어요.</p>
+            </section>
 
-                    <section class="booking-panel booking-selector-panel timeslot-panel">
-                        <div class="panel-head">
-                            <div>
-                                <h2>상영 시간</h2>
-                            </div>
-                            <a th:if="${selectedMovie != null}" th:href="@{/movies/{id}(id=${selectedMovie.id})}" class="detail-link">영화 상세보기</a>
-                        </div>
-                        <p class="panel-description">등록된 상영관, 잔여 좌석, 종료 예정 시각을 확인한 뒤 회차를 선택하세요.</p>
-                        <ul class="timeslot-list" th:if="${!#lists.isEmpty(schedules)}">
-                            <li th:each="schedule : ${schedules}" th:classappend="${selectedSchedule != null and schedule.scheduleId == selectedSchedule.scheduleId} ? ' is-selected' : ''">
-                                <a th:href="@{/booking/seat(scheduleId=${schedule.scheduleId})}">
-                                    <div class="time-primary">
-                                        <strong th:text="${#temporals.format(schedule.startTime, 'HH:mm')}">10:20</strong>
-                                        <span th:text="${'종료 ' + #temporals.format(schedule.endTime, 'HH:mm') + ' (' + schedule.runningTime + '분)'}">종료 12:32 (132분)</span>
-                                    </div>
-                                    <div class="time-meta">
-                                        <span th:text="${schedule.theaterName + ' · ' + schedule.screenSummary}">CineFlow 강남 · 1관 · IMAX</span>
-                                        <span th:text="${schedule.totalSeats + '석 중 ' + schedule.availableSeats + '석 가능'}">220석 중 58석 가능</span>
-                                    </div>
-                                    <div class="time-tags">
-                                        <em th:text="${schedule.screenTypeText}">IMAX</em>
-                                        <em th:text="${schedule.seatAvailabilityLabel}">예매 가능</em>
-                                    </div>
-                                </a>
-                            </li>
-                        </ul>
-                        <div class="empty-state-card" th:if="${#lists.isEmpty(schedules)}">선택한 영화, 극장, 날짜 조합에 맞는 상영시간표가 없습니다.</div>
-                    </section>
+            <section id="showtimes" class="st-results" aria-labelledby="st-results-title" tabindex="-1">
+                <div class="st-results-head">
+                    <div>
+                        <h2 id="st-results-title">상영 회차</h2>
+                        <p th:if="${selectedDate != null}" th:text="${#temporals.format(selectedDate, 'M월 d일 (E)')}">12월 5일 (토)</p>
+                    </div>
+                    <span class="st-count" th:text="${#lists.size(schedules) + '개 회차'}">0개 회차</span>
                 </div>
-
-                <aside class="booking-summary booking-panel booking-summary--sticky">
-                    <div class="panel-head">
-                        <div>
-                            <h2>선택 요약</h2>
+                <ul class="st-shows" th:if="${!#lists.isEmpty(schedules)}">
+                    <li th:each="show : ${schedules}"
+                        th:classappend="${selectedSchedule != null and show.scheduleId == selectedSchedule.scheduleId} ? 'st-show-selected' : ''">
+                        <div class="st-show-time">
+                            <strong th:text="${#temporals.format(show.startTime, 'HH:mm')}">19:40</strong>
+                            <span th:text="${'종료 ' + #temporals.format(show.endTime, 'HH:mm')}">종료 21:38</span>
                         </div>
-                    </div>
-                    <div class="summary-card">
-                        <img th:if="${selectedMovie != null}"
-                             th:src="@{${selectedMovie.posterImageUrl}}"
-                             th:alt="${selectedMovie.posterAltText}"
-                             th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
-                        <img th:if="${selectedMovie == null}" th:src="@{/images/uploads/movie-single.jpg}" alt="영화 포스터">
-                        <div class="summary-text">
-                            <p class="summary-movie" th:text="${selectedMovie != null ? selectedMovie.titleText : '영화를 선택해주세요'}">영화를 선택해주세요</p>
-                            <ul>
-                                <li><span>선택한 영화</span><strong th:text="${selectedMovie != null ? selectedMovie.titleText : '미선택'}">영화 제목</strong></li>
-                                <li><span>선택한 극장</span><strong th:text="${selectedTheater != null ? selectedTheater.name : (selectedSchedule != null ? selectedSchedule.theaterName : '전체 극장')}">CineFlow 강남</strong></li>
-                                <li><span>선택한 날짜</span><strong th:text="${selectedDate != null ? #temporals.format(selectedDate, 'yyyy.MM.dd (E)') : '날짜 선택'}">날짜 선택</strong></li>
-                                <li><span>선택한 시간</span><strong th:text="${selectedSchedule != null ? #temporals.format(selectedSchedule.startTime, 'HH:mm') + ' ~ ' + #temporals.format(selectedSchedule.endTime, 'HH:mm') : '시간 선택'}">19:40 ~ 21:38</strong></li>
-                                <li><span>상영관</span><strong th:text="${selectedSchedule != null ? selectedSchedule.theaterName + ' · ' + selectedSchedule.screenDisplayName : '상영관 선택'}">CineFlow 강남 · 1관(IMAX)</strong></li>
-                                <li><span>잔여 좌석</span><strong th:text="${selectedSchedule != null ? selectedSchedule.availableSeats + ' / ' + selectedSchedule.totalSeats + '석' : '좌석 확인 중'}">58 / 220석</strong></li>
-                                <li><span>예상 금액</span><strong th:text="${selectedSchedule != null ? #numbers.formatInteger(selectedSchedule.price, 3, 'COMMA') + '원' : '금액 확인 중'}">22,000원</strong></li>
-                            </ul>
+                        <div class="st-show-place">
+                            <strong th:text="${show.theaterName}">CineFlow 강남</strong>
+                            <span th:text="${show.screenSummary}">1관 · IMAX</span>
                         </div>
-                    </div>
-                    <div class="summary-cta">
-                        <a th:if="${selectedSchedule != null}" th:href="@{/booking/seat(scheduleId=${selectedSchedule.scheduleId})}" class="hero-btn primary">좌석 선택으로 이동</a>
-                        <a th:if="${selectedSchedule == null}" th:href="@{/booking}" class="hero-btn primary">조건 다시 선택하기</a>
-                        <a th:if="${selectedMovie != null}" th:href="@{/movies/{id}(id=${selectedMovie.id})}" class="hero-btn secondary">영화 상세 보기</a>
-                        <a th:if="${selectedMovie == null}" th:href="@{/movies}" class="hero-btn secondary">영화 목록 보기</a>
-                    </div>
-                    <p class="summary-note">빠른예매는 상영시간표가 등록된 작품만 진행됩니다. 좌석 선택 단계에서 최종 정보를 다시 확인해주세요.</p>
-                </aside>
-            </div>
-
-            <section class="booking-notice-section">
-                <div class="section-header-inline">
-                    <h2>예매 안내</h2>
-                    <a th:href="@{/support}" class="detail-link">고객센터</a>
-                </div>
-                <div class="booking-notice-grid">
-                    <article class="notice-card">
-                        <h3>예매 취소 · 변경</h3>
-                        <p>상영 시작 전까지 취소 및 변경이 가능하며, 특별관과 지점 정책에 따라 제한이 있을 수 있습니다.</p>
-                        <a th:href="@{/support#cancel-policy}" class="detail-link">상세보기</a>
-                    </article>
-                    <article class="notice-card">
-                        <h3>할인 · 관람권 적용</h3>
-                        <p>관람권, 쿠폰, 제휴 할인은 결제 단계에서 선택할 수 있습니다.</p>
-                        <a th:href="@{/support#faq}" class="detail-link">FAQ 보기</a>
-                    </article>
-                    <article class="notice-card">
-                        <h3>지점별 이용 안내</h3>
-                        <p>상영 포맷, 주소, 매점 운영 시간은 고객센터와 예매 단계에서 확인할 수 있습니다.</p>
-                        <a th:href="@{/support}" class="detail-link">고객센터</a>
-                    </article>
+                        <div class="st-show-action">
+                            <div class="st-show-info">
+                                <span th:if="${show.availableSeats != null}" th:text="${'잔여 ' + show.availableSeats + '석'}">잔여 58석</span>
+                                <strong th:if="${show.price != null}" th:text="${'기본 ' + #numbers.formatInteger(show.price, 1, 'COMMA') + '원'}">기본 15,000원</strong>
+                            </div>
+                            <a th:if="${show.availableSeats != null and show.availableSeats > 0}"
+                               th:href="@{/booking/seat(scheduleId=${show.scheduleId})}"
+                               th:attr="aria-label=${show.theaterName + ' ' + show.screenSummary + ' ' + #temporals.format(show.startTime, 'HH:mm') + ' 좌석 선택'}">좌석 선택 <span aria-hidden="true">›</span></a>
+                            <span class="st-unavailable" th:unless="${show.availableSeats != null and show.availableSeats > 0}"
+                                  th:text="${show.availableSeats != null ? '매진' : '좌석 확인 불가'}">매진</span>
+                        </div>
+                    </li>
+                </ul>
+                <div class="st-empty" th:if="${#lists.isEmpty(schedules)}">
+                    <strong>예매 가능한 회차가 없어요.</strong>
+                    <p th:text="${selectedMovie != null ? '다른 극장이나 관람일을 선택해 보세요.' : '전체 영화 목록에서 상영작을 확인해 보세요.'}"></p>
+                    <a th:if="${selectedMovie == null}" th:href="@{/movies}">전체 영화 보기</a>
                 </div>
             </section>
         </div>
-    </section>
+
+        <aside class="st-aside" aria-label="선택한 영화 및 이용 안내">
+            <section class="st-selection" th:if="${selectedMovie != null}">
+                <h2>선택한 영화</h2>
+                <div class="st-movie">
+                    <img th:src="@{${selectedMovie.posterImageUrl}}" alt="" width="66" height="96"
+                         th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
+                    <div>
+                        <strong th:text="${selectedMovie.titleText}">영화 제목</strong>
+                        <a th:href="@{/movies/{id}(id=${selectedMovie.id})}">영화 상세 보기</a>
+                    </div>
+                </div>
+                <dl>
+                    <div><dt>극장</dt><dd th:text="${selectedTheater != null ? selectedTheater.name : '전체 극장'}">전체 극장</dd></div>
+                    <div th:if="${selectedDate != null}"><dt>관람일</dt><dd th:text="${#temporals.format(selectedDate, 'M월 d일 (E)')}">12월 5일</dd></div>
+                </dl>
+            </section>
+            <nav class="st-help" aria-label="예매 안내">
+                <a th:href="@{/support#cancel-policy}">취소 · 환불 안내 <span aria-hidden="true">›</span></a>
+                <a th:href="@{/support#faq}">자주 묻는 질문 <span aria-hidden="true">›</span></a>
+            </nav>
+        </aside>
+    </div>
 </main>
 
 <footer th:replace="~{fragments/site-layout :: siteFooter}"></footer>
-<script th:src="@{/js/jquery.js}"></script>
-<script th:src="@{/js/plugins.js}"></script>
-<script th:src="@{/js/plugins2.js}"></script>
-<script th:src="@{/js/custom.js}"></script>
 </body>
 </html>
