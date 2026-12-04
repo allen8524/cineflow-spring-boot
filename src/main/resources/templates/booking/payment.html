@@ -139,31 +139,8 @@
                                         <span class="method-card" th:text="${method.label}">카드</span>
                                     </label>
                                 </div>
-                                <div class="payment-method-detail">
-                                    <div class="payment-input-card">
-                                        <h3>선택한 결제수단</h3>
-                                        <p class="field-note">카드, 카카오페이, 네이버페이, 토스 중 원하는 방식을 선택할 수 있습니다.</p>
-                                    </div>
-                                    <div class="payment-input-card">
-                                        <h3>결제 안내</h3>
-                                        <p class="field-note">결제 완료와 동시에 예매 확정, 좌석 예약 처리, 결제 내역 저장이 함께 진행됩니다.</p>
-                                    </div>
-                                </div>
                             </article>
                         </form>
-
-                        <article class="booking-panel payment-block payment-agreement-block">
-                            <div class="panel-head">
-                                <div>
-                                    <h2>안내 사항</h2>
-                                </div>
-                            </div>
-                            <ul class="agreement-list">
-                                <li><label><input type="checkbox" checked disabled> 선택한 좌석은 결제 완료 후 즉시 예약 처리됩니다.</label></li>
-                                <li><label><input type="checkbox" checked disabled> 이미 예매된 좌석은 결제 직전 다시 한 번 검증됩니다.</label></li>
-                                <li><label><input type="checkbox" checked disabled> 결제 완료 후 예매번호 기준으로 완료 페이지와 예매내역에서 확인할 수 있습니다.</label></li>
-                            </ul>
-                        </article>
                     </section>
 
                     <aside class="booking-summary booking-panel payment-summary-panel booking-summary--sticky">
@@ -183,7 +160,6 @@
                                     <li><span>상영시간</span><strong th:text="${#temporals.format(bookingSummary.startTime, 'yyyy.MM.dd (E) HH:mm')}">2026.04.03 (금) 10:20</strong></li>
                                     <li><span>좌석</span><strong th:text="${bookingSummary.seatNames}">E7, E8</strong></li>
                                     <li><span>관람 인원</span><strong th:text="${bookingSummary.peopleLabel}">성인 2명 / 청소년 0명 / 우대 0명</strong></li>
-                                    <li><span>결제수단</span><strong th:text="${bookingSummary.paymentMethodLabel}">결제수단 선택</strong></li>
                                 </ul>
                             </div>
                         </div>
@@ -191,7 +167,7 @@
                             <h3>금액 안내</h3>
                             <ul>
                                 <li><span>기본 예매 금액</span><strong th:text="${#numbers.formatInteger(baseTotal, 3, 'COMMA') + '원'}">44,000원</strong></li>
-                                <li><span>좌석 추가 금액</span><strong th:text="${(extraAmount > 0 ? '+' : '') + #numbers.formatInteger(extraAmount, 3, 'COMMA') + '원'}">+3,000원</strong></li>
+                                <li><span>좌석 추가 금액</span><strong th:text="${(extraAmount > 0 ? '+' : '') + #numbers.formatInteger(extraAmount, 1, 'COMMA') + '원'}">+3,000원</strong></li>
                             </ul>
                             <div class="amount-total">
                                 <span>최종 결제 금액</span>
@@ -206,33 +182,10 @@
                             <a th:href="@{/booking(movieId=${bookingSummary.movieId}, theaterId=${bookingSummary.theaterId}, date=${bookingSummary.showDate}, scheduleId=${bookingSummary.scheduleId})}">상영시간표로 돌아가기</a>
                             <a th:href="@{/booking/history}">예매내역 보기</a>
                         </div>
-                        <p class="summary-note">결제 완료 후 예매번호가 발급되며, 예매내역과 완료 페이지에 바로 반영됩니다.</p>
+                        <p class="summary-note">결제 전에 좌석을 한 번 더 확인해요. 완료되면 예매내역에서 예매번호를 볼 수 있어요.</p>
                     </aside>
                 </div>
 
-                <section class="booking-notice-section payment-notice-section">
-                    <div class="section-header-inline">
-                        <h2>결제 안내</h2>
-                    </div>
-                    <div class="booking-notice-grid payment-notice-grid">
-                        <article class="notice-card">
-                            <h3>예매 확정 시점</h3>
-                            <p>결제 완료와 동시에 Booking, BookingSeat, Payment가 저장되고 회차 좌석이 예약 처리됩니다.</p>
-                        </article>
-                        <article class="notice-card">
-                            <h3>좌석 중복 검증</h3>
-                            <p>누군가 먼저 예매한 좌석이면 결제 직전에 실패 메시지를 보여주고 다시 선택하도록 안내합니다.</p>
-                        </article>
-                        <article class="notice-card">
-                            <h3>예매번호 확인</h3>
-                            <p>완료 페이지와 예매내역 페이지에서 bookingCode 기준으로 예매 정보를 다시 확인할 수 있습니다.</p>
-                        </article>
-                        <article class="notice-card">
-                            <h3>추가 확장</h3>
-                            <p>현재는 가짜 결제 성공 처리이며, 이후 PG 연동과 취소 · 환불 로직을 같은 구조로 확장할 수 있습니다.</p>
-                        </article>
-                    </div>
-                </section>
             </div>
         </div>
     </section>
