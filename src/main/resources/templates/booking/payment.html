@@ -15,13 +15,14 @@
 <body class="cf-editorial cf-checkout">
 <header th:replace="~{fragments/site-layout :: siteHeader('booking')}"></header>
 
-<main class="cinema-page booking-page booking-payment-page" id="main-content" tabindex="-1">
+<main class="cinema-page booking-page booking-payment-page" id="main-content" tabindex="-1"
+      th:with="seatEditUrl=${bookingRequest.scheduleId != null} ? @{/booking/seat(scheduleId=${bookingRequest.scheduleId},adultCount=${bookingRequest.adultCount},teenCount=${bookingRequest.teenCount},seniorCount=${bookingRequest.seniorCount},seatCodes=${#strings.listJoin(bookingRequest.seatCodes, ',')})} : @{/booking}">
     <section class="cinema-page-hero booking-hero payment-hero">
         <div class="container">
             <ul class="cinema-breadcrumb">
                 <li><a th:href="@{/}">홈</a></li>
                 <li><a th:href="@{/booking}">빠른예매</a></li>
-                <li><a th:href="${bookingRequest.scheduleId != null} ? @{/booking/seat(scheduleId=${bookingRequest.scheduleId})} : @{/booking}">좌석 선택</a></li>
+                <li><a th:href="${seatEditUrl}">좌석 선택</a></li>
                 <li>결제</li>
             </ul>
 
@@ -43,13 +44,14 @@
 
     <section class="cinema-page-body booking-body">
         <div class="container">
-            <div th:if="${errorMessage}" class="booking-feedback-banner">
+            <div th:if="${errorMessage}" class="booking-feedback-banner" role="alert">
                 <strong>결제 정보를 다시 확인해주세요.</strong>
                 <span th:text="${errorMessage}">이미 다른 고객이 먼저 예매한 좌석입니다.</span>
             </div>
 
             <div th:if="${bookingSummary == null}" class="empty-state-card">
-                결제할 예매 정보가 없습니다. 상영시간표에서 회차와 좌석을 먼저 선택해주세요.
+                <p>결제할 예매 정보가 없어요. 회차와 좌석을 먼저 선택해 주세요.</p>
+                <a th:href="${seatEditUrl}" th:text="${bookingRequest.scheduleId != null ? '좌석 선택으로 돌아가기' : '상영시간표 보기'}">상영시간표 보기</a>
             </div>
 
             <div th:if="${bookingSummary != null}" th:with="baseTotal=${bookingSummary.basePrice * bookingSummary.peopleCount}, extraAmount=${bookingSummary.totalPrice - (bookingSummary.basePrice * bookingSummary.peopleCount)}">
@@ -107,15 +109,15 @@
                                 </div>
                                 <div class="payment-input-grid">
                                     <div class="payment-input-card">
-                                        <h3>예매자 이름</h3>
+                                        <h3><label for="payment-name">예매자 이름</label></h3>
                                         <div class="inline-field">
-                                            <input type="text" name="customerName" th:value="${bookingRequest.customerName}" placeholder="이름을 입력해주세요" maxlength="20">
+                                            <input id="payment-name" type="text" name="customerName" autocomplete="name" required th:value="${bookingRequest.customerName}" placeholder="이름을 입력해주세요" maxlength="20">
                                         </div>
                                     </div>
                                     <div class="payment-input-card">
-                                        <h3>연락처</h3>
+                                        <h3><label for="payment-phone">연락처</label></h3>
                                         <div class="inline-field">
-                                            <input type="text" name="customerPhone" th:value="${bookingRequest.customerPhone}" placeholder="예: 01012345678" maxlength="20">
+                                            <input id="payment-phone" type="tel" name="customerPhone" autocomplete="tel" required th:value="${bookingRequest.customerPhone}" placeholder="예: 01012345678" maxlength="20">
                                         </div>
                                     </div>
                                 </div>
@@ -198,7 +200,7 @@
                         </div>
                         <div class="summary-cta payment-cta">
                             <button type="submit" form="payment-form" class="hero-btn primary">결제하기</button>
-                            <a th:href="@{/booking/seat(scheduleId=${bookingSummary.scheduleId})}" class="hero-btn secondary">좌석 다시 선택</a>
+                            <a th:href="${seatEditUrl}" class="hero-btn secondary">좌석 다시 선택</a>
                         </div>
                         <div class="seat-summary-links payment-links">
                             <a th:href="@{/booking(movieId=${bookingSummary.movieId}, theaterId=${bookingSummary.theaterId}, date=${bookingSummary.showDate}, scheduleId=${bookingSummary.scheduleId})}">상영시간표로 돌아가기</a>

@@ -114,7 +114,7 @@
                     </dl>
                     <div class="bh-ticket-actions">
                         <a class="bh-btn" th:href="@{/booking/complete(bookingCode=${booking.bookingCode})}">예매 상세</a>
-                        <a class="bh-text-link" th:if="${booking.schedule != null}" th:href="@{/booking(movieId=${booking.schedule.movie.id},scheduleId=${booking.schedule.id})}">다시 예매하기</a>
+                        <a class="bh-text-link" th:if="${booking.schedule != null}" th:href="@{/booking(movieId=${booking.schedule.movie.id})}">현재 상영시간 보기</a>
                         <a class="bh-text-link" th:unless="${booking.schedule != null}" th:href="@{/booking}">다시 예매하기</a>
                     </div>
                 </div>

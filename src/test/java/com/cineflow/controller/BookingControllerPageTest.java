@@ -27,6 +27,7 @@ import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -132,6 +133,18 @@ class BookingControllerPageTest {
     }
 
     @Test
+    void bookingExplainsWhenRequestedMovieCanNoLongerBeBooked() throws Exception {
+        MovieViewDto availableMovie = MovieViewDto.builder().id(1L).title("Available Movie").build();
+        when(movieService.getBookableMovieViews()).thenReturn(List.of(availableMovie));
+
+        mockMvc.perform(get("/booking").param("movieId", "99"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("booking/quick"))
+                .andExpect(model().attribute("selectedMovie", availableMovie))
+                .andExpect(model().attributeExists("errorMessage"));
+    }
+
+    @Test
     void legacyBookingRedirectsToCanonicalRoute() throws Exception {
         mockMvc.perform(get("/booking.html"))
                 .andExpect(status().is3xxRedirection())
@@ -181,7 +194,8 @@ class BookingControllerPageTest {
 
         mockMvc.perform(get("/booking/seat").param("scheduleId", "999"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/booking"));
+                .andExpect(redirectedUrl("/booking"))
+                .andExpect(flash().attributeExists("errorMessage"));
     }
 
     @Test
@@ -205,12 +219,18 @@ class BookingControllerPageTest {
         when(seatService.getSeatLayout(77L)).thenReturn(List.of());
         when(seatService.getReservedSeatCodes(77L)).thenReturn(List.of());
 
-        mockMvc.perform(get("/booking/seat").param("scheduleId", "77"))
+        mockMvc.perform(get("/booking/seat")
+                        .param("scheduleId", "77")
+                        .param("adultCount", "1")
+                        .param("teenCount", "1")
+                        .param("seatCodes", "A1,A2"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("booking/seat"))
                 .andExpect(model().attributeExists("selectedSchedule"))
                 .andExpect(model().attributeExists("seatRows"))
-                .andExpect(model().attributeExists("baseSeatPrice"));
+                .andExpect(model().attributeExists("baseSeatPrice"))
+                .andExpect(model().attribute("bookingRequest", hasProperty("peopleCount", is(2))))
+                .andExpect(model().attribute("bookingRequest", hasProperty("seatCodes", is(List.of("A1", "A2")))));
     }
 
     @Test

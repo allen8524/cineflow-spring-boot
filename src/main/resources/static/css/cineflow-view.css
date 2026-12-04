@@ -100,3 +100,5 @@
     .cf-checkout .booking-page .screening-summary-grid .summary-format { grid-column:1/-1; }
     .cf-movie-profile .storefront-detail-page .detail-poster-card img { max-width:145px;height:auto; }
 }
+
+.cf-checkout .empty-state-card a { display:inline-block;margin-top:6px;color:#871d2b;font-weight:700;text-decoration:underline; }
