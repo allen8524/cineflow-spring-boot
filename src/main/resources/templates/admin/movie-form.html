@@ -1,183 +1,168 @@
 <!DOCTYPE html>
-<html lang="ko" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title th:text="${editMode ? 'CineFlow | Movie Edit' : 'CineFlow | Movie Create'}">CineFlow | Movie Create</title>
+    <title th:text="${editMode ? '영화 수정' : '영화 등록'}">영화 등록</title>
     <meta charset="UTF-8">
-    <meta name="description" content="CineFlow admin movie form">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="format-detection" content="telephone-no">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Dosis:400,700,500|Nunito:300,400,600"/>
-    <link rel="stylesheet" th:href="@{/css/plugins.css}">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-    <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-ops-dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-ops-pages.css}">
 </head>
-<body>
-<div class="topbar-cinema">
-    <div class="container">
-        <div class="topbar-wrap">
-            <p class="topbar-msg">Manage movie details, booking visibility, and public exposure in one place.</p>
-            <ul th:replace="~{fragments/auth-menu :: adminTopbarLinks}"></ul>
+<body class="ops-dashboard ops-management ops-movie-form">
+<a class="ops-skip" href="#main-content">본문 바로가기</a>
+<div class="ops-frame">
+    <aside th:replace="~{fragments/admin-shell :: sidebar('movies')}"></aside>
+<main class="ops-main" id="main-content" tabindex="-1">
+    <header class="ops-heading">
+        <div>
+            <a class="ops-page-back" th:href="@{/admin/movies}">← 영화 목록</a>
+            <h1 th:text="${editMode ? '영화 수정' : '영화 등록'}">영화 등록</h1>
+            <p>영화 목록과 예매에 표시할 정보를 입력하세요.</p>
         </div>
-    </div>
-</div>
+    </header>
+        <article class="booking-panel admin-form-card">
+            <form th:action="@{${formAction}}" th:object="${movieForm}" method="post" class="admin-form-grid">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input id="tmdbId" type="hidden" th:field="*{tmdbId}">
+                <input id="posterPath" type="hidden" th:field="*{posterPath}">
+                <input id="backdropPath" type="hidden" th:field="*{backdropPath}">
+                <input id="overview" type="hidden" th:field="*{overview}">
+                <input id="runtimeMinutes" type="hidden" th:field="*{runtimeMinutes}">
 
-<main class="cinema-page admin-page">
-    <section class="cinema-page-hero admin-hero">
-        <div class="container">
-            <ul class="cinema-breadcrumb">
-                <li><a th:href="@{/admin}">Admin</a></li>
-                <li><a th:href="@{/admin/movies}">Movies</a></li>
-                <li th:text="${editMode ? 'Edit Movie' : 'Create Movie'}">Create Movie</li>
-            </ul>
-            <h1 th:text="${editMode ? 'Edit Movie' : 'Create Movie'}">Create Movie</h1>
-            <p>Fill in the movie information used by the public movie list, detail page, and booking flow.</p>
-        </div>
-    </section>
+                <div th:if="${formErrorMessage}" class="booking-feedback-banner admin-form-note--full" role="alert">
+                    <strong>입력한 정보를 확인해 주세요.</strong>
+                    <span th:text="${formErrorMessage}">입력 오류</span>
+                </div>
 
-    <section class="cinema-page-body admin-body">
-        <div class="container">
-            <article class="booking-panel admin-form-card">
-                <form th:action="@{${formAction}}" th:object="${movieForm}" method="post" class="admin-form-grid">
-                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                    <input id="tmdbId" type="hidden" th:field="*{tmdbId}">
-                    <input id="posterPath" type="hidden" th:field="*{posterPath}">
-                    <input id="backdropPath" type="hidden" th:field="*{backdropPath}">
-                    <input id="overview" type="hidden" th:field="*{overview}">
-                    <input id="runtimeMinutes" type="hidden" th:field="*{runtimeMinutes}">
-
-                    <div th:if="${formErrorMessage}" class="booking-feedback-banner admin-form-note--full">
-                        <strong>Please review the form.</strong>
-                        <span th:text="${formErrorMessage}">Error message</span>
+                <details class="admin-form-note admin-form-note--full admin-tmdb-panel">
+                    <summary>TMDB에서 영화 정보 가져오기 <small>선택 사항</small></summary>
+                    <div class="admin-tmdb-content">
+                    <div class="admin-tmdb-panel-head">
+                        <div>
+                            <strong>TMDB 영화 검색</strong>
+                            <p>영화 제목으로 검색한 뒤 선택하면 현재 폼 값이 TMDB 정보로 채워집니다. 자동 채움 후에도 직접 수정해서 저장할 수 있습니다.</p>
+                        </div>
+                        <button type="button" id="tmdbClearButton" class="hero-btn secondary admin-tmdb-clear-btn">TMDB 연결 해제</button>
                     </div>
 
-                    <section class="admin-form-note admin-form-note--full admin-tmdb-panel">
-                        <div class="admin-tmdb-panel-head">
-                            <div>
-                                <strong>&#x54;&#x4D;&#x44;&#x42;&#x20;&#xC601;&#xD654;&#x20;&#xAC80;&#xC0C9;</strong>
-                                <p>&#xC601;&#xD654;&#x20;&#xC81C;&#xBAA9;&#xC73C;&#xB85C;&#x20;&#xAC80;&#xC0C9;&#xD55C;&#x20;&#xB4A4;&#x20;&#xC120;&#xD0DD;&#xD558;&#xBA74;&#x20;&#xD604;&#xC7AC;&#x20;&#xD3FC;&#x20;&#xAC12;&#xC774;&#x20;&#x54;&#x4D;&#x44;&#x42;&#x20;&#xC815;&#xBCF4;&#xB85C;&#x20;&#xCC44;&#xC6CC;&#xC9D1;&#xB2C8;&#xB2E4;&#x2E;&#x20;&#xC790;&#xB3D9;&#x20;&#xCC44;&#xC6C0;&#x20;&#xD6C4;&#xC5D0;&#xB3C4;&#x20;&#xC9C1;&#xC811;&#x20;&#xC218;&#xC815;&#xD574;&#xC11C;&#x20;&#xC800;&#xC7A5;&#xD560;&#x20;&#xC218;&#x20;&#xC788;&#xC2B5;&#xB2C8;&#xB2E4;&#x2E;</p>
-                            </div>
-                            <button type="button" id="tmdbClearButton" class="hero-btn secondary admin-tmdb-clear-btn">&#x54;&#x4D;&#x44;&#x42;&#x20;&#xC5F0;&#xACB0;&#x20;&#xD574;&#xC81C;</button>
+                    <div class="admin-tmdb-search-row">
+                        <label class="admin-form-field admin-tmdb-search-field" for="tmdbSearchQuery">
+                            <span>제목 검색</span>
+                            <input id="tmdbSearchQuery" type="text" placeholder="예: 인터스텔라, 기생충" th:disabled="${!tmdbFeatureEnabled}">
+                        </label>
+                        <button type="button" id="tmdbSearchButton" class="hero-btn primary admin-tmdb-search-button" th:disabled="${!tmdbFeatureEnabled}">검색</button>
+                    </div>
+
+                    <div id="tmdbStatusMessage" class="admin-tmdb-status" aria-live="polite" th:text="${tmdbStatusMessage}">TMDB에서 영화를 검색해 자동 채우기를 시작하세요.</div>
+                    <p class="admin-tmdb-input-hint" th:if="${!tmdbFeatureEnabled}">영화 검색을 쓰려면 <code>TMDB_API_KEY</code>에 v3 키, 또는 <code>TMDB_BEARER_TOKEN</code>에 읽기 토큰을 설정한 뒤 서버를 다시 실행하세요.</p>
+                    <div id="tmdbSearchResults" class="admin-tmdb-results" aria-live="polite"></div>
+
+                    <div class="admin-tmdb-current">
+                        <div class="admin-tmdb-current-head">
+                            <strong>현재 TMDB 연결 정보</strong>
+                            <p>선택 시 제목, 개요, 개봉일, 러닝타임, 장르, 포스터 정보가 즉시 갱신됩니다.</p>
                         </div>
-
-                        <div class="admin-tmdb-search-row">
-                            <label class="admin-form-field admin-tmdb-search-field" for="tmdbSearchQuery">
-                                <span>&#xC81C;&#xBAA9;&#x20;&#xAC80;&#xC0C9;</span>
-                                <input id="tmdbSearchQuery" type="text" placeholder="Interstellar, Parasite" th:disabled="${!tmdbFeatureEnabled}">
-                            </label>
-                            <button type="button" id="tmdbSearchButton" class="hero-btn primary admin-tmdb-search-button" th:disabled="${!tmdbFeatureEnabled}">&#xAC80;&#xC0C9;</button>
-                        </div>
-
-                        <div id="tmdbStatusMessage" class="admin-tmdb-status" aria-live="polite" th:text="${tmdbStatusMessage}">&#x54;&#x4D;&#x44;&#x42;&#xC5D0;&#xC11C;&#x20;&#xC601;&#xD654;&#xB97C;&#x20;&#xAC80;&#xC0C9;&#xD574;&#x20;&#xC790;&#xB3D9;&#x20;&#xCC44;&#xC6B0;&#xAE30;&#xB97C;&#x20;&#xC2DC;&#xC791;&#xD558;&#xC138;&#xC694;&#x2E;</div>
-                        <p class="admin-tmdb-input-hint" th:if="${!tmdbFeatureEnabled}">TMDB search/import is disabled until <code>TMDB_BEARER_TOKEN</code> is provided in the local environment.</p>
-                        <div id="tmdbSearchResults" class="admin-tmdb-results" aria-live="polite"></div>
-
-                        <div class="admin-tmdb-current">
-                            <div class="admin-tmdb-current-head">
-                                <strong>&#xD604;&#xC7AC;&#x20;&#x54;&#x4D;&#x44;&#x42;&#x20;&#xC5F0;&#xACB0;&#x20;&#xC815;&#xBCF4;</strong>
-                                <p>&#xC120;&#xD0DD;&#x20;&#xC2DC;&#x20;&#xC81C;&#xBAA9;&#x2C;&#x20;&#xAC1C;&#xC694;&#x2C;&#x20;&#xAC1C;&#xBD09;&#xC77C;&#x2C;&#x20;&#xB7EC;&#xB2DD;&#xD0C0;&#xC784;&#x2C;&#x20;&#xC7A5;&#xB974;&#x2C;&#x20;&#xD3EC;&#xC2A4;&#xD130;&#x20;&#xC815;&#xBCF4;&#xAC00;&#x20;&#xC989;&#xC2DC;&#x20;&#xAC31;&#xC2E0;&#xB429;&#xB2C8;&#xB2E4;&#x2E;</p>
+                        <div class="admin-tmdb-preview-card">
+                            <div class="admin-tmdb-preview-media">
+                                <img id="tmdbPosterPreview" class="admin-tmdb-preview-image" alt="연결된 영화 포스터">
+                                <div id="tmdbPosterEmpty" class="admin-tmdb-preview-empty">포스터 미리보기가 여기에 표시됩니다.</div>
                             </div>
-                            <div class="admin-tmdb-preview-card">
-                                <div class="admin-tmdb-preview-media">
-                                    <img id="tmdbPosterPreview" class="admin-tmdb-preview-image" src="" alt="TMDB poster preview">
-                                    <div id="tmdbPosterEmpty" class="admin-tmdb-preview-empty">&#xD3EC;&#xC2A4;&#xD130;&#x20;&#xBBF8;&#xB9AC;&#xBCF4;&#xAE30;&#xAC00;&#x20;&#xC5EC;&#xAE30;&#xC5D0;&#x20;&#xD45C;&#xC2DC;&#xB429;&#xB2C8;&#xB2E4;&#x2E;</div>
-                                </div>
-                                <div class="admin-tmdb-preview-copy">
-                                    <h3 id="tmdbSelectedTitle">&#xC544;&#xC9C1;&#x20;&#xC120;&#xD0DD;&#xB41C;&#x20;&#x54;&#x4D;&#x44;&#x42;&#x20;&#xC601;&#xD654;&#xAC00;&#x20;&#xC5C6;&#xC2B5;&#xB2C8;&#xB2E4;&#x2E;</h3>
-                                    <p id="tmdbSelectedSubtitle">&#xC218;&#xB3D9;&#x20;&#xC785;&#xB825;&#xB9CC;&#xC73C;&#xB85C;&#xB3C4;&#x20;&#xC800;&#xC7A5;&#xD560;&#x20;&#xC218;&#x20;&#xC788;&#xC2B5;&#xB2C8;&#xB2E4;&#x2E;&#x20;&#xAC80;&#xC0C9;&#x20;&#xD6C4;&#x20;&#xC120;&#xD0DD;&#xD558;&#xBA74;&#x20;&#xC5F0;&#xACB0;&#x20;&#xC815;&#xBCF4;&#xAC00;&#x20;&#xD568;&#xAED8;&#x20;&#xC800;&#xC7A5;&#xB429;&#xB2C8;&#xB2E4;&#x2E;</p>
-                                    <ul class="admin-tmdb-preview-meta">
-                                        <li><span>TMDB ID</span><strong id="tmdbSelectedId">-</strong></li>
-                                        <li><span>&#xC6D0;&#xC81C;</span><strong id="tmdbSelectedOriginalTitle">-</strong></li>
-                                        <li><span>&#xC7A5;&#xB974;</span><strong id="tmdbSelectedGenres">-</strong></li>
-                                        <li><span>&#xBC31;&#xB4DC;&#xB86D;&#x20;&#xACBD;&#xB85C;</span><strong id="tmdbSelectedBackdropPath">-</strong></li>
-                                    </ul>
-                                </div>
+                            <div class="admin-tmdb-preview-copy">
+                                <h3 id="tmdbSelectedTitle">아직 선택된 TMDB 영화가 없습니다.</h3>
+                                <p id="tmdbSelectedSubtitle">수동 입력만으로도 저장할 수 있습니다. 검색 후 선택하면 연결 정보가 함께 저장됩니다.</p>
+                                <ul class="admin-tmdb-preview-meta">
+                                    <li><span>TMDB ID</span><strong id="tmdbSelectedId">-</strong></li>
+                                    <li><span>원제</span><strong id="tmdbSelectedOriginalTitle">-</strong></li>
+                                    <li><span>장르</span><strong id="tmdbSelectedGenres">-</strong></li>
+                                    <li><span>백드롭 경로</span><strong id="tmdbSelectedBackdropPath">-</strong></li>
+                                </ul>
                             </div>
                         </div>
-                    </section>
-
-                    <div class="admin-form-field">
-                        <label for="title">Title</label>
-                        <input id="title" type="text" th:field="*{title}" placeholder="Movie title">
-                        <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Title error</p>
                     </div>
+                </div>
+                </details>
 
-                    <div class="admin-form-field">
-                        <label for="shortDescription">Short Description</label>
-                        <input id="shortDescription" type="text" th:field="*{shortDescription}" placeholder="Short copy for lists">
-                        <p class="field-error" th:if="${#fields.hasErrors('shortDescription')}" th:errors="*{shortDescription}">Short description error</p>
-                    </div>
+                <div class="admin-form-field">
+                    <label for="title">제목</label>
+                    <input id="title" type="text" th:field="*{title}" placeholder="영화 제목" th:attr="aria-invalid=${#fields.hasErrors('title') ? 'true' : null},aria-describedby=${#fields.hasErrors('title') ? 'error-title' : null}">
+                    <p class="field-error" id="error-title" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Title error</p>
+                </div>
 
-                    <div class="admin-form-field admin-form-field--full">
-                        <label for="description">Description</label>
-                        <textarea id="description" th:field="*{description}" rows="6" placeholder="Movie description"></textarea>
-                        <p class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Description error</p>
-                    </div>
+                <div class="admin-form-field">
+                    <label for="shortDescription">한 줄 소개</label>
+                    <input id="shortDescription" type="text" th:field="*{shortDescription}" placeholder="목록에 표시할 한 문장" th:attr="aria-invalid=${#fields.hasErrors('shortDescription') ? 'true' : null},aria-describedby=${#fields.hasErrors('shortDescription') ? 'error-shortDescription' : null}">
+                    <p class="field-error" id="error-shortDescription" th:if="${#fields.hasErrors('shortDescription')}" th:errors="*{shortDescription}">Short description error</p>
+                </div>
 
-                    <div class="admin-form-field">
-                        <label for="genre">Genre</label>
-                        <input id="genre" type="text" th:field="*{genre}" placeholder="e.g. SF, Drama">
-                        <p class="field-error" th:if="${#fields.hasErrors('genre')}" th:errors="*{genre}">Genre error</p>
-                    </div>
+                <div class="admin-form-field admin-form-field--full">
+                    <label for="description">설명</label>
+                    <textarea id="description" th:field="*{description}" rows="6" placeholder="영화 줄거리와 소개" th:attr="aria-invalid=${#fields.hasErrors('description') ? 'true' : null},aria-describedby=${#fields.hasErrors('description') ? 'error-description' : null}"></textarea>
+                    <p class="field-error" id="error-description" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Description error</p>
+                </div>
 
-                    <div class="admin-form-field">
-                        <label for="runningTime">Running Time</label>
-                        <input id="runningTime" type="number" th:field="*{runningTime}" min="1" placeholder="Minutes">
-                        <p class="field-error" th:if="${#fields.hasErrors('runningTime')}" th:errors="*{runningTime}">Running time error</p>
-                    </div>
+                <div class="admin-form-field">
+                    <label for="genre">장르</label>
+                    <input id="genre" type="text" th:field="*{genre}" placeholder="예: SF, 드라마" th:attr="aria-invalid=${#fields.hasErrors('genre') ? 'true' : null},aria-describedby=${#fields.hasErrors('genre') ? 'error-genre' : null}">
+                    <p class="field-error" id="error-genre" th:if="${#fields.hasErrors('genre')}" th:errors="*{genre}">Genre error</p>
+                </div>
 
-                    <div class="admin-form-field">
-                        <label for="ageRating">Age Rating</label>
-                        <select id="ageRating" th:field="*{ageRating}">
-                            <option value="">Select</option>
-                            <option value="ALL">All Ages</option>
-                            <option value="12">12+</option>
-                            <option value="15">15+</option>
-                            <option value="19">19+</option>
-                        </select>
-                        <p class="field-error" th:if="${#fields.hasErrors('ageRating')}" th:errors="*{ageRating}">Age rating error</p>
-                    </div>
+                <div class="admin-form-field">
+                    <label for="runningTime">상영시간</label>
+                    <input id="runningTime" type="number" th:field="*{runningTime}" min="1" placeholder="분 단위" th:attr="aria-invalid=${#fields.hasErrors('runningTime') ? 'true' : null},aria-describedby=${#fields.hasErrors('runningTime') ? 'error-runningTime' : null}">
+                    <p class="field-error" id="error-runningTime" th:if="${#fields.hasErrors('runningTime')}" th:errors="*{runningTime}">Running time error</p>
+                </div>
 
-                    <div class="admin-form-field">
-                        <label for="status">Status</label>
-                        <select id="status" th:field="*{status}">
-                            <option value="">Select</option>
-                            <option th:each="status : ${movieStatuses}" th:value="${status}" th:text="${status == T(com.cineflow.domain.MovieStatus).NOW_SHOWING ? 'Now Showing' : 'Coming Soon'}">Now Showing</option>
-                        </select>
-                        <p class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}">Status error</p>
-                    </div>
+                <div class="admin-form-field">
+                    <label for="ageRating">관람등급</label>
+                    <select id="ageRating" th:field="*{ageRating}" th:attr="aria-invalid=${#fields.hasErrors('ageRating') ? 'true' : null},aria-describedby=${#fields.hasErrors('ageRating') ? 'error-ageRating' : null}">
+                        <option value="">선택하세요</option>
+                        <option value="ALL">전체 관람가</option>
+                        <option value="12">12세 이상</option>
+                        <option value="15">15세 이상</option>
+                        <option value="19">19세 이상</option>
+                    </select>
+                    <p class="field-error" id="error-ageRating" th:if="${#fields.hasErrors('ageRating')}" th:errors="*{ageRating}">Age rating error</p>
+                </div>
 
-                    <div class="admin-form-field">
-                        <label for="releaseDate">Release Date</label>
-                        <input id="releaseDate" type="date" th:field="*{releaseDate}">
-                        <p class="field-error" th:if="${#fields.hasErrors('releaseDate')}" th:errors="*{releaseDate}">Release date error</p>
-                    </div>
+                <div class="admin-form-field">
+                    <label for="status">상태</label>
+                    <select id="status" th:field="*{status}" th:attr="aria-invalid=${#fields.hasErrors('status') ? 'true' : null},aria-describedby=${#fields.hasErrors('status') ? 'error-status' : null}">
+                        <option value="">선택하세요</option>
+                        <option th:each="status : ${movieStatuses}" th:value="${status}" th:text="${status == T(com.cineflow.domain.MovieStatus).NOW_SHOWING ? '상영 중' : '개봉 예정'}">Now Showing</option>
+                    </select>
+                    <p class="field-error" id="error-status" th:if="${#fields.hasErrors('status')}" th:errors="*{status}">Status error</p>
+                </div>
 
-                    <div class="admin-form-field admin-form-field--full">
-                        <label for="posterUrl">Poster URL or Path</label>
-                        <input id="posterUrl" type="text" th:field="*{posterUrl}" placeholder="/images/uploads/movie-single.jpg">
-                        <p class="field-error" th:if="${#fields.hasErrors('posterUrl')}" th:errors="*{posterUrl}">Poster error</p>
-                        <p class="admin-tmdb-input-hint">&#x54;&#x4D;&#x44;&#x42;&#x20;&#xC790;&#xB3D9;&#x20;&#xCC44;&#xC6B0;&#xAE30;&#xB97C;&#x20;&#xC0AC;&#xC6A9;&#xD558;&#xBA74;&#x20;&#xD3EC;&#xC2A4;&#xD130;&#x20;&#x55;&#x52;&#x4C;&#xC740;&#x20;&#xBBF8;&#xB9AC;&#xBCF4;&#xAE30;&#x20;&#xAC00;&#xB2A5;&#xD55C;&#x20;&#xC804;&#xCCB4;&#x20;&#xC774;&#xBBF8;&#xC9C0;&#x20;&#x55;&#x52;&#x4C;&#xB85C;&#x20;&#xCC44;&#xC6CC;&#xC9D1;&#xB2C8;&#xB2E4;&#x2E;</p>
-                    </div>
+                <div class="admin-form-field">
+                    <label for="releaseDate">개봉일</label>
+                    <input id="releaseDate" type="date" th:field="*{releaseDate}" th:attr="aria-invalid=${#fields.hasErrors('releaseDate') ? 'true' : null},aria-describedby=${#fields.hasErrors('releaseDate') ? 'error-releaseDate' : null}">
+                    <p class="field-error" id="error-releaseDate" th:if="${#fields.hasErrors('releaseDate')}" th:errors="*{releaseDate}">Release date error</p>
+                </div>
 
-                    <div class="admin-form-check">
-                        <label><input type="checkbox" th:field="*{bookingOpen}"> Booking Open</label>
-                        <p>Turn this off to keep the movie visible while removing it from booking flows.</p>
-                    </div>
+                <div class="admin-form-field admin-form-field--full">
+                    <label for="posterUrl">포스터 URL 또는 경로</label>
+                    <input id="posterUrl" type="text" th:field="*{posterUrl}" placeholder="/images/uploads/movie-single.jpg" th:attr="aria-invalid=${#fields.hasErrors('posterUrl') ? 'true' : null},aria-describedby=${#fields.hasErrors('posterUrl') ? 'error-posterUrl' : null}">
+                    <p class="field-error" id="error-posterUrl" th:if="${#fields.hasErrors('posterUrl')}" th:errors="*{posterUrl}">Poster error</p>
+                    <p class="admin-tmdb-input-hint">TMDB 자동 채우기를 사용하면 포스터 URL은 미리보기 가능한 전체 이미지 URL로 채워집니다.</p>
+                </div>
 
-                    <div class="admin-form-check">
-                        <label><input type="checkbox" th:field="*{active}"> Visible to Users</label>
-                        <p>Turn this off to exclude the movie from public lists and booking screens.</p>
-                    </div>
+                <div class="admin-form-check">
+                    <label><input type="checkbox" th:field="*{bookingOpen}"> 예매 허용</label>
+                    <p>공개 상태는 유지하되 예매만 막으려면 해제하세요.</p>
+                </div>
 
-                    <div class="admin-form-actions">
-                        <a th:href="@{/admin/movies}" class="hero-btn secondary">Back to List</a>
-                        <button type="submit" class="hero-btn primary" th:text="${editMode ? 'Save Changes' : 'Create Movie'}">Create Movie</button>
-                    </div>
-                </form>
-            </article>
-        </div>
-    </section>
+                <div class="admin-form-check">
+                    <label><input type="checkbox" th:field="*{active}"> 공개</label>
+                    <p>해제하면 관객용 목록과 예매 화면에서 숨깁니다.</p>
+                </div>
+
+                <div class="admin-form-actions">
+                    <a th:href="@{/admin/movies}" class="hero-btn secondary">목록으로</a>
+                    <button type="submit" class="hero-btn primary" th:text="${editMode ? '수정 완료' : '등록'}">영화 등록</button>
+                </div>
+            </form>
+        </article>
 </main>
+</div>
 <script>
     (function () {
         const text = {
@@ -473,5 +458,6 @@
         }
     })();
 </script>
+
 </body>
 </html>

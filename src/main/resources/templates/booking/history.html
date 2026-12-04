@@ -10,17 +10,13 @@
     <link rel="stylesheet" th:href="@{/css/plugins.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
 </head>
-<body>
-<div id="preloader">
-    <img class="logo" th:src="@{/images/logo1.png}" alt="logo" width="119" height="58">
-    <div id="status"><span></span><span></span></div>
-</div>
-
+<body class="cf-editorial">
 <header th:replace="~{fragments/site-layout :: siteHeader('bookingHistory')}"></header>
 
-<main class="cinema-page booking-page booking-history-page">
-    <section class="cinema-page-hero booking-hero history-hero">
+<main class="cinema-page booking-page booking-history-page" id="main-content" tabindex="-1">
+    <section class="cinema-page-hero booking-hero history-hero" th:classappend="${guestLookupMode} ? 'history-hero--lookup' : ''">
         <div class="container">
             <ul class="cinema-breadcrumb">
                 <li><a th:href="@{/}">홈</a></li>
@@ -31,11 +27,10 @@
 
             <div class="booking-hero__intro">
                 <div>
-                    <span class="section-chip">BOOKING HISTORY</span>
                     <h1 th:text="${isMyPage ? '내 예매내역' : '예매내역'}">예매내역</h1>
                     <p th:text="${isMyPage ? '예정 관람, 지난 관람, 취소 내역을 한곳에서 확인합니다.' : '예매번호로 예매 상태와 상세 정보를 확인합니다.'}">예정 관람, 지난 관람, 취소 내역을 한곳에서 확인합니다.</p>
                 </div>
-                <div class="booking-hero__actions">
+                <div class="booking-hero__actions" th:unless="${guestLookupMode}">
                     <a th:href="@{/booking}" class="hero-btn primary">빠른예매</a>
                     <a th:href="@{/movies}" class="hero-btn secondary">상영작 보기</a>
                 </div>
@@ -49,7 +44,7 @@
                 <strong>처리가 완료되었습니다.</strong>
                 <span th:text="${successMessage}">예매가 취소되었습니다.</span>
             </div>
-            <div th:if="${errorMessage}" class="booking-feedback-banner">
+            <div th:if="${errorMessage}" class="booking-feedback-banner" role="alert">
                 <strong>작업을 진행하지 못했습니다.</strong>
                 <span th:text="${errorMessage}">이미 취소된 예매입니다.</span>
             </div>
@@ -58,29 +53,26 @@
                 <article class="booking-panel history-lookup-panel" th:if="${guestLookupMode}">
                 <div class="panel-head">
                     <div>
-                        <span class="panel-step">LOOKUP</span>
                         <h2>비회원 예매 조회</h2>
                     </div>
-                    <span class="history-mode-chip" th:text="${historyModeLabel}">비회원 예매 조회</span>
                 </div>
-                <p class="history-lookup-copy">예매번호를 입력하면 비회원 예매를 조회할 수 있습니다.</p>
+                <p class="history-lookup-copy">예매번호로 예매 상태를 확인하세요.</p>
                 <form th:action="@{/booking/history}" method="get" class="history-lookup-form">
                     <label>
                         <span>예매번호</span>
-                        <input type="text" name="bookingCode" th:value="${lookupBookingCode}" placeholder="예: CF20260404-1940-T8M2">
+                        <input type="text" name="bookingCode" required autocomplete="off" th:value="${lookupBookingCode}" placeholder="예: CF20260404-1940-T8M2">
                     </label>
                     <label>
                         <span>휴대폰 번호</span>
-                        <input type="text" name="customerPhone" th:value="${lookupCustomerPhone}" placeholder="선택 입력">
+                        <input type="tel" name="customerPhone" autocomplete="tel" th:value="${lookupCustomerPhone}" placeholder="선택 입력">
                     </label>
                     <button type="submit" class="hero-btn primary">예매 조회</button>
                 </form>
                 </article>
 
-                <article class="booking-panel history-summary-panel">
+                <article class="booking-panel history-summary-panel" th:if="${!guestLookupMode or previewBooking != null}">
                 <div class="panel-head">
                     <div>
-                        <span class="panel-step">SUMMARY</span>
                         <h2>예매 요약</h2>
                     </div>
                     <span class="summary-chip" th:text="${historyModeLabel}">예매 조회</span>
@@ -106,7 +98,7 @@
                 </article>
             </div>
 
-            <div class="history-main-layout">
+            <div class="history-main-layout" th:if="${!guestLookupMode or previewBooking != null}">
                 <section class="history-content-stack">
                     <article class="booking-panel history-tabs-panel">
                         <div class="history-tabs history-tabs--anchor" role="navigation" aria-label="예매 상태 이동">
@@ -242,7 +234,6 @@
                     <article class="booking-panel history-preview-panel" th:if="${previewBooking != null}">
                         <div class="panel-head">
                             <div>
-                                <span class="panel-step">PREVIEW</span>
                                 <h2>최근 티켓</h2>
                             </div>
                         </div>
@@ -267,7 +258,6 @@
                     <article class="booking-panel history-preview-panel history-preview-panel--empty" th:if="${previewBooking == null}">
                         <div class="panel-head">
                             <div>
-                                <span class="panel-step">PREVIEW</span>
                                 <h2>최근 티켓</h2>
                             </div>
                         </div>
@@ -280,7 +270,6 @@
                     <article class="booking-panel history-quick-actions">
                         <div class="panel-head">
                             <div>
-                                <span class="panel-step">SHORTCUT</span>
                                 <h2>빠른 이동</h2>
                             </div>
                         </div>

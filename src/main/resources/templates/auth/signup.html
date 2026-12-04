@@ -10,29 +10,19 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
     <link rel="stylesheet" th:href="@{/css/auth-cinema.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
 </head>
-<body>
+<body class="cf-editorial">
 <header th:replace="~{fragments/site-layout :: siteHeader('auth')}"></header>
 
-<main class="auth-page">
+<main class="auth-page auth-entry" id="main-content" tabindex="-1">
     <section class="cinema-page-body">
         <div class="container">
             <div class="auth-layout auth-layout--wide">
-                <section class="auth-intro-card">
-                    <span class="summary-chip">CineFlow JOIN</span>
-                    <h1>회원가입</h1>
-                    <p>회원가입 후 로그인하면 예매 시 입력한 이름과 연락처를 더 자연스럽게 이어가고, 내 예매내역을 한곳에서 관리할 수 있습니다.</p>
-                    <ul class="auth-feature-list">
-                        <li>아이디와 이메일은 중복 여부를 검사합니다.</li>
-                        <li>비밀번호는 BCrypt로 안전하게 암호화되어 저장됩니다.</li>
-                        <li>USER / ADMIN 권한 분리 구조를 기반으로 확장됩니다.</li>
-                    </ul>
-                </section>
-
                 <section class="booking-panel auth-form-panel">
-                    <div class="panel-head">
-                        <h2>회원 정보 입력</h2>
-                        <span class="input-help">가입이 완료되면 로그인 페이지로 이동합니다.</span>
+                    <div class="auth-form-heading">
+                        <h1>회원가입</h1>
+                        <p>계정을 만들고 예매내역을 한곳에서 확인하세요.</p>
                     </div>
 
                     <div th:if="${signupError}" class="booking-feedback-banner">

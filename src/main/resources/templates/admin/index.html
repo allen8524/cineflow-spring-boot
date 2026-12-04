@@ -1,201 +1,111 @@
 <!DOCTYPE html>
-<html lang="ko" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>CineFlow | 관리자 대시보드</title>
+    <title>CineFlow | 운영 대시보드</title>
     <meta charset="UTF-8">
-    <meta name="description" content="CineFlow 관리자 대시보드">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="format-detection" content="telephone-no">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Dosis:400,700,500|Nunito:300,400,600"/>
-    <link rel="stylesheet" th:href="@{/css/plugins.css}">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-    <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
+    <meta name="description" content="CineFlow 상영과 예매 운영 현황">
+    <link rel="stylesheet" th:href="@{/css/cineflow-ops-dashboard.css}">
 </head>
-<body>
-<div class="topbar-cinema">
-    <div class="container">
-        <div class="topbar-wrap">
-            <p class="topbar-msg">운영 핵심 지표를 확인하고 필요한 관리 화면으로 바로 이동할 수 있습니다.</p>
-            <ul th:replace="~{fragments/auth-menu :: adminTopbarLinks}"></ul>
+<body class="ops-dashboard">
+<a class="ops-skip" href="#main-content">본문 바로가기</a>
+<div class="ops-frame">
+    <aside th:replace="~{fragments/admin-shell :: sidebar('dashboard')}"></aside>
+
+    <main class="ops-main" id="main-content" tabindex="-1">
+        <header class="ops-heading">
+            <div>
+                <h1>운영 대시보드</h1>
+                <p>오늘 상영과 예매 현황을 확인하고 다음 회차를 등록하세요.</p>
+            </div>
+            <a class="ops-button" th:href="@{/admin/schedules/new}"><span aria-hidden="true">＋</span> 회차 등록</a>
+        </header>
+
+        <div class="ops-feedback" role="status" th:if="${successMessage}" th:text="${successMessage}"></div>
+        <div class="ops-feedback ops-feedback--error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+        <section class="ops-overview" aria-labelledby="ops-overview-title">
+            <h2 id="ops-overview-title">운영 현황</h2>
+            <dl class="ops-kpis">
+                <div class="ops-kpi ops-kpi--priority">
+                    <dt>오늘 상영 회차</dt>
+                    <dd><strong th:text="${dashboard.todaySchedules}">0</strong><span>회</span><small>오늘 상영일 기준</small></dd>
+                </div>
+                <div class="ops-kpi">
+                    <dt>오늘 관람 예매</dt>
+                    <dd><strong th:text="${todayBookings}">0</strong><span>건</span><small>오늘 상영에 연결된 예매</small></dd>
+                </div>
+                <div class="ops-kpi">
+                    <dt>관람 예정 예매</dt>
+                    <dd><strong th:text="${dashboard.upcomingBookings}">0</strong><span>건</span><small>앞으로 상영할 회차</small></dd>
+                </div>
+                <div class="ops-kpi">
+                    <dt>누적 매출</dt>
+                    <dd><strong th:text="${#numbers.formatInteger(totalRevenue != null ? totalRevenue : 0, 1, 'COMMA')}">0</strong><span>원</span><small>결제 내역 기준</small></dd>
+                </div>
+            </dl>
+        </section>
+
+        <div class="ops-work">
+            <section class="ops-panel ops-bookings" aria-labelledby="ops-bookings-title">
+                <header class="ops-panel-head">
+                    <div><h2 id="ops-bookings-title">예매 목록</h2><p>상영시간 내림차순 · 최대 6건</p></div>
+                    <a th:href="@{/admin/bookings}">예매 현황 <span aria-hidden="true">↗</span></a>
+                </header>
+                <ul class="ops-list" th:unless="${#lists.isEmpty(recentBookings)}">
+                    <li th:each="booking : ${recentBookings}">
+                        <a class="ops-booking-row"
+                           th:href="@{/booking/complete(bookingCode=${booking.bookingCode})}">
+                            <span class="ops-row-title">
+                                <strong th:text="${booking.movieTitle}">영화 제목</strong>
+                                <small th:text="${booking.bookingCode}">예매번호</small>
+                            </span>
+                            <span class="ops-row-meta">
+                                <span th:text="${booking.startTime != null ? #temporals.format(booking.startTime, 'MM.dd HH:mm') : '시간 미등록'}">12.05 19:40</span>
+                                <small th:text="${'좌석 ' + booking.seatNames}">좌석 H10</small>
+                            </span>
+                            <span class="ops-state" th:classappend="${booking.canceled} ? 'ops-state--cancel' : ''" th:text="${booking.stateLabel}">예매 완료</span>
+                        </a>
+                    </li>
+                </ul>
+                <p class="ops-empty" th:if="${#lists.isEmpty(recentBookings)}">아직 등록된 예매가 없습니다.</p>
+            </section>
+
+            <section class="ops-panel ops-schedules" aria-labelledby="ops-schedules-title">
+                <header class="ops-panel-head">
+                    <div><h2 id="ops-schedules-title">오늘 상영</h2><p>오늘 편성된 회차 · 최대 6건</p></div>
+                    <a th:href="@{/admin/schedules}">상영일정 <span aria-hidden="true">↗</span></a>
+                </header>
+                <ul class="ops-list" th:unless="${#lists.isEmpty(todaySchedules)}">
+                    <li th:each="schedule : ${todaySchedules}">
+                        <a class="ops-show-row" th:href="@{/admin/schedules/{id}(id=${schedule.scheduleId})}">
+                            <span class="ops-time" th:text="${#temporals.format(schedule.startTime, 'HH:mm')}">19:40</span>
+                            <span class="ops-row-title">
+                                <strong th:text="${schedule.movieTitle}">영화 제목</strong>
+                                <small th:text="${schedule.theaterName + ' · ' + schedule.screenName}">극장 · 상영관</small>
+                                <small th:text="${'잔여 좌석 ' + schedule.availableSeats + '석'}">잔여 좌석 67석</small>
+                            </span>
+                        </a>
+                    </li>
+                </ul>
+                <div class="ops-empty" th:if="${#lists.isEmpty(todaySchedules)}">
+                    <strong>오늘은 등록된 회차가 없어요.</strong>
+                    <p>상영일정을 열어 다른 날짜의 회차를 확인할 수 있어요.</p>
+                </div>
+            </section>
         </div>
-    </div>
+
+        <section class="ops-panel ops-inventory" aria-labelledby="ops-inventory-title">
+            <h2 id="ops-inventory-title">전체 운영 집계</h2>
+            <dl>
+                <div><dt>등록 영화</dt><dd th:text="${totalMovies + '편'}">0편</dd></div>
+                <div><dt>등록 극장</dt><dd th:text="${theaterCount + '곳'}">0곳</dd></div>
+                <div><dt>누적 회차</dt><dd th:text="${scheduleCount + '회'}">0회</dd></div>
+                <div><dt>누적 예매</dt><dd th:text="${totalBookings + '건'}">0건</dd></div>
+                <div><dt>취소된 예매</dt><dd th:text="${dashboard.canceledBookings + '건'}">0건</dd></div>
+            </dl>
+        </section>
+    </main>
 </div>
-
-<main class="cinema-page admin-page">
-    <section class="cinema-page-hero admin-hero">
-        <div class="container">
-            <ul class="cinema-breadcrumb">
-                <li><a th:href="@{/}">서비스 홈</a></li>
-                <li>관리자</li>
-                <li>대시보드</li>
-            </ul>
-            <h1>관리자 대시보드</h1>
-            <p>영화, 상영일정, 예매, 매출 현황을 한 화면에서 확인할 수 있는 운영 요약 화면입니다.</p>
-            <div class="admin-subnav">
-                <a th:href="@{/admin}" class="is-active">대시보드</a>
-                <a th:href="@{/admin/movies}">영화</a>
-                <a th:href="@{/admin/theaters}">극장</a>
-                <a th:href="@{/admin/screens}">상영관</a>
-                <a th:href="@{/admin/schedules}">상영일정</a>
-                <a th:href="@{/admin/bookings}">예매 현황</a>
-            </div>
-        </div>
-    </section>
-
-    <section class="cinema-page-body admin-body">
-        <div class="container">
-            <div th:if="${successMessage}" class="booking-feedback-banner is-success">
-                <strong>처리가 완료되었습니다.</strong>
-                <span th:text="${successMessage}">요청한 작업이 반영되었습니다.</span>
-            </div>
-            <div th:if="${errorMessage}" class="booking-feedback-banner">
-                <strong>작업을 진행하지 못했습니다.</strong>
-                <span th:text="${errorMessage}">요청 내용을 다시 확인해주세요.</span>
-            </div>
-
-            <section class="admin-stat-grid admin-stat-grid--dashboard">
-                <article class="booking-panel admin-stat-card admin-stat-card--revenue">
-                    <span class="stat-label">총 매출</span>
-                    <strong class="stat-value" th:text="${#numbers.formatInteger(totalRevenue != null ? totalRevenue : 0, 3, 'COMMA') + '원'}">0원</strong>
-                    <small class="stat-caption">누적 결제 기준</small>
-                </article>
-                <article class="booking-panel admin-stat-card admin-stat-card--core">
-                    <span class="stat-label">총 예매 수</span>
-                    <strong class="stat-value" th:text="${totalBookings != null ? totalBookings : 0}">0</strong>
-                    <small class="stat-caption">전체 예매 흐름</small>
-                </article>
-                <article class="booking-panel admin-stat-card admin-stat-card--core">
-                    <span class="stat-label">오늘 예매 수</span>
-                    <strong class="stat-value" th:text="${todayBookings != null ? todayBookings : 0}">0</strong>
-                    <small class="stat-caption">금일 접수 기준</small>
-                </article>
-                <article class="booking-panel admin-stat-card">
-                    <span class="stat-label">예정된 예매</span>
-                    <strong class="stat-value" th:text="${dashboard.upcomingBookings}">0</strong>
-                    <small class="stat-caption">관람 예정 건</small>
-                </article>
-                <article class="booking-panel admin-stat-card">
-                    <span class="stat-label">총 영화 수</span>
-                    <strong class="stat-value" th:text="${totalMovies != null ? totalMovies : 0}">0</strong>
-                    <small class="stat-caption">등록 영화</small>
-                </article>
-                <article class="booking-panel admin-stat-card">
-                    <span class="stat-label">총 회차 수</span>
-                    <strong class="stat-value" th:text="${scheduleCount != null ? scheduleCount : 0}">0</strong>
-                    <small class="stat-caption">운영 회차</small>
-                </article>
-                <article class="booking-panel admin-stat-card">
-                    <span class="stat-label">오늘 상영 회차</span>
-                    <strong class="stat-value" th:text="${dashboard.todaySchedules}">0</strong>
-                    <small class="stat-caption">오늘 편성</small>
-                </article>
-                <article class="booking-panel admin-stat-card">
-                    <span class="stat-label">취소된 예매</span>
-                    <strong class="stat-value" th:text="${dashboard.canceledBookings}">0</strong>
-                    <small class="stat-caption">취소 완료 건</small>
-                </article>
-            </section>
-
-            <section class="admin-quick-grid">
-                <a th:href="@{/admin/movies}" class="booking-panel admin-quick-card">
-                    <div>
-                        <strong>영화 관리</strong>
-                        <span>사용자 화면에 노출되는 영화를 등록하고 수정할 수 있습니다.</span>
-                    </div>
-                </a>
-                <a th:href="@{/admin/theaters}" class="booking-panel admin-quick-card">
-                    <div>
-                        <strong>극장 관리</strong>
-                        <span>극장 프로필과 공개 상태를 운영 기준에 맞게 조정합니다.</span>
-                    </div>
-                </a>
-                <a th:href="@{/admin/screens}" class="booking-panel admin-quick-card">
-                    <div>
-                        <strong>상영관 관리</strong>
-                        <span>상영관 포맷과 좌석 수, 노출 상태를 관리합니다.</span>
-                    </div>
-                </a>
-                <a th:href="@{/admin/schedules}" class="booking-panel admin-quick-card">
-                    <div>
-                        <strong>상영일정 관리</strong>
-                        <span>회차 등록, 좌석 재고, 점유율을 한 흐름으로 확인합니다.</span>
-                    </div>
-                </a>
-                <a th:href="@{/admin/bookings}" class="booking-panel admin-quick-card">
-                    <div>
-                        <strong>예매 운영</strong>
-                        <span>예매 상태, 결제 상태, 관리자 취소를 검토할 수 있습니다.</span>
-                    </div>
-                </a>
-                <a th:href="@{/booking}" class="booking-panel admin-quick-card">
-                    <div>
-                        <strong>사용자 화면 확인</strong>
-                        <span>운영 데이터가 실제 예매 흐름에 어떻게 보이는지 점검합니다.</span>
-                    </div>
-                </a>
-            </section>
-
-            <div class="admin-layout">
-                <section class="admin-main-stack">
-                    <article class="booking-panel admin-section admin-section--recent">
-                        <div class="panel-head">
-                            <h2>최근 예매</h2>
-                            <a th:href="@{/admin/bookings}">전체보기</a>
-                        </div>
-                        <div class="admin-table-wrap admin-table-wrap--dashboard">
-                            <table class="admin-table admin-dashboard-table">
-                                <thead>
-                                <tr>
-                                    <th>예매번호</th>
-                                    <th>영화</th>
-                                    <th>상영시간</th>
-                                    <th>좌석</th>
-                                    <th>상태</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                <tr th:each="booking : ${recentBookings}">
-                                    <td class="admin-booking-code"><a th:href="@{/booking/complete(bookingCode=${booking.bookingCode})}" th:text="${booking.bookingCode}">CF20260404-1940-T8M2</a></td>
-                                    <td class="admin-booking-title" th:text="${booking.movieTitle}">영화 제목</td>
-                                    <td class="admin-booking-time" th:text="${booking.startTime != null ? #temporals.format(booking.startTime, 'yyyy.MM.dd HH:mm') : '-'}">2026.04.04 19:40</td>
-                                    <td class="admin-booking-seats" th:text="${booking.seatNames}">H10, H11</td>
-                                    <td class="admin-booking-state"><span th:class="${booking.stateCssClass}" th:text="${booking.stateLabel}">예매 완료</span></td>
-                                </tr>
-                                <tr class="admin-table-empty-row" th:if="${#lists.isEmpty(recentBookings)}">
-                                    <td colspan="5">최근 예매 내역이 없습니다.</td>
-                                </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </article>
-                </section>
-
-                <aside class="admin-side-stack">
-                    <article class="booking-panel admin-section admin-section--today">
-                        <div class="panel-head">
-                            <h2>오늘 상영 회차</h2>
-                            <a th:href="@{/admin/schedules}">전체보기</a>
-                        </div>
-                        <div class="admin-mini-list">
-                            <div class="admin-mini-item" th:each="schedule : ${todaySchedules}">
-                                <div class="admin-mini-item__head">
-                                    <strong th:text="${schedule.movieTitle}">영화 제목</strong>
-                                    <em th:text="${#temporals.format(schedule.startTime, 'HH:mm')}">19:40</em>
-                                </div>
-                                <span th:text="${schedule.theaterName + ' | ' + schedule.screenName + ' (' + schedule.screenType + ')'}">CineFlow 강남 | 1관 (IMAX)</span>
-                                <small th:text="${'잔여 좌석 ' + schedule.availableSeats}">잔여 좌석 67</small>
-                            </div>
-                            <div class="admin-mini-item admin-mini-item--empty" th:if="${#lists.isEmpty(todaySchedules)}">
-                                <strong>오늘 상영 회차가 없습니다.</strong>
-                                <span>신규 회차를 등록하면 판매를 시작할 수 있습니다.</span>
-                                <a th:href="@{/admin/schedules}">신규 회차 등록</a>
-                            </div>
-                        </div>
-                    </article>
-                </aside>
-            </div>
-        </div>
-    </section>
-</main>
 </body>
 </html>

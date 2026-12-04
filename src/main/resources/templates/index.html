@@ -1,315 +1,118 @@
 <!DOCTYPE html>
-<html lang="ko" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>CineFlow | 메인</title>
     <meta charset="UTF-8">
-    <meta name="description" content="TMDB 공개 영화 정보와 CineFlow 예매 데이터를 함께 안내하는 CineFlow 메인 페이지">
-    <meta name="keywords" content="영화, 예매, 극장, TMDB, CineFlow">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="format-detection" content="telephone=no">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Dosis:400,700,500|Nunito:300,400,600" />
+    <meta name="description" content="CineFlow에서 상영 중인 영화와 시간표를 확인하고 좌석을 예매하세요.">
+    <title>CineFlow | 영화와 예매</title>
     <link rel="stylesheet" th:href="@{/css/plugins.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
-    <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
 </head>
-<body>
-<div id="preloader">
-    <img class="logo" th:src="@{/images/logo1.png}" alt="logo" width="119" height="58">
-    <div id="status"><span></span><span></span></div>
-</div>
-
+<body class="cf-editorial">
 <header th:replace="~{fragments/site-layout :: siteHeader('home')}"></header>
+<main class="cf-home" id="main-content" tabindex="-1">
+    <h1 class="cf-sr">CineFlow 영화와 예매</h1>
 
-<main class="storefront-home">
-    <section class="storefront-hero-section">
-        <div class="container">
-            <div class="slick-hero storefront-hero-slider" th:if="${!#lists.isEmpty(heroMovies)}">
-                <div class="hero-slide storefront-hero-card"
-                     th:each="movie : ${heroMovies}"
-                     th:style="|background-image:url('@{${movie.backdropImageUrl}}');|">
-                    <div class="hero-overlay"></div>
-                    <div class="hero-content-wrap">
-                        <div class="hero-copy-area">
-                            <p class="hero-kicker" th:text="${movie.statusLabel}">현재 상영작</p>
-                            <h1 th:text="${movie.titleText}">영화 제목</h1>
-                            <p class="hero-copy" th:text="${movie.heroCopyText}">지금 가장 주목받는 영화를 만나보세요.</p>
-                            <ul class="hero-meta">
-                                <li th:text="${movie.releaseDateText}">개봉 2026.04.10</li>
-                                <li th:text="${movie.genreText}">장르 미정</li>
-                                <li th:text="${movie.runningTimeText}">시간 미정</li>
-                                <li th:text="${movie.ageRatingText}">등급 미정</li>
-                            </ul>
-                            <div class="hero-actions">
-                                <a th:if="${movie.bookable}"
-                                   th:href="@{/booking(movieId=${movie.bookingMovieId})}"
-                                   class="hero-btn primary">예매하기</a>
-                                <span th:if="${!movie.bookable}" class="hero-btn primary">예매 정보 준비 중</span>
-                                <a th:href="@{/movies/{id}(id=${movie.detailRouteId})}" class="hero-btn secondary">상세보기</a>
-                            </div>
-                        </div>
-                        <div class="hero-poster storefront-hero-poster">
-                            <img th:src="@{${movie.posterImageUrl}}"
-                                 th:alt="${movie.posterAltText}"
-                                 th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="storefront-hero-empty" th:if="${#lists.isEmpty(heroMovies)}">
-                <div class="storefront-hero-empty__copy">
-                    <span>NOW LOADING</span>
-                    <h1>CineFlow</h1>
-                    <p>지금 표시할 영화 정보를 준비하고 있습니다. 영화 탐색에서 전체 카탈로그를, 빠른예매에서 상영시간표가 등록된 작품을 확인할 수 있습니다.</p>
-                    <div class="hero-actions">
-                        <a th:href="@{/movies}" class="hero-btn primary">영화 탐색 보기</a>
-                        <a th:href="@{/booking}" class="hero-btn secondary">빠른예매</a>
-                    </div>
-                </div>
+    <section class="cf-feature-strip cf-shell" aria-labelledby="cf-feature-title">
+        <div class="cf-section-head cf-section-head--compact">
+            <div><h2 id="cf-feature-title">추천 영화</h2></div>
+            <div class="cf-rail-actions" aria-label="추천 영화 목록 이동" hidden>
+                <button type="button" data-rail-direction="-1" aria-label="이전 추천 영화" aria-controls="cf-feature-rail">‹</button>
+                <button type="button" data-rail-direction="1" aria-label="다음 추천 영화" aria-controls="cf-feature-rail">›</button>
             </div>
         </div>
-    </section>
-
-    <section id="quick-booking" class="home-booking-dock">
-        <div class="container">
-            <div class="home-booking-dock__grid">
-                <article class="home-booking-feature">
-                    <div class="home-booking-feature__head">
-                        <span class="section-chip">빠른예매</span>
-                        <h2>지금 바로 예매 흐름으로 이동</h2>
-                        <p>영화 선택부터 예매내역 확인까지 필요한 메뉴를 빠르게 이용할 수 있습니다.</p>
-                    </div>
-
-                    <div class="home-booking-feature__content" th:if="${featuredMovie != null}">
-                        <div class="home-booking-feature__copy">
-                            <div class="home-booking-feature__eyebrow-row">
-                                <span class="home-booking-feature__label">추천 작품</span>
-                                <span class="home-booking-feature__status" th:text="${featuredMovie.bookingOpenLabel}">예매 오픈</span>
-                            </div>
-                            <h3 th:text="${featuredMovie.titleText}">영화 제목</h3>
-                            <p th:text="${featuredMovie.shortDescriptionText}">상영과 예매를 함께 살펴보기 좋은 대표 작품입니다.</p>
-                            <ul class="home-booking-feature__meta">
-                                <li>
-                                    <span>개봉일</span>
-                                    <strong th:text="${featuredMovie.releaseDateText}">개봉 2026.04.10</strong>
-                                </li>
-                                <li>
-                                    <span>상영시간</span>
-                                    <strong th:text="${featuredMovie.runningTimeText}">132분</strong>
-                                </li>
-                                <li>
-                                    <span>장르</span>
-                                    <strong th:text="${featuredMovie.genreText}">장르 미정</strong>
-                                </li>
-                            </ul>
-                        </div>
-                        <div class="home-booking-feature__action-panel">
-                            <span>예매 안내</span>
-                            <strong th:text="${featuredMovie.bookable ? '바로 예매 가능' : '예매 준비 중'}">예매 준비 중</strong>
-                            <p th:text="${featuredMovie.bookable ? '상영관과 시간을 선택해 좌석 단계로 이동하세요.' : '상영시간표가 열리면 바로 예매할 수 있습니다.'}">상영시간표가 열리면 바로 예매할 수 있습니다.</p>
-                            <div class="home-booking-feature__actions">
-                                <a th:if="${featuredMovie.bookable}"
-                                   th:href="@{/booking(movieId=${featuredMovie.bookingMovieId})}"
-                                   class="hero-btn primary">바로 예매</a>
-                                <span th:if="${!featuredMovie.bookable}" class="hero-btn primary">예매 정보 준비 중</span>
-                                <a th:href="@{/movies/{id}(id=${featuredMovie.detailRouteId})}" class="hero-btn secondary">영화 상세</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="home-booking-feature__content" th:if="${featuredMovie == null}">
-                        <div class="home-booking-feature__copy">
-                            <span class="home-booking-feature__label">안내</span>
-                            <h3>대표 작품을 준비 중입니다</h3>
-                            <p>현재 표시할 대표 작품을 준비 중입니다. 영화 탐색과 빠른예매 페이지에서 다른 작품을 먼저 살펴볼 수 있습니다.</p>
-                        </div>
-                        <div class="hero-actions">
-                            <a th:href="@{/movies}" class="hero-btn primary">영화 탐색 보기</a>
-                            <a th:href="@{/booking}" class="hero-btn secondary">빠른예매</a>
-                        </div>
-                    </div>
-                </article>
-
-                <div class="home-booking-actions">
-                    <a th:href="@{/booking}" class="home-quick-card">
-                        <span>빠른예매</span>
-                        <strong>영화/극장/날짜를 한 번에 선택</strong>
-                        <em>예매 시작</em>
-                    </a>
-                    <a th:href="@{/movies}" class="home-quick-card">
-                        <span>상영작 보기</span>
-                        <strong>현재 상영작과 개봉 예정작 확인</strong>
-                        <em>영화 탐색 이동</em>
-                    </a>
-                    <a th:href="@{/booking/history}" class="home-quick-card">
-                        <span>예매내역</span>
-                        <strong>회원/비회원 통합 예매 상태 확인</strong>
-                        <em>예매번호 또는 계정 조회</em>
-                    </a>
-                    <a th:href="@{/support}" class="home-quick-card">
-                        <span>고객지원</span>
-                        <strong>취소, 환불, FAQ, 단체 문의</strong>
-                        <em>이용 안내</em>
-                    </a>
+        <div class="cf-feature-rail" id="cf-feature-rail" role="region" aria-label="추천 영화 목록" tabindex="0"
+             th:if="${!#lists.isEmpty(heroMovies)}">
+            <a class="cf-pick" th:each="movie, stat : ${heroMovies}" th:href="@{/movies/{id}(id=${movie.detailRouteId})}">
+                <img th:if="${movie.backdropImageUrl != null and !#strings.isEmpty(movie.backdropImageUrl) and !#strings.endsWith(movie.backdropImageUrl, '/movie-single.jpg')}"
+                     th:src="@{${movie.backdropImageUrl}}" alt="" width="560" height="380" th:loading="${stat.first ? 'eager' : 'lazy'}"
+                     onerror="this.hidden=true">
+                <div class="cf-pick__copy">
+                    <span th:text="${movie.statusLabel}">현재 상영작</span>
+                    <strong th:text="${movie.titleText}">영화 제목</strong>
+                    <small th:text="${movie.genreText + ' · ' + movie.runningTimeText}">장르 · 상영시간</small>
                 </div>
-            </div>
+                <span class="cf-pick__arrow" aria-hidden="true">↗</span>
+            </a>
         </div>
+        <p class="cf-empty" th:if="${#lists.isEmpty(heroMovies)}">추천작을 준비 중이에요. 아래 영화 목록에서 다른 작품을 확인해 보세요.</p>
     </section>
 
-    <section class="home-section home-current-section">
-        <div class="container">
-            <div class="home-section__header">
-                <div>
-                    <span class="section-chip">현재 상영작</span>
-                    <h2>지금 주목할 현재 상영작</h2>
-                    <p>TMDB 공개 영화 정보를 확인하고, CineFlow 상영시간표가 연결된 작품은 바로 예매로 이동할 수 있습니다.</p>
+    <section class="cf-program cf-shell" id="now-playing" aria-labelledby="cf-playing">
+        <div class="cf-section-head">
+            <div class="cf-program__title"><h2 id="cf-playing">지금 영화관에서</h2>
+                <div class="cf-segment" role="group" aria-label="상영 상태" hidden>
+                    <button type="button" aria-pressed="true" aria-controls="cf-now" data-program="cf-now">상영 중</button>
+                    <button type="button" aria-pressed="false" aria-controls="cf-next" data-program="cf-next">개봉 예정</button>
                 </div>
-                <a th:href="@{/movies}" class="detail-link">영화 탐색 보기</a>
             </div>
-
-            <div class="home-showcase-layout">
-                <div class="home-showcase-grid" th:if="${!#lists.isEmpty(nowShowingMovies)}">
-                    <article class="home-showcase-card" th:each="movie : ${nowShowingMovies}">
-                        <a class="home-showcase-card__poster" th:href="@{/movies/{id}(id=${movie.detailRouteId})}">
-                            <span class="status-badge" th:text="${movie.statusLabel}">현재 상영중</span>
-                            <img th:src="@{${movie.posterImageUrl}}"
-                                 th:alt="${movie.posterAltText}"
-                                 th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
-                        </a>
-                        <div class="home-showcase-card__body">
-                            <div class="home-showcase-card__head">
-                                <h3><a th:href="@{/movies/{id}(id=${movie.detailRouteId})}" th:text="${movie.titleText}">영화 제목</a></h3>
-                                <span th:class="${movie.ageBadgeCssClass}" th:text="${movie.ageBadgeText}">12</span>
-                            </div>
-                            <ul class="home-showcase-card__meta">
-                                <li th:text="${movie.releaseDateText}">개봉 2026.04.10</li>
-                                <li th:text="${movie.runningTimeText}">132분</li>
-                                <li th:text="${movie.genreText}">장르 미정</li>
-                            </ul>
-                            <p th:text="${movie.overviewSnippetText}">영화 요약</p>
-                            <div class="home-showcase-card__actions">
-                                <a th:if="${movie.bookable}"
-                                   th:href="@{/booking(movieId=${movie.bookingMovieId})}"
-                                   class="book-btn">예매하기</a>
-                                <span th:if="${!movie.bookable}" class="book-btn">예매 준비 중</span>
-                                <a th:href="@{/movies/{id}(id=${movie.detailRouteId})}" class="detail-link">상세보기</a>
-                            </div>
-                        </div>
-                    </article>
-                </div>
-
-                <div class="empty-state-card" th:if="${#lists.isEmpty(nowShowingMovies)}">
-                    현재 상영 중인 영화 정보를 준비 중입니다. 잠시 후 다시 확인해주세요.
-                </div>
-
-                <aside class="home-rank-board">
-                    <div class="home-rank-board__head">
-                        <h3>인기 영화</h3>
-                        <span>TMDB 공개 정보 기준</span>
-                    </div>
-                    <ol class="home-rank-board__list" th:if="${!#lists.isEmpty(boxOfficeMovies)}">
-                        <li th:each="movie, stat : ${boxOfficeMovies}">
-                            <a th:href="@{/movies/{id}(id=${movie.detailRouteId})}">
-                                <strong th:text="${stat.index + 1}">1</strong>
-                                <div>
-                                    <span th:text="${movie.titleText}">영화 제목</span>
-                                    <em th:text="${movie.releaseDateText + ' · ' + movie.runningTimeText}">개봉 2026.04.10 · 132분</em>
-                                </div>
-                            </a>
-                        </li>
-                    </ol>
-                    <div class="empty-state-card" th:if="${#lists.isEmpty(boxOfficeMovies)}">
-                        현재 표시할 인기 영화 순위를 준비 중입니다.
-                    </div>
-                </aside>
-            </div>
+            <a class="cf-link" th:href="@{/movies}">전체 영화 <span aria-hidden="true">↗</span></a>
         </div>
-    </section>
-
-    <section class="home-section home-upcoming-section">
-        <div class="container">
-            <div class="home-section__header">
-                <div>
-                    <span class="section-chip">개봉 예정</span>
-                    <h2>개봉 예정 라인업</h2>
-                    <p>개봉 예정작의 기본 정보를 먼저 확인할 수 있습니다.</p>
+        <div id="cf-now" class="cf-program__view">
+        <h3 class="cf-sr">현재 상영작</h3>
+        <div class="cf-film-grid" th:if="${!#lists.isEmpty(nowShowingMovies)}">
+            <article class="cf-film" th:each="movie, stat : ${nowShowingMovies}">
+                <a class="cf-film__poster" th:href="@{/movies/{id}(id=${movie.detailRouteId})}"
+                   th:attr="aria-label=${movie.titleText + ' 상세 보기'}">
+                    <img th:src="@{${movie.posterImageUrl}}" alt="" width="360" height="540" loading="lazy"
+                         th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
+                </a>
+                <div class="cf-film__title">
+                    <span class="cf-film__rank" aria-hidden="true" th:text="${stat.count}">1</span>
+                    <h3><a th:href="@{/movies/{id}(id=${movie.detailRouteId})}" th:text="${movie.titleText}">영화</a></h3>
+                    <span class="cf-film__age" th:text="${movie.ageBadgeText}">12</span>
                 </div>
-            </div>
-
-            <div class="home-upcoming-grid" th:if="${!#lists.isEmpty(comingSoonMovies)}">
-                <article class="home-upcoming-card" th:each="movie : ${comingSoonMovies}">
-                    <a class="home-upcoming-card__poster" th:href="@{/movies/{id}(id=${movie.detailRouteId})}">
-                        <img th:src="@{${movie.posterImageUrl}}"
-                             th:alt="${movie.posterAltText}"
+                <p th:text="${movie.genreText + ' · ' + movie.runningTimeText}">장르 · 상영시간</p>
+                <a th:if="${movie.bookable}" class="cf-film__book" th:href="@{/booking(movieId=${movie.bookingMovieId})}"
+                   th:attr="aria-label=${movie.titleText + ' 예매'}">예매하기 <span aria-hidden="true">↗</span></a>
+                <span class="cf-film__pending" th:unless="${movie.bookable}">예매 준비 중</span>
+            </article>
+        </div>
+        <p class="cf-empty" th:if="${#lists.isEmpty(nowShowingMovies)}">현재 상영작을 준비 중이에요.</p>
+        </div>
+        <section class="cf-program__view" id="cf-next" aria-labelledby="cf-soon">
+            <h3 class="cf-sr" id="cf-soon">개봉 예정</h3>
+            <div class="cf-film-grid" th:if="${!#lists.isEmpty(comingSoonMovies)}">
+                <article class="cf-film" th:each="movie : ${comingSoonMovies}">
+                    <a class="cf-film__poster" th:href="@{/movies/{id}(id=${movie.detailRouteId})}"
+                       th:attr="aria-label=${movie.titleText + ' 상세 보기'}">
+                        <img th:src="@{${movie.posterImageUrl}}" alt="" width="360" height="540" loading="lazy"
                              th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
                     </a>
-                    <div class="home-upcoming-card__body">
-                        <span class="status-badge upcoming" th:text="${movie.statusLabel}">개봉 예정</span>
-                        <h3><a th:href="@{/movies/{id}(id=${movie.detailRouteId})}" th:text="${movie.titleText}">영화 제목</a></h3>
-                        <p th:text="${movie.overviewSnippetText}">개봉 전 소개 문구</p>
-                        <ul>
-                            <li th:text="${movie.releaseDateText}">개봉 2026.04.18</li>
-                            <li th:text="${movie.genreText}">장르 미정</li>
-                        </ul>
-                    </div>
+                    <div class="cf-film__title"><h3><a th:href="@{/movies/{id}(id=${movie.detailRouteId})}" th:text="${movie.titleText}">영화</a></h3></div>
+                    <p th:text="${movie.releaseDateText}">개봉일</p>
                 </article>
             </div>
+            <p class="cf-empty" th:if="${#lists.isEmpty(comingSoonMovies)}">개봉 예정작을 준비 중이에요.</p>
+        </section>
+    </section>
 
-            <div class="empty-state-card" th:if="${#lists.isEmpty(comingSoonMovies)}">
-                개봉 예정 영화 목록을 준비 중입니다.
-            </div>
+    <section class="cf-showtime" aria-labelledby="cf-showtime-title">
+        <div class="cf-shell cf-showtime__inner">
+            <div><h2 id="cf-showtime-title">오늘, 극장에서</h2>
+                <p>영화와 시간을 고르고 원하는 좌석을 예매하세요.</p></div>
+            <a class="cf-button cf-button--red" th:href="@{/booking}">상영시간표 보기 <span aria-hidden="true">↗</span></a>
         </div>
     </section>
 
-    <section class="home-section home-promo-section">
-        <div class="container">
-            <div class="home-guide-panel">
-                <div class="home-guide-intro">
-                    <span class="section-chip">이용 안내</span>
-                    <h2>예매 전에 확인하면 더 편해요</h2>
-                    <p>예매내역, 취소·환불 기준, 상영관 정보를 자주 찾는 순서대로 정리했습니다.</p>
-                    <div class="home-guide-actions">
-                        <a th:href="@{/support#faq}" class="hero-btn secondary">자주 묻는 질문</a>
-                        <a th:href="@{/support#cancel-policy}" class="hero-btn secondary">취소 · 환불 안내</a>
-                    </div>
-                </div>
-
-                <div class="home-guide-list" aria-label="예매 이용 안내 바로가기">
-                    <a th:href="@{/booking/history}" class="home-guide-card">
-                        <span class="home-guide-card__number">01</span>
-                        <div>
-                            <strong>예매내역 확인</strong>
-                            <p>회원과 비회원 모두 예매번호 또는 계정 기준으로 관람 일정을 확인할 수 있습니다.</p>
-                        </div>
-                        <em>내역 보기</em>
+    <div class="cf-lineup cf-shell">
+        <section class="cf-popular" aria-labelledby="cf-popular-title">
+            <div class="cf-section-head"><div><h2 id="cf-popular-title">인기 영화</h2></div></div>
+            <ol th:if="${!#lists.isEmpty(boxOfficeMovies)}">
+                <li th:each="movie, stat : ${boxOfficeMovies}">
+                    <a th:href="@{/movies/{id}(id=${movie.detailRouteId})}">
+                        <span th:text="${#numbers.formatInteger(stat.count, 2)}">01</span>
+                        <strong th:text="${movie.titleText}">영화 제목</strong>
+                        <span aria-hidden="true">↗</span>
                     </a>
-                    <a th:href="@{/booking}" class="home-guide-card">
-                        <span class="home-guide-card__number">02</span>
-                        <div>
-                            <strong>상영관·좌석 확인</strong>
-                            <p>영화, 극장, 날짜를 선택한 뒤 상영관과 좌석 정보를 이어서 확인합니다.</p>
-                        </div>
-                        <em>예매 시작</em>
-                    </a>
-                    <a th:href="@{/support}" class="home-guide-card">
-                        <span class="home-guide-card__number">03</span>
-                        <div>
-                            <strong>취소·환불 문의</strong>
-                            <p>취소 가능 시간, 환불 안내, 고객센터 문의 메뉴를 한곳에서 확인할 수 있습니다.</p>
-                        </div>
-                        <em>고객센터</em>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
+                </li>
+            </ol>
+            <p class="cf-empty" th:if="${#lists.isEmpty(boxOfficeMovies)}">인기 영화를 준비 중이에요.</p>
+        </section>
+    </div>
 </main>
-
 <footer th:replace="~{fragments/site-layout :: siteFooter}"></footer>
-
-<script th:src="@{/js/jquery.js}"></script>
-<script th:src="@{/js/plugins.js}"></script>
-<script th:src="@{/js/plugins2.js}"></script>
-<script th:src="@{/js/custom.js}"></script>
+<script defer th:src="@{/js/cineflow-program.js}"></script>
 </body>
 </html>

@@ -10,16 +10,12 @@
     <link rel="stylesheet" th:href="@{/css/plugins.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
 </head>
-<body>
-<div id="preloader">
-    <img class="logo" th:src="@{/images/logo1.png}" alt="logo" width="119" height="58">
-    <div id="status"><span></span><span></span></div>
-</div>
-
+<body class="cf-editorial">
 <header th:replace="~{fragments/site-layout :: siteHeader('support')}"></header>
 
-<main class="cinema-page support-page">
+<main class="cinema-page support-page" id="main-content" tabindex="-1">
     <section class="cinema-page-hero support-hero">
         <div class="container">
             <ul class="cinema-breadcrumb">
@@ -29,7 +25,6 @@
 
             <div class="support-hero__layout">
                 <div class="support-hero__copy">
-                    <span class="section-chip">SUPPORT</span>
                     <h1>고객센터</h1>
                     <p>예매내역 확인, 취소·환불 안내, 고객센터 문의에 필요한 정보를 모았습니다.</p>
                     <div class="support-contact-strip">
@@ -97,7 +92,6 @@
                     <article class="booking-panel support-section-card" id="faq">
                         <div class="panel-head">
                             <div>
-                                <span class="panel-step">FAQ</span>
                                 <h2>자주 묻는 질문</h2>
                             </div>
                         </div>
@@ -120,7 +114,6 @@
                     <article class="booking-panel support-section-card" id="cancel-policy">
                         <div class="panel-head">
                             <div>
-                                <span class="panel-step">POLICY</span>
                                 <h2>취소 · 환불 안내</h2>
                             </div>
                         </div>
@@ -143,7 +136,6 @@
                     <article class="booking-panel support-section-card" id="inquiry">
                         <div class="panel-head">
                             <div>
-                                <span class="panel-step">CONTACT</span>
                                 <h2>1:1 문의</h2>
                             </div>
                         </div>
@@ -170,7 +162,6 @@
                     <article class="booking-panel support-section-card" id="group">
                         <div class="panel-head">
                             <div>
-                                <span class="panel-step">GROUP</span>
                                 <h2>단체 · 대관 문의</h2>
                             </div>
                         </div>
@@ -195,7 +186,6 @@
                     <article class="booking-panel support-side-card">
                         <div class="panel-head">
                             <div>
-                                <span class="panel-step">QUICK HELP</span>
                                 <h2>빠른 안내</h2>
                             </div>
                         </div>
@@ -226,7 +216,6 @@
                     <article class="booking-panel support-side-card">
                         <div class="panel-head">
                             <div>
-                                <span class="panel-step">ACCOUNT</span>
                                 <h2>계정 바로가기</h2>
                             </div>
                         </div>
@@ -241,7 +230,6 @@
                     <article class="booking-panel support-side-card">
                         <div class="panel-head">
                             <div>
-                                <span class="panel-step">NOTICE</span>
                                 <h2>운영 공지 성격 안내</h2>
                             </div>
                         </div>
