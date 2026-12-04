@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" class="no-js" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <title>CineFlow | 고객센터</title>
     <meta charset="UTF-8">
@@ -195,7 +195,8 @@
                                 <span>회원 / 비회원 모두 확인 가능</span>
                             </li>
                             <li>
-                                <a th:href="@{/mypage/bookings}">마이페이지 예매내역</a>
+                                <a sec:authorize="isAuthenticated()" th:href="@{/mypage/bookings}">마이페이지 예매내역</a>
+                                <a sec:authorize="isAnonymous()" th:href="@{/login}">회원 예매내역을 보려면 로그인</a>
                                 <span>로그인 후 계정에 연결된 예매 확인</span>
                             </li>
                             <li>
@@ -221,9 +222,10 @@
                         </div>
                         <div class="history-action-grid support-account-links">
                             <a th:href="@{/}">메인</a>
-                            <a th:href="@{/login}">로그인</a>
-                            <a th:href="@{/signup}">회원가입</a>
-                            <a th:href="@{/booking/history}">비회원 예매조회</a>
+                            <a sec:authorize="isAnonymous()" th:href="@{/login}">로그인</a>
+                            <a sec:authorize="isAnonymous()" th:href="@{/signup}">회원가입</a>
+                            <a sec:authorize="isAnonymous()" th:href="@{/booking/history}">비회원 예매조회</a>
+                            <a sec:authorize="isAuthenticated()" th:href="@{/mypage/bookings}">내 예매내역</a>
                         </div>
                     </article>
 

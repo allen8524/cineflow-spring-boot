@@ -22,7 +22,7 @@
                 <li><a th:href="@{/}">홈</a></li>
                 <li><a th:href="@{/booking}">예매</a></li>
                 <li><a th:href="@{/booking}">빠른예매</a></li>
-                <li><a th:href="${bookingRequest.scheduleId != null ? '/booking/seat?scheduleId=' + bookingRequest.scheduleId : '/booking'}">좌석 선택</a></li>
+                <li><a th:href="${bookingRequest.scheduleId != null} ? @{/booking/seat(scheduleId=${bookingRequest.scheduleId})} : @{/booking}">좌석 선택</a></li>
                 <li>결제</li>
             </ul>
 

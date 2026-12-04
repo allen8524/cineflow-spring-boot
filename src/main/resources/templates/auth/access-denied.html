@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" class="no-js" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <title>CineFlow | 접근이 제한되었습니다</title>
     <meta charset="UTF-8">
@@ -18,11 +18,13 @@
             <div class="booking-panel auth-form-panel auth-form-panel--compact">
                 <div class="auth-form-heading">
                     <h1>접근 권한이 없어요</h1>
-                    <p>이 페이지를 이용할 수 있는 계정으로 로그인해 주세요.</p>
+                    <p sec:authorize="isAnonymous()">이 페이지를 이용할 수 있는 계정으로 로그인해 주세요.</p>
+                    <p sec:authorize="isAuthenticated()">현재 계정에는 이 페이지를 열 권한이 없습니다.</p>
                 </div>
                 <div class="summary-cta auth-access-actions">
                     <a th:href="@{/}" class="hero-btn secondary">메인으로 이동</a>
-                    <a th:href="@{/login}" class="hero-btn primary">로그인 페이지로 이동</a>
+                    <a sec:authorize="isAnonymous()" th:href="@{/login}" class="hero-btn primary">로그인 페이지로 이동</a>
+                    <a sec:authorize="isAuthenticated()" th:href="@{/support}" class="hero-btn primary">고객센터</a>
                 </div>
             </div>
         </div>

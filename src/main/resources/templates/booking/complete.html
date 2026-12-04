@@ -187,7 +187,7 @@
                                 </div>
                             </div>
                             <div class="summary-cta complete-cta-grid">
-                                <a th:href="${historyUrl}" class="hero-btn primary">예매내역 보기</a>
+                                <a th:href="@{${historyUrl}}" class="hero-btn primary">예매내역 보기</a>
                                 <form th:if="${canCancel}" th:action="@{/booking/cancel}" method="post" class="inline-post-form inline-post-form--full">
                                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                                     <input type="hidden" name="bookingCode" th:value="${booking.bookingCode}">
