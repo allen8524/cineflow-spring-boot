@@ -1,268 +1,98 @@
 <!DOCTYPE html>
-<html lang="ko" class="no-js" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
-    <title>CineFlow | 고객센터</title>
     <meta charset="UTF-8">
-    <meta name="description" content="CineFlow 고객센터">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="format-detection" content="telephone=no">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Dosis:400,700,500|Nunito:300,400,600" />
-    <link rel="stylesheet" th:href="@{/css/plugins.css}">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <title>CineFlow | 고객센터</title>
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-service-pages.css}">
 </head>
-<body class="cf-editorial">
+<body class="cf-editorial cf-service">
 <header th:replace="~{fragments/site-layout :: siteHeader('support')}"></header>
-
-<main class="cinema-page support-page" id="main-content" tabindex="-1">
-    <section class="cinema-page-hero support-hero">
-        <div class="container">
-            <ul class="cinema-breadcrumb">
-                <li><a th:href="@{/}">홈</a></li>
-                <li>고객센터</li>
-            </ul>
-
-            <div class="support-hero__layout">
-                <div class="support-hero__copy">
-                    <h1>고객센터</h1>
-                    <p>예매내역 확인, 취소·환불 안내, 고객센터 문의에 필요한 정보를 모았습니다.</p>
-                    <div class="support-contact-strip">
-                        <div>
-                            <span>대표번호</span>
-                            <strong>1544-0000</strong>
-                        </div>
-                        <div>
-                            <span>이메일</span>
-                            <strong>help@cineflow.co.kr</strong>
-                        </div>
-                        <div>
-                            <span>운영시간</span>
-                            <strong>09:00 - 18:00</strong>
-                        </div>
-                    </div>
-                    <div class="hero-actions">
-                        <a th:href="@{/booking/history}" class="hero-btn primary">예매내역 확인</a>
-                        <a th:href="@{/booking}" class="hero-btn secondary">빠른예매</a>
-                    </div>
-                </div>
-
-                <div class="support-hero-quick-grid">
-                    <a th:href="@{/support#faq}" class="support-shortcut-card">
-                        <span class="support-shortcut-card__index">01</span>
-                        <div>
-                            <h3>자주 묻는 질문</h3>
-                            <p>예매, 결제, 모바일 티켓 관련 질문을 먼저 확인하세요.</p>
-                        </div>
-                        <em>FAQ 바로가기</em>
-                    </a>
-                    <a th:href="@{/support#cancel-policy}" class="support-shortcut-card">
-                        <span class="support-shortcut-card__index">02</span>
-                        <div>
-                            <h3>취소 · 환불 안내</h3>
-                            <p>상영 시작 전 취소 가능 여부와 환불 정책을 빠르게 확인할 수 있습니다.</p>
-                        </div>
-                        <em>정책 확인</em>
-                    </a>
-                    <a th:href="@{/support#inquiry}" class="support-shortcut-card">
-                        <span class="support-shortcut-card__index">03</span>
-                        <div>
-                            <h3>1:1 문의</h3>
-                            <p>개별 확인이 필요한 문의는 접수 시간과 답변 방식을 확인해주세요.</p>
-                        </div>
-                        <em>문의 절차</em>
-                    </a>
-                    <a th:href="@{/support#group}" class="support-shortcut-card">
-                        <span class="support-shortcut-card__index">04</span>
-                        <div>
-                            <h3>단체 · 대관 문의</h3>
-                            <p>학교, 기업, 관공서 단체 관람과 대관 문의를 위한 안내를 제공합니다.</p>
-                        </div>
-                        <em>상담 안내</em>
-                    </a>
-                </div>
-            </div>
+<main class="svc-shell svc-support" id="main-content" tabindex="-1">
+    <div class="svc-intro">
+        <div>
+            <h1>고객센터</h1>
+            <p>예매를 확인하거나 취소·환불 기준을 찾아보세요.</p>
         </div>
-    </section>
+        <a class="svc-button svc-button--primary" sec:authorize="isAuthenticated()" th:href="@{/mypage/bookings}">내 예매내역 <span aria-hidden="true">›</span></a>
+        <a class="svc-button svc-button--primary" sec:authorize="isAnonymous()" th:href="@{/booking/history}">비회원 예매 조회 <span aria-hidden="true">›</span></a>
+    </div>
 
-    <section class="cinema-page-body support-body">
-        <div class="container">
-            <div class="support-main-layout">
-                <div class="support-main-stack">
-                    <article class="booking-panel support-section-card" id="faq">
-                        <div class="panel-head">
-                            <div>
-                                <h2>자주 묻는 질문</h2>
-                            </div>
-                        </div>
-                        <div class="support-faq-list">
-                            <article class="support-faq-item">
-                                <h3>예매 후 좌석 변경이 가능한가요?</h3>
-                                <p>상영 시작 전까지 동일 지점, 동일 회차에서 가능한 경우에 한해 변경할 수 있습니다.</p>
-                            </article>
-                            <article class="support-faq-item">
-                                <h3>모바일 티켓은 어디에서 확인하나요?</h3>
-                                <p>예매 완료 후 예매내역 또는 예매 상세 페이지에서 바로 확인할 수 있습니다.</p>
-                            </article>
-                            <article class="support-faq-item">
-                                <h3>결제 전 예매 정보를 다시 확인할 수 있나요?</h3>
-                                <p>결제 전 영화, 상영 회차, 좌석, 결제 금액을 다시 확인할 수 있습니다.</p>
-                            </article>
-                        </div>
-                    </article>
+    <nav class="svc-topics" aria-label="고객센터 주제">
+        <a th:href="@{/support#faq}"><strong>자주 묻는 질문</strong><span>티켓 · 좌석 · 결제</span><b aria-hidden="true">↓</b></a>
+        <a th:href="@{/support#cancel-policy}"><strong>취소 · 환불</strong><span>온라인 취소 기준</span><b aria-hidden="true">↓</b></a>
+        <a th:href="@{/support#inquiry}"><strong>1:1 문의</strong><span>접수와 답변 안내</span><b aria-hidden="true">↓</b></a>
+        <a th:href="@{/support#group}"><strong>단체 · 대관</strong><span>단체 관람과 행사</span><b aria-hidden="true">↓</b></a>
+        <a th:href="@{/support#lost}"><strong>분실물</strong><span>관람 지점에 문의</span><b aria-hidden="true">↓</b></a>
+    </nav>
 
-                    <article class="booking-panel support-section-card" id="cancel-policy">
-                        <div class="panel-head">
-                            <div>
-                                <h2>취소 · 환불 안내</h2>
-                            </div>
-                        </div>
-                        <div class="support-policy-grid">
-                            <div>
-                                <h3>온라인 취소 기준</h3>
-                                <p>온라인 취소는 상영 시작 전까지만 가능합니다. 이후 취소나 환불은 지점 방문 또는 고객센터 문의가 필요할 수 있습니다.</p>
-                            </div>
-                            <div>
-                                <h3>좌석 및 상영 회차 안내</h3>
-                                <p>좌석 및 상영 회차에 따라 취소 가능 시점과 안내 내용이 달라질 수 있으므로 예매 전 정보를 확인해주세요.</p>
-                            </div>
-                            <div>
-                                <h3>좌석 및 결제 상태</h3>
-                                <p>취소 완료 시 좌석과 결제 상태가 함께 복구되며 예매내역과 관리자 화면에 동일하게 반영됩니다.</p>
-                            </div>
-                        </div>
-                    </article>
+    <div class="svc-support-grid">
+        <div class="svc-articles">
+            <section class="svc-box svc-qa" id="faq" aria-labelledby="svc-faq-title">
+                <div class="svc-section-heading"><h2 id="svc-faq-title">자주 묻는 질문</h2></div>
+                <details open>
+                    <summary>모바일 티켓은 어디에서 확인하나요?</summary>
+                    <p>예매 완료 후 예매내역이나 예매 상세 화면에서 확인하세요.</p>
+                </details>
+                <details>
+                    <summary>예매 후 좌석을 바꿀 수 있나요?</summary>
+                    <p>상영 시작 전, 같은 극장의 같은 회차에 변경 가능한 좌석이 있는지 확인해 주세요.</p>
+                </details>
+                <details>
+                    <summary>결제 전 예매 정보를 다시 볼 수 있나요?</summary>
+                    <p>결제 화면에서 영화, 회차, 좌석과 결제 금액을 다시 확인할 수 있어요.</p>
+                </details>
+            </section>
 
-                    <article class="booking-panel support-section-card" id="inquiry">
-                        <div class="panel-head">
-                            <div>
-                                <h2>1:1 문의</h2>
-                            </div>
-                        </div>
-                        <div class="support-operating-grid">
-                            <div>
-                                <h3>접수 시간</h3>
-                                <p>매일 09:00 - 18:00</p>
-                            </div>
-                            <div>
-                                <h3>답변 방식</h3>
-                                <p>이메일 또는 전화 회신</p>
-                            </div>
-                            <div>
-                                <h3>평균 처리</h3>
-                                <p>영업일 기준 1~2일</p>
-                            </div>
-                            <div>
-                                <h3>문의 유형</h3>
-                                <p>예매번호 확인, 결제 오류, 좌석 선택 문의</p>
-                            </div>
-                        </div>
-                    </article>
+            <section class="svc-box svc-policy" id="cancel-policy" aria-labelledby="svc-policy-title">
+                <h2 id="svc-policy-title">취소 · 환불 안내</h2>
+                <p class="svc-callout">온라인 취소는 상영 시작 전까지만 가능해요. 상영 시작 후에는 관람 지점이나 고객센터에 문의해 주세요.</p>
+                <p>좌석과 회차에 따라 취소 가능 시점이 다를 수 있어요. 예매내역에서 해당 예매의 상태를 확인하세요.</p>
+            </section>
 
-                    <article class="booking-panel support-section-card" id="group">
-                        <div class="panel-head">
-                            <div>
-                                <h2>단체 · 대관 문의</h2>
-                            </div>
-                        </div>
-                        <div class="support-policy-grid">
-                            <div>
-                                <h3>문의 가능 인원</h3>
-                                <p>20명 이상 단체 관람과 기업 행사, 학교 행사, 대관 문의를 지원합니다.</p>
-                            </div>
-                            <div>
-                                <h3>제공 항목</h3>
-                                <p>단체 관람 일정, 좌석 배정, 현장 이용 안내 등 확인이 필요한 내용을 접수할 수 있습니다.</p>
-                            </div>
-                            <div id="lost">
-                                <h3>분실물 문의</h3>
-                                <p>분실물은 관람 지점에서 우선 보관하며, 접수 후 지점 담당자가 확인 결과를 안내해드립니다.</p>
-                            </div>
-                        </div>
-                    </article>
-                </div>
+            <section class="svc-box svc-policy" id="inquiry" aria-labelledby="svc-inquiry-title">
+                <h2 id="svc-inquiry-title">1:1 문의</h2>
+                <p>예매번호, 결제 오류, 좌석 선택에 관한 문의는 고객센터로 연락해 주세요.</p>
+                <dl class="svc-facts">
+                    <div><dt>접수 시간</dt><dd>매일 09:00–18:00</dd></div>
+                    <div><dt>답변 방식</dt><dd>이메일 또는 전화</dd></div>
+                    <div><dt>답변 소요</dt><dd>영업일 기준 1~2일</dd></div>
+                </dl>
+            </section>
 
-                <aside class="support-side-stack">
-                    <article class="booking-panel support-side-card">
-                        <div class="panel-head">
-                            <div>
-                                <h2>빠른 안내</h2>
-                            </div>
-                        </div>
-                        <ul class="support-mini-list">
-                            <li>
-                                <a th:href="@{/booking/history}">예매내역과 예매번호 확인</a>
-                                <span>회원 / 비회원 모두 확인 가능</span>
-                            </li>
-                            <li>
-                                <a sec:authorize="isAuthenticated()" th:href="@{/mypage/bookings}">마이페이지 예매내역</a>
-                                <a sec:authorize="isAnonymous()" th:href="@{/login}">회원 예매내역을 보려면 로그인</a>
-                                <span>로그인 후 계정에 연결된 예매 확인</span>
-                            </li>
-                            <li>
-                                <a th:href="@{/support#cancel-policy}">취소 · 환불 기준 보기</a>
-                                <span>상영 시작 전 정책 우선 확인</span>
-                            </li>
-                            <li>
-                                <a th:href="@{/booking}">빠른예매 다시 시작</a>
-                                <span>상영시간표와 좌석 선택으로 이동</span>
-                            </li>
-                            <li>
-                                <a th:href="@{/movies}">전체 영화 보기</a>
-                                <span>현재 상영작과 예매 가능 작품 확인</span>
-                            </li>
-                        </ul>
-                    </article>
+            <section class="svc-box svc-policy" id="group" aria-labelledby="svc-group-title">
+                <h2 id="svc-group-title">단체 · 대관 문의</h2>
+                <p>20명 이상 단체 관람, 기업·학교 행사 또는 대관이 필요하면 일정과 좌석 배정을 문의해 주세요.</p>
+            </section>
 
-                    <article class="booking-panel support-side-card">
-                        <div class="panel-head">
-                            <div>
-                                <h2>계정 바로가기</h2>
-                            </div>
-                        </div>
-                        <div class="history-action-grid support-account-links">
-                            <a th:href="@{/}">메인</a>
-                            <a sec:authorize="isAnonymous()" th:href="@{/login}">로그인</a>
-                            <a sec:authorize="isAnonymous()" th:href="@{/signup}">회원가입</a>
-                            <a sec:authorize="isAnonymous()" th:href="@{/booking/history}">비회원 예매조회</a>
-                            <a sec:authorize="isAuthenticated()" th:href="@{/mypage/bookings}">내 예매내역</a>
-                        </div>
-                    </article>
-
-                    <article class="booking-panel support-side-card">
-                        <div class="panel-head">
-                            <div>
-                                <h2>운영 공지 성격 안내</h2>
-                            </div>
-                        </div>
-                        <ul class="support-notice-list">
-                            <li>
-                                <span class="notice-chip notice">안내</span>
-                                <a th:href="@{/support#faq}">모바일 티켓은 예매 완료 후 상세 페이지에서 바로 확인할 수 있습니다.</a>
-                                <time>상시</time>
-                            </li>
-                            <li>
-                                <span class="notice-chip policy">정책</span>
-                                <a th:href="@{/support#cancel-policy}">좌석 및 상영 회차에 따라 취소 기준이 다를 수 있으니 결제 전 꼭 확인해주세요.</a>
-                                <time>상시</time>
-                            </li>
-                            <li>
-                                <span class="notice-chip system">상담</span>
-                                <a th:href="@{/support#inquiry}">1:1 문의는 영업일 기준 1~2일 이내에 순차 답변됩니다.</a>
-                                <time>운영중</time>
-                            </li>
-                        </ul>
-                    </article>
-                </aside>
-            </div>
+            <section class="svc-box svc-policy" id="lost" aria-labelledby="svc-lost-title">
+                <h2 id="svc-lost-title">분실물 문의</h2>
+                <p>먼저 관람한 극장에 문의해 주세요. 지점 담당자가 보관 여부를 확인해 안내합니다.</p>
+            </section>
         </div>
-    </section>
+
+        <aside class="svc-support-aside" aria-label="고객센터 연락처 및 예매">
+            <section class="svc-box svc-contact">
+                <h2>고객센터 운영</h2>
+                <dl class="svc-facts">
+                    <div><dt>대표번호</dt><dd>1544-0000</dd></div>
+                    <div><dt>이메일</dt><dd>help@cineflow.co.kr</dd></div>
+                    <div><dt>운영시간</dt><dd>09:00–18:00</dd></div>
+                </dl>
+            </section>
+            <nav class="svc-box svc-quick" aria-label="예매 및 계정 바로가기">
+                <a th:href="@{/booking}">상영시간표 <span aria-hidden="true">›</span></a>
+                <a th:href="@{/movies}">전체 영화 <span aria-hidden="true">›</span></a>
+                <a sec:authorize="isAnonymous()" th:href="@{/login}">로그인 <span aria-hidden="true">›</span></a>
+                <a sec:authorize="isAnonymous()" th:href="@{/signup}">회원가입 <span aria-hidden="true">›</span></a>
+                <a sec:authorize="isAuthenticated()" th:href="@{/mypage/bookings}">내 예매내역 <span aria-hidden="true">›</span></a>
+            </nav>
+        </aside>
+    </div>
 </main>
-
 <footer th:replace="~{fragments/site-layout :: siteFooter}"></footer>
-<script th:src="@{/js/jquery.js}"></script>
-<script th:src="@{/js/plugins.js}"></script>
-<script th:src="@{/js/plugins2.js}"></script>
-<script th:src="@{/js/custom.js}"></script>
 </body>
 </html>

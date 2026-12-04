@@ -9,6 +9,7 @@
             </svg>
             <span><strong>CineFlow</strong><small>운영 관리</small></span>
         </a>
+        <p class="ops-nav-label" aria-hidden="true">운영 메뉴</p>
         <nav class="ops-nav" aria-label="관리 메뉴">
             <a th:href="@{/admin}" th:attr="aria-current=${current == 'dashboard' ? 'page' : null}">대시보드</a>
             <a th:href="@{/admin/movies}" th:attr="aria-current=${current == 'movies' ? 'page' : null}">영화</a>
