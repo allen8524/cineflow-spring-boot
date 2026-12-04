@@ -226,17 +226,35 @@ $(function(){
 	    }
 	  ]
 	});
-	var heroSlider = $('.slick-hero, .storefront-hero-slider');
+	var heroSlider = $('.slick-hero').not('.storefront-hero-slider');
 	if (heroSlider.length && $.fn.slick && !heroSlider.hasClass('slick-initialized')) {
 		heroSlider.slick({
-			infinite: true,
-			slidesToShow: 1,
-			slidesToScroll: 1,
-			arrows: true,
-			dots: true,
-			autoplay: true,
-			autoplaySpeed: 4000,
-			draggable: true
+			infinite: true, slidesToShow: 1, slidesToScroll: 1,
+			arrows: true, dots: true, autoplay: true, autoplaySpeed: 4000, draggable: true
+		});
+	}
+	var storefrontHero = $('.storefront-hero-slider');
+	if (storefrontHero.length && $.fn.slick && !storefrontHero.hasClass('slick-initialized')) {
+		storefrontHero.on('init afterChange reInit', function (event, slider) {
+			slider.$slideTrack.find('.slick-slide').each(function () {
+				var isCurrent = this.classList.contains('slick-current');
+				if (!isCurrent && this.contains(document.activeElement)) {
+					slider.$slider.find('.slick-arrow').filter(':not(.slick-disabled)').first().trigger('focus');
+				}
+				this.inert = !isCurrent;
+			});
+			slider.$slider.find('.slick-dots li').removeAttr('aria-hidden');
+			slider.$slider.find('.slick-dots button').each(function (idx) {
+				$(this).attr('aria-label', '추천 영화 ' + (idx + 1))
+					.attr('aria-current', idx === slider.currentSlide ? 'true' : null);
+			});
+		}).slick({
+			infinite: false, slidesToShow: 1, slidesToScroll: 1,
+			arrows: true, dots: true, autoplay: false, draggable: true,
+			accessibility: false,
+			prevArrow: '<button class="slick-prev" type="button">이전 추천 영화</button>',
+			nextArrow: '<button class="slick-next" type="button">다음 추천 영화</button>',
+			speed: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300
 		});
 	}
 

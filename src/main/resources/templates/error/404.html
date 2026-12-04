@@ -11,14 +11,14 @@
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
 </head>
 <body>
-<div class="page-single-2">
+<main class="page-single-2 cinema-error-page">
     <div class="container">
         <div class="row">
             <div class="middle-content">
                 <a th:href="@{/}">
                     <img class="md-logo" th:src="@{/images/logo1.png}" alt="CineFlow 로고">
                 </a>
-                <img th:src="@{/images/uploads/err-img.png}" alt="404 오류 안내 이미지">
+                <p class="cinema-error-code" aria-hidden="true">404</p>
                 <h1>페이지를 찾을 수 없습니다</h1>
                 <p class="describe">요청하신 페이지가 존재하지 않거나 이동되었습니다.</p>
                 <div class="error-page-actions">
@@ -29,11 +29,6 @@
             </div>
         </div>
     </div>
-</div>
-
-<script th:src="@{/js/jquery.js}"></script>
-<script th:src="@{/js/plugins.js}"></script>
-<script th:src="@{/js/plugins2.js}"></script>
-<script th:src="@{/js/custom.js}"></script>
+</main>
 </body>
 </html>
