@@ -31,8 +31,8 @@ import java.util.List;
 @RequestMapping("/admin")
 public class AdminManagementController {
 
-    private static final String TMDB_ENABLED_MESSAGE = "Search TMDB to auto-fill poster, overview, release date, and runtime.";
-    private static final String TMDB_DISABLED_MESSAGE = "TMDB search is optional. Set TMDB_BEARER_TOKEN in local env to enable it. The rest of the app still works without it.";
+    private static final String TMDB_ENABLED_MESSAGE = "영화를 검색하면 포스터, 줄거리, 개봉일, 상영시간을 채울 수 있습니다.";
+    private static final String TMDB_DISABLED_MESSAGE = "TMDB 연결이 설정되지 않았어요. 영화 정보는 직접 입력할 수 있습니다.";
 
     private final MovieService movieService;
     private final TheaterService theaterService;

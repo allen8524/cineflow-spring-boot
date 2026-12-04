@@ -16,6 +16,7 @@ public class TmdbProperties {
     private String imageBaseUrl;
     private String language = DEFAULT_LANGUAGE;
     private String bearerToken;
+    private String apiKey;
 
     public String resolveBaseUrl() {
         return trimToNull(baseUrl);
@@ -32,6 +33,10 @@ public class TmdbProperties {
 
     public String resolveBearerToken() {
         return trimToNull(bearerToken);
+    }
+
+    public String resolveApiKey() {
+        return trimToNull(apiKey);
     }
 
     private String trimToNull(String value) {
