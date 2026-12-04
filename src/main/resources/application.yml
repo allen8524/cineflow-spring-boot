@@ -3,6 +3,9 @@ spring:
     name: cineflow
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
+  web:
+    locale: ko_KR
+    locale-resolver: fixed
   thymeleaf:
     cache: false
   jpa:

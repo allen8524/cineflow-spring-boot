@@ -282,7 +282,8 @@ public class ScheduleService {
     }
 
     private boolean isPublicVisible(Schedule schedule) {
-        if (schedule == null || !schedule.isActive()) {
+        if (schedule == null || !schedule.isActive()
+                || schedule.getStartTime() == null || !schedule.getStartTime().isAfter(LocalDateTime.now())) {
             return false;
         }
         if (schedule.getMovie() == null || !schedule.getMovie().isActive() || !schedule.getMovie().isBookingOpen()) {

@@ -26,7 +26,10 @@
         <li aria-current="step"><span>1</span> 상영 선택</li>
         <li><span>2</span> 좌석 선택</li>
         <li><span>3</span> 결제</li>
+        <li><span>4</span> 완료</li>
     </ol>
+
+    <p class="st-feedback" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p>
 
     <div class="st-layout">
         <div class="st-work">

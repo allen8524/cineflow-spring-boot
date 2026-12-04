@@ -20,6 +20,7 @@
 .st-steps li span { display:grid;place-items:center;width:22px;height:22px;border:1px solid #bfb9b3;border-radius:50%;font-variant-numeric:tabular-nums; }
 .st-steps [aria-current] { color:var(--st-red-dark); }
 .st-steps [aria-current] span { background:var(--st-red);border-color:var(--st-red);color:#fff; }
+.cf-showtimes .st-feedback { margin:0 0 14px;padding:11px 14px;border:1px solid #f0c8cd;border-radius:8px;background:var(--st-red-soft);color:var(--st-red-dark);font-size:14px; }
 .st-layout { display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,258px);gap:18px;align-items:start; }
 .st-work,.st-aside { min-width:0;display:grid;gap:11px; }
 .st-filter,.st-results,.st-selection,.st-help { background:var(--st-paper);border:1px solid var(--st-line);border-radius:12px;min-width:0; }

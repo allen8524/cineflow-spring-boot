@@ -358,8 +358,12 @@ public class BookingService {
     }
 
     private Schedule getScheduleOrThrow(Long scheduleId) {
-        return scheduleRepository.findByIdAndActiveTrue(scheduleId)
+        Schedule schedule = scheduleRepository.findByIdAndActiveTrue(scheduleId)
                 .orElseThrow(() -> new IllegalArgumentException("선택한 상영시간표를 찾을 수 없습니다."));
+        if (schedule.getStartTime() == null || !schedule.getStartTime().isAfter(LocalDateTime.now())) {
+            throw new IllegalStateException("이미 시작된 회차는 예매할 수 없어요. 다른 회차를 선택해 주세요.");
+        }
+        return schedule;
     }
 
     private String generateBookingCode(LocalDateTime startTime) {
