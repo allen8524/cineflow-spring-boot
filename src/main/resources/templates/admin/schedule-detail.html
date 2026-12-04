@@ -6,7 +6,7 @@
     <meta name="description" content="CineFlow 관리자 상영일정 상세">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="format-detection" content="telephone-no">
-    <link rel="stylesheet" href="http://fonts.googleapis.com/css?family=Dosis:400,700,500|Nunito:300,400,600"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Dosis:400,700,500|Nunito:300,400,600"/>
     <link rel="stylesheet" th:href="@{/css/plugins.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
@@ -86,8 +86,8 @@
                         <div class="legend-item"><span class="seat-sample disabled-seat">X</span><strong>비활성 좌석</strong></div>
                     </div>
                     <div class="screen-badge">SCREEN</div>
-                    <div class="seat-map-scroll">
-                        <div class="seat-map" role="grid" aria-label="좌석 배치도">
+                    <div class="seat-map-scroll" tabindex="0" role="region" aria-label="좌석 배치도, 좌우 스크롤 가능">
+                        <div class="seat-map">
                             <div class="seat-row" th:each="row : ${seatRows}">
                                 <span class="row-label" th:text="${row.rowLabel}">A</span>
                                 <th:block th:each="seat, seatStat : ${row.seats}">

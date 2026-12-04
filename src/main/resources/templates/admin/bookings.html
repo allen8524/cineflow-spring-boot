@@ -6,7 +6,7 @@
     <meta name="description" content="CineFlow 관리자 예매 운영">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="format-detection" content="telephone-no">
-    <link rel="stylesheet" href="http://fonts.googleapis.com/css?family=Dosis:400,700,500|Nunito:300,400,600"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Dosis:400,700,500|Nunito:300,400,600"/>
     <link rel="stylesheet" th:href="@{/css/plugins.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
@@ -55,19 +55,19 @@
             <article class="booking-panel admin-section">
                 <div class="panel-head"><h2>필터</h2></div>
                 <form class="admin-filter-form" th:action="@{/admin/bookings}" method="get">
-                    <select name="status">
+                    <select name="status" aria-label="예매 상태">
                         <option value="">전체 상태</option>
                         <option th:each="status : ${statuses}" th:value="${status}" th:text="${status.name()}" th:selected="${selectedStatus == status}">BOOKED</option>
                     </select>
-                    <select name="movieId">
+                    <select name="movieId" aria-label="영화">
                         <option value="">전체 영화</option>
                         <option th:each="movie : ${movies}" th:value="${movie.id}" th:text="${movie.title}" th:selected="${selectedMovieId == movie.id}">영화 제목</option>
                     </select>
-                    <select name="theaterId">
+                    <select name="theaterId" aria-label="극장">
                         <option value="">전체 극장</option>
                         <option th:each="theater : ${theaters}" th:value="${theater.id}" th:text="${theater.name}" th:selected="${selectedTheaterId == theater.id}">CineFlow 강남</option>
                     </select>
-                    <input type="date" name="date" th:value="${selectedDate}">
+                    <input type="date" name="date" aria-label="상영 날짜" th:value="${selectedDate}">
                     <button type="submit">조회</button>
                 </form>
             </article>
