@@ -13,24 +13,7 @@
 <body class="cf-editorial cf-reel">
 <header th:replace="~{fragments/site-layout :: siteHeader('home')}"></header>
 <main class="cf-home" id="main-content" tabindex="-1">
-    <section class="cf-opening cf-shell" aria-labelledby="cf-opening-title">
-        <div class="cf-opening__intro">
-            <p class="cf-opening__eyebrow">영화와 예매</p>
-            <h1 id="cf-opening-title">보고 싶은 영화,<br>가고 싶은 극장.</h1>
-            <p>상영 중인 영화부터 개봉 예정작까지 둘러보고 좌석을 골라보세요.</p>
-            <div class="cf-opening__actions">
-                <a class="cf-button cf-button--red" th:href="@{/booking}">상영시간표 보기</a>
-                <a class="cf-button cf-opening__secondary" href="#now-playing">현재 상영작</a>
-            </div>
-        </div>
-        <a class="cf-opening__film" th:if="${!#lists.isEmpty(heroMovies)}" th:with="featured=${heroMovies[0]}"
-           th:href="@{/movies/{id}(id=${featured.detailRouteId})}">
-            <img th:src="@{${featured.posterImageUrl}}" alt="" width="160" height="240"
-                 th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
-            <span><small th:text="${featured.statusLabel}">현재 상영작</small><strong th:text="${featured.titleText}">추천 영화</strong>
-                <span>영화 상세 보기 <span aria-hidden="true">↗</span></span></span>
-        </a>
-    </section>
+    <h1 class="cf-sr">CineFlow 상영작</h1>
 
     <section class="cf-program cf-shell" id="now-playing" aria-labelledby="cf-playing">
         <div class="cf-section-head">
