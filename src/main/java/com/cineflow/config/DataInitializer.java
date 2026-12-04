@@ -31,6 +31,7 @@ import org.springframework.data.domain.Sort;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -303,7 +304,7 @@ public class DataInitializer {
                 .totalSeats(120)
                 .build());
 
-        scheduleRepository.saveAll(List.of(
+        List<Schedule> historicalSchedules = List.of(
                 createSchedule(jurassicPark, gangnamImax, LocalDateTime.of(2026, 4, 3, 10, 20), 22000, 58),
                 createSchedule(jurassicPark, hongdaeLaser, LocalDateTime.of(2026, 4, 4, 14, 5), 18000, 73),
                 createSchedule(jurassicPark, jamsilDolby, LocalDateTime.of(2026, 4, 5, 19, 40), 19000, 44),
@@ -320,7 +321,21 @@ public class DataInitializer {
 
                 createSchedule(interstellar, jamsilDolby, LocalDateTime.of(2026, 4, 18, 18, 30), 19000, 120),
                 createSchedule(interstellar, gangnamImax, LocalDateTime.of(2026, 4, 19, 11, 0), 22000, 101)
-        ));
+        );
+        scheduleRepository.saveAll(historicalSchedules);
+
+        LocalDate historicalFirstDay = historicalSchedules.get(0).getStartTime().toLocalDate();
+        LocalDate firstUpcomingDay = LocalDate.now().plusDays(1);
+        scheduleRepository.saveAll(historicalSchedules.stream()
+                .filter(schedule -> schedule.getMovie().isBookingOpen())
+                .map(schedule -> {
+                    long dayOffset = ChronoUnit.DAYS.between(
+                            historicalFirstDay, schedule.getStartTime().toLocalDate());
+                    return createSchedule(schedule.getMovie(), schedule.getScreen(),
+                            firstUpcomingDay.plusDays(dayOffset).atTime(schedule.getStartTime().toLocalTime()),
+                            schedule.getPrice(), schedule.getAvailableSeats());
+                })
+                .toList());
     }
 
     private void initializeSeatTemplates(ScreenRepository screenRepository, SeatTemplateRepository seatTemplateRepository) {
