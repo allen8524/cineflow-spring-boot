@@ -1,7 +1,9 @@
 package com.cineflow.controller;
 
 import com.cineflow.domain.Booking;
+import com.cineflow.domain.BookingStatus;
 import com.cineflow.domain.PaymentMethod;
+import com.cineflow.domain.PaymentStatus;
 import com.cineflow.domain.Theater;
 import com.cineflow.domain.User;
 import com.cineflow.dto.BookingRequestDto;
@@ -302,6 +304,10 @@ public class BookingController {
 
         model.addAttribute("booking", booking);
         model.addAttribute("paymentResult", paymentResult);
+        model.addAttribute("upcomingAdmission", booking != null && !booking.isCanceled()
+                && booking.getStatus() != BookingStatus.USED && booking.getStartTime() != null && !booking.isPastShowTime());
+        model.addAttribute("refundCompleted", booking != null && booking.isCanceled() && booking.getPayment() != null
+                && booking.getPayment().getPaymentStatus() == PaymentStatus.CANCELED);
         model.addAttribute("canCancel", bookingService.canCancel(booking));
         model.addAttribute("historyUrl", resolveHistoryUrl(currentUser, booking));
         return "booking/complete";

@@ -3,6 +3,8 @@ package com.cineflow.controller;
 import com.cineflow.domain.Booking;
 import com.cineflow.domain.BookingStatus;
 import com.cineflow.domain.MovieStatus;
+import com.cineflow.domain.Payment;
+import com.cineflow.domain.PaymentStatus;
 import com.cineflow.dto.MovieViewDto;
 import com.cineflow.dto.ScheduleViewDto;
 import com.cineflow.service.BookingService;
@@ -27,6 +29,7 @@ import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -256,6 +259,48 @@ class BookingControllerPageTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("booking/complete"))
                 .andExpect(model().attribute("booking", booking));
+    }
+
+    @Test
+    void pastBookingIsNotPresentedAsAnAdmissionTicket() throws Exception {
+        String code = "CF20260429-1940-ABCD";
+        Booking booking = sampleBooking(code, "01000001111");
+        booking.setStartTime(LocalDateTime.now().minusDays(1));
+        when(bookingService.getAccessibleBookingByCodeOrLatest(code, null)).thenReturn(booking);
+
+        mockMvc.perform(get("/booking/complete").param("bookingCode", code))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("upcomingAdmission", false))
+                .andExpect(model().attribute("refundCompleted", false));
+    }
+
+    @Test
+    void canceledBookingOnlyShowsRefundWhenPaymentIsCanceled() throws Exception {
+        String code = "CF20260429-1940-ABCD";
+        Booking booking = sampleBooking(code, "01000001111");
+        booking.setStatus(BookingStatus.CANCELED);
+        booking.setPayment(Payment.builder().paymentStatus(PaymentStatus.PAID).amount(22000).build());
+        when(bookingService.getAccessibleBookingByCodeOrLatest(code, null)).thenReturn(booking);
+
+        mockMvc.perform(get("/booking/complete").param("bookingCode", code))
+                .andExpect(model().attribute("upcomingAdmission", false))
+                .andExpect(model().attribute("refundCompleted", false));
+
+        booking.getPayment().setPaymentStatus(PaymentStatus.CANCELED);
+        mockMvc.perform(get("/booking/complete").param("bookingCode", code))
+                .andExpect(model().attribute("refundCompleted", true));
+    }
+
+    @Test
+    void guestCancellationReturnsToTheUpdatedReceiptWhenNoRedirectIsProvided() throws Exception {
+        String code = "CF20260429-1940-ABCD";
+        Booking booking = sampleBooking(code, "01000001111");
+        when(bookingService.cancelBooking(code, "사용자 요청", null)).thenReturn(booking);
+
+        mockMvc.perform(post("/booking/cancel").param("bookingCode", code).param("cancelReason", "사용자 요청"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/booking/complete?bookingCode=" + code))
+                .andExpect(flash().attributeExists("successMessage"));
     }
 
     @Test
