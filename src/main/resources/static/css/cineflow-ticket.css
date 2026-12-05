@@ -1,4 +1,4 @@
-.cf-ticket { background:#f6f4f1;color:#24252b; }
+.cf-ticket { margin:0;background:#f6f4f1;color:#24252b; }
 .cf-ticket .ct-main { width:min(100%,1080px);box-sizing:border-box;margin:auto;padding:36px 24px 62px; }
 .ct-main *, .ct-main *::before { box-sizing:border-box; }
 .ct-main :where(h1,h2,p,dl,dd) { margin:0; }

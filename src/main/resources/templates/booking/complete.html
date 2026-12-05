@@ -18,7 +18,7 @@
         <h1 th:text="${booking == null ? '예매 상세' : (booking.canceled ? '취소된 예매' : (upcomingAdmission ? '모바일 티켓' : '예매 상세'))}">예매 상세</h1>
     </header>
 
-    <p th:if="${successMessage}" class="ct-notice" role="status" th:text="${successMessage}"></p>
+    <p th:if="${successMessage}" class="ct-notice" role="status" th:text="${booking != null and booking.canceled ? '예매를 취소했어요.' : '예매가 완료됐어요.'}"></p>
     <p th:if="${errorMessage}" class="ct-notice ct-notice--error" role="alert" th:text="${errorMessage}"></p>
 
     <section th:if="${booking == null}" class="ct-card ct-empty" aria-labelledby="ct-empty-title">
