@@ -42,6 +42,9 @@
         const options = name === 'faq' ? root.querySelectorAll('[data-category]') : root.querySelectorAll('[data-notice-category]');
         const rows = root.querySelectorAll(name === 'faq' ? '[data-faq]' : '[data-notice]');
         const empty = root.querySelector('[data-empty="' + name + '"]');
+        const pager = name === 'faq' ? root.querySelector('.sc-pages') : null;
+        const pageSize = 10;
+        let page = 1;
         let category = 'all';
         let term = '';
         function filter() {
@@ -50,27 +53,54 @@
                 const group = name === 'faq' ? row.dataset.faq : row.dataset.notice;
                 const titleOnly = name === 'notices' && form.querySelector('select').value === 'title';
                 const content = (titleOnly ? row.querySelector('summary') : row).textContent;
-                row.hidden = !(category === 'all' || category === group) || !normalize(content).includes(term);
-                if (!row.hidden) count++;
+                const matches = (category === 'all' || category === group) && normalize(content).includes(term);
+                if (matches) count++;
+                row.hidden = !matches || (pager && Math.ceil(count / pageSize) !== page);
             });
             empty.hidden = count !== 0;
+            if (!pager) return;
+            const pages = Math.ceil(count / pageSize);
+            pager.hidden = pages < 2;
+            if (pager.children.length !== pages) {
+                pager.replaceChildren();
+                for (let i = 1; i <= pages; i++) {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.textContent = String(i);
+                    button.setAttribute('aria-label', 'FAQ ' + i + '페이지');
+                    button.addEventListener('click', () => {
+                        page = i;
+                        filter();
+                        root.querySelector('.sc-faq-head').scrollIntoView({ block: 'start' });
+                    });
+                    pager.append(button);
+                }
+            }
+            [...pager.children].forEach((button, i) => {
+                if (i + 1 === page) button.setAttribute('aria-current', 'page');
+                else button.removeAttribute('aria-current');
+            });
         }
         options.forEach(button => button.addEventListener('click', () => {
+            page = 1;
             category = button.dataset.category ?? button.dataset.noticeCategory;
             options.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
             filter();
         }));
         form.addEventListener('submit', event => {
             event.preventDefault();
+            page = 1;
             term = normalize(query.value);
             filter();
         });
         query.addEventListener('input', () => {
             if (query.value === '') {
+                page = 1;
                 term = '';
                 filter();
             }
         });
+        filter();
     }
 
     for (const form of root.querySelectorAll('[data-draft]')) {
@@ -90,7 +120,7 @@
         form.addEventListener('submit', async event => {
             event.preventDefault();
             const body = [...form.querySelectorAll('[data-field]')]
-                .filter(field => field.value.trim())
+                .filter(field => field.value.trim() && (field.type !== 'radio' || field.checked))
                 .map(field => field.dataset.field + ': ' + field.value.trim());
             const draft = '[' + form.dataset.draft + ']\n' + body.join('\n');
             fallback.hidden = true;
