@@ -29,7 +29,7 @@ class AuthSeedInitializerTest {
 
         var registration = ArgumentCaptor.forClass(SignupRequestDto.class);
         verify(userService).register(registration.capture());
-        assertThat(registration.getValue().getLoginId()).isEqualTo("demo-user");
+        assertThat(registration.getValue().getLoginId()).isEqualTo("user");
         assertThat(registration.getValue().getPasswordConfirm()).isEqualTo("local-test-password");
     }
 
@@ -46,7 +46,7 @@ class AuthSeedInitializerTest {
     @Test
     void leavesExistingAccountAlone() throws Exception {
         server.setAddress(InetAddress.getLoopbackAddress());
-        when(userService.existsByLoginId("demo-user")).thenReturn(true);
+        when(userService.existsByLoginId("user")).thenReturn(true);
 
         initializer.initDemoUser(userService, server, "local-test-password").run();
 

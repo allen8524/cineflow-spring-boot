@@ -729,7 +729,7 @@ src/main/resources
 | ID | `admin` |
 | Password | `admin1234!` |
 
-일반 회원 테스트 계정은 같은 PowerShell 창에서 비밀번호를 지정한 뒤 기존 실행기로 서버를 다시 시작하면 생성됩니다. 로그인 ID는 `demo-user`입니다. `dev` 프로필에서 `SERVER_ADDRESS`가 루프백 주소일 때만 적용되며, 관리자 계정 및 샘플 데이터 설정과 독립적입니다.
+일반 회원 테스트 계정은 같은 PowerShell 창에서 비밀번호를 지정한 뒤 기존 실행기로 서버를 다시 시작하면 생성됩니다. 로그인 ID는 `user`입니다. `dev` 프로필에서 `SERVER_ADDRESS`가 루프백 주소일 때만 적용되며, 관리자 계정 및 샘플 데이터 설정과 독립적입니다.
 
 ```powershell
 $env:SERVER_ADDRESS = '127.0.0.1'

@@ -21,8 +21,8 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class AuthSeedInitializer {
 
-    private static final String DEMO_USER_LOGIN = "demo-user";
-    private static final String DEMO_USER_EMAIL = "demo-user@cineflow.example";
+    private static final String DEMO_USER_LOGIN = "user";
+    private static final String DEMO_USER_EMAIL = "user@cineflow.example";
 
     @Value("${ADMIN_USERNAME:admin}")
     private String adminUsername;
