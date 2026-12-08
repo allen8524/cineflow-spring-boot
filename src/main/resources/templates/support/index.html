@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="format-detection" content="telephone=no">
-    <title>CineFlow | 고객센터</title>
+    <th:block th:replace="~{fragments/site-layout :: tabIdentity('고객센터')}"></th:block>
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-service-pages.css}">
@@ -91,7 +91,7 @@
             </section>
             <nav class="svc-box svc-quick" aria-label="예매 및 계정 바로가기">
                 <a th:href="@{/booking}">상영시간표 <span aria-hidden="true">›</span></a>
-                <a th:href="@{/movies}">전체 영화 <span aria-hidden="true">›</span></a>
+                <a th:href="@{/#now-playing}">영화 보기 <span aria-hidden="true">›</span></a>
                 <a sec:authorize="isAnonymous()" th:href="@{/login}">로그인 <span aria-hidden="true">›</span></a>
                 <a sec:authorize="isAnonymous()" th:href="@{/signup}">회원가입 <span aria-hidden="true">›</span></a>
                 <a sec:authorize="isAuthenticated()" th:href="@{/mypage/bookings}">내 예매내역 <span aria-hidden="true">›</span></a>

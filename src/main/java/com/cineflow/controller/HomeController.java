@@ -7,10 +7,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
-import java.util.function.Supplier;
 
 @Controller
 @RequiredArgsConstructor
@@ -22,35 +19,16 @@ public class HomeController {
 
     @GetMapping({"/", "/index.html"})
     public String home(Model model) {
-        List<PublicMovieMetadataDto> heroMovies = withLocalFallback(
-                publicMovieMetadataService.getHeroMovies(3),
-                () -> publicMovieMetadataService.getLocalHeroMovies(3)
-        );
-        List<PublicMovieMetadataDto> nowShowingMovies = withLocalFallback(
-                publicMovieMetadataService.getNowShowingMovies(HOME_PROGRAM_LIMIT),
-                () -> publicMovieMetadataService.getLocalNowShowingMovies(HOME_PROGRAM_LIMIT)
-        );
-        List<PublicMovieMetadataDto> comingSoonMovies = withLocalFallback(
-                publicMovieMetadataService.getHomeComingSoonMovies(HOME_PROGRAM_LIMIT),
-                () -> publicMovieMetadataService.getLocalComingSoonMovies(HOME_PROGRAM_LIMIT)
-        );
+        var program = publicMovieMetadataService.getKoreanProgram();
+        List<PublicMovieMetadataDto> heroMovies = program.movies().stream().limit(3).toList();
+        List<PublicMovieMetadataDto> nowShowingMovies = program.nowShowing().stream().limit(HOME_PROGRAM_LIMIT).toList();
+        List<PublicMovieMetadataDto> comingSoonMovies = program.comingSoon().stream().limit(HOME_PROGRAM_LIMIT).toList();
 
-        model.addAttribute("programToday", LocalDate.now(ZoneId.of("Asia/Seoul")));
+        model.addAttribute("programToday", publicMovieMetadataService.programDate());
         model.addAttribute("heroMovies", heroMovies);
         model.addAttribute("featuredMovie", heroMovies.stream().findFirst().orElse(null));
         model.addAttribute("nowShowingMovies", nowShowingMovies);
         model.addAttribute("comingSoonMovies", comingSoonMovies);
         return "index";
-    }
-
-    private List<PublicMovieMetadataDto> withLocalFallback(
-            List<PublicMovieMetadataDto> tmdbMovies,
-            Supplier<List<PublicMovieMetadataDto>> localFallbackMovies
-    ) {
-        if (tmdbMovies != null && !tmdbMovies.isEmpty()) {
-            return tmdbMovies;
-        }
-
-        return localFallbackMovies.get();
     }
 }

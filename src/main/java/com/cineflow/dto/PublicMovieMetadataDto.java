@@ -37,6 +37,7 @@ public class PublicMovieMetadataDto {
     private final String originalTitle;
     private final String overview;
     private final LocalDate releaseDate;
+    private final LocalDate nextKoreanTheatricalDate;
     private final Integer runtimeMinutes;
     private final List<String> genres;
     private final String posterUrl;

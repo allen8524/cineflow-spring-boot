@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko" class="no-js" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>CineFlow | 영화 상세</title>
+    <th:block th:replace="~{fragments/site-layout :: tabIdentity('영화 상세')}"></th:block>
     <meta charset="UTF-8">
     <meta name="description" content="TMDB 영화 상세 정보를 기준으로 보여주는 CineFlow 영화 상세 페이지">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,7 +21,7 @@
         <div class="container">
             <ol>
                 <li><a th:href="@{/}">홈</a></li>
-                <li><a th:href="@{/movies}">영화</a></li>
+                <li><a th:href="@{/#now-playing}">영화</a></li>
                 <li aria-current="page">영화 상세</li>
             </ol>
         </div>
@@ -188,7 +188,7 @@
             <section class="detail-recommend-section" th:if="${!#lists.isEmpty(relatedMovies)}">
                 <div class="section-header-inline">
                     <h2>함께 보면 좋은 영화</h2>
-                    <a th:href="@{/movies}" class="detail-link">전체보기</a>
+                    <a th:href="@{/#now-playing}" class="detail-link">전체보기</a>
                 </div>
 
                 <div class="recommend-grid">

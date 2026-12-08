@@ -35,8 +35,12 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Controller
 @RequiredArgsConstructor
@@ -51,6 +55,8 @@ public class BookingController {
 
     @GetMapping("/booking")
     public String booking(
+            @RequestParam(required = false) String view,
+            @RequestParam(required = false) String region,
             @RequestParam(required = false) Long movieId,
             @RequestParam(required = false) Long theaterId,
             @RequestParam(required = false) Long scheduleId,
@@ -70,6 +76,10 @@ public class BookingController {
         }
 
         List<MovieViewDto> movies = movieService.getBookableMovieViews();
+        if ("cinema".equals(view) || (!"movie".equals(view) && movieId == null)) {
+            return renderCinemaTimetable(movies, theaterId, region, date, model);
+        }
+
         MovieViewDto selectedMovie = resolveSelectedMovie(movies, movieId);
         if (movieId != null && (selectedMovie == null || !movieId.equals(selectedMovie.getId()))
                 && !model.containsAttribute("errorMessage")) {
@@ -95,6 +105,8 @@ public class BookingController {
 
         ScheduleViewDto selectedSchedule = resolveSelectedSchedule(schedules, scheduleId);
 
+        model.addAttribute("timetableView", "movie");
+        model.addAttribute("timetableGroups", timetableGroups(schedules, false));
         model.addAttribute("movies", movies);
         model.addAttribute("selectedMovie", selectedMovie);
         model.addAttribute("theaters", theaters);
@@ -106,6 +118,68 @@ public class BookingController {
         model.addAttribute("selectedSchedule", selectedSchedule);
         return "booking/quick";
     }
+
+    private String renderCinemaTimetable(List<MovieViewDto> movies, Long theaterId, String region,
+                                         LocalDate date, Model model) {
+        List<Theater> theaters = theaterService.getAllTheaters();
+        Theater requestedTheater = resolveSelectedTheater(theaters, theaterId);
+        List<String> regions = theaters.stream().map(Theater::getRegion).filter(StringUtils::hasText).distinct().toList();
+        String selectedRegion = requestedTheater != null ? requestedTheater.getRegion()
+                : region != null && regions.contains(region) ? region : null;
+        var movieIds = movies.stream().map(MovieViewDto::getId).collect(Collectors.toSet());
+        List<ScheduleViewDto> published = scheduleService.getAllScheduleViews().stream()
+                .filter(show -> movieIds.contains(show.getMovieId())).toList();
+        var venuesWithShows = published.stream().map(ScheduleViewDto::getTheaterId).collect(Collectors.toSet());
+        if (selectedRegion == null) {
+            selectedRegion = theaters.stream().filter(theater -> venuesWithShows.contains(theater.getId()))
+                    .map(Theater::getRegion).filter(StringUtils::hasText).findFirst()
+                    .orElse(regions.isEmpty() ? null : regions.get(0));
+        }
+        String currentRegion = selectedRegion;
+        List<Theater> regionalTheaters = theaters.stream()
+                .filter(theater -> currentRegion == null || Objects.equals(theater.getRegion(), currentRegion)).toList();
+        Theater selectedTheater = requestedTheater != null ? requestedTheater
+                : regionalTheaters.stream().filter(theater -> venuesWithShows.contains(theater.getId())).findFirst()
+                .orElse(regionalTheaters.isEmpty() ? null : regionalTheaters.get(0));
+        List<ScheduleViewDto> theaterShows = selectedTheater == null ? List.of()
+                : published.stream().filter(show -> selectedTheater.getId().equals(show.getTheaterId())).toList();
+        List<LocalDate> dates = theaterShows.stream().map(ScheduleViewDto::getShowDate)
+                .filter(Objects::nonNull).distinct().sorted().toList();
+        LocalDate selectedDate = resolveSelectedDate(dates, date);
+        List<ScheduleViewDto> schedules = theaterShows.stream()
+                .filter(show -> Objects.equals(selectedDate, show.getShowDate())).toList();
+
+        model.addAttribute("timetableView", "cinema");
+        model.addAttribute("timetableGroups", timetableGroups(schedules, true));
+        model.addAttribute("movies", movies);
+        model.addAttribute("theaters", regionalTheaters);
+        model.addAttribute("regions", regions);
+        model.addAttribute("selectedRegion", selectedRegion);
+        model.addAttribute("selectedTheater", selectedTheater);
+        model.addAttribute("availableDates", dates);
+        model.addAttribute("selectedDate", selectedDate);
+        return "booking/quick";
+    }
+
+    private List<TimetableGroup> timetableGroups(List<ScheduleViewDto> schedules, boolean byCinema) {
+        return schedules.stream()
+                .filter(show -> show.getStartTime() != null)
+                .sorted(Comparator.comparing(ScheduleViewDto::getStartTime))
+                .collect(Collectors.groupingBy(show -> byCinema ? Objects.requireNonNullElse(show.getMovieId(), 0L)
+                        : Objects.requireNonNullElse(show.getTheaterId(), 0L), LinkedHashMap::new, Collectors.toList()))
+                .values().stream().map(shows -> {
+                    ScheduleViewDto first = shows.get(0);
+                    List<TimetableFormat> formats = shows.stream()
+                            .collect(Collectors.groupingBy(ScheduleViewDto::getScreenTypeText,
+                                    LinkedHashMap::new, Collectors.toList()))
+                            .entrySet().stream().map(group -> new TimetableFormat(group.getKey(), group.getValue())).toList();
+                    return new TimetableGroup(byCinema ? first.getMovieTitleText() : first.getTheaterName(),
+                            first.getMovieId(), first.getAgeBadgeText(), first.getAgeBadgeCssClass(), formats);
+                }).toList();
+    }
+
+    public record TimetableGroup(String label, Long movieId, String age, String ageClass, List<TimetableFormat> formats) {}
+    public record TimetableFormat(String label, List<ScheduleViewDto> shows) {}
 
     @GetMapping("/booking.html")
     public String legacyBooking(HttpServletRequest request) {

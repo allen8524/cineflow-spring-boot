@@ -80,8 +80,8 @@ class PublicMovieMetadataServiceTest {
                     assertThat(movie.getReleaseDate()).isEqualTo(today.plusDays(8));
                     assertThat(movie.releaseCountdown(today)).isEqualTo("D-8");
                 });
-        verify(tmdbClient, never()).getMovieDetailWithMedia(1L);
-        verify(tmdbClient, never()).getMovieDetailWithMedia(2L);
+        verify(tmdbClient).getMovieDetailWithMedia(1L);
+        verify(tmdbClient).getMovieDetailWithMedia(2L);
     }
 
     @Test
@@ -519,66 +519,61 @@ class PublicMovieMetadataServiceTest {
     }
 
     @Test
-    void getMovieListPrioritizesTmdbSectionsBeforeLocalMovies() {
-        Movie localMovie = Movie.builder()
-                .id(78L)
-                .title("로컬 테스트 영화")
-                .genre("SF")
-                .releaseDate(LocalDate.of(2026, 5, 1))
-                .status(MovieStatus.NOW_SHOWING)
-                .bookingOpen(true)
-                .active(true)
-                .build();
-
-        TmdbMovieSummaryDto nowPlaying = new TmdbMovieSummaryDto();
-        nowPlaying.setId(401L);
-        nowPlaying.setTitle("TMDB Now Playing");
-
-        TmdbMovieSummaryDto popular = new TmdbMovieSummaryDto();
-        popular.setId(402L);
-        popular.setTitle("TMDB Popular");
-
-        TmdbMovieSummaryDto upcoming = new TmdbMovieSummaryDto();
-        upcoming.setId(403L);
-        upcoming.setTitle("TMDB Upcoming");
-
-        TmdbMovieSearchResponseDto nowPlayingResponse = new TmdbMovieSearchResponseDto();
-        nowPlayingResponse.setResults(List.of(nowPlaying));
-        TmdbMovieSearchResponseDto popularResponse = new TmdbMovieSearchResponseDto();
-        popularResponse.setResults(List.of(popular));
-        TmdbMovieSearchResponseDto upcomingResponse = new TmdbMovieSearchResponseDto();
-        upcomingResponse.setResults(List.of(upcoming));
-
-        TmdbMovieDetailDto nowPlayingDetail = new TmdbMovieDetailDto();
-        nowPlayingDetail.setId(401L);
-        nowPlayingDetail.setTitle("TMDB Now Playing");
-        TmdbMovieDetailDto popularDetail = new TmdbMovieDetailDto();
-        popularDetail.setId(402L);
-        popularDetail.setTitle("TMDB Popular");
-        TmdbMovieDetailDto upcomingDetail = new TmdbMovieDetailDto();
-        upcomingDetail.setId(403L);
-        upcomingDetail.setTitle("TMDB Upcoming");
+    void koreanProgramUsesTheUpcomingRereleaseAndNeverListsTheSameFilmTwice() {
+        LocalDate today = LocalDate.of(2026, 12, 8);
+        publicMovieMetadataService.useClock(Clock.fixed(Instant.parse("2026-12-07T15:30:00Z"), ZoneId.of("UTC")));
+        TmdbMovieSummaryDto duplicated = publicSummary(401L, "Rerelease", LocalDate.of(2024, 2, 27));
+        TmdbMovieSummaryDto now = publicSummary(402L, "Now playing", today.minusDays(5));
+        TmdbMovieSummaryDto wrong = publicSummary(403L, "Already released", today.minusYears(5));
+        TmdbMovieSummaryDto premiere = publicSummary(404L, "Premiere", today.plusDays(8));
 
         when(tmdbClient.isConfigured()).thenReturn(true);
-        when(tmdbClient.getNowPlayingMovies()).thenReturn(nowPlayingResponse);
-        when(tmdbClient.getPopularMovies()).thenReturn(popularResponse);
-        when(tmdbClient.getUpcomingMovies()).thenReturn(upcomingResponse);
-        when(tmdbClient.getMovieDetailWithMedia(401L)).thenReturn(nowPlayingDetail);
-        when(tmdbClient.getMovieDetailWithMedia(402L)).thenReturn(popularDetail);
-        when(tmdbClient.getMovieDetailWithMedia(403L)).thenReturn(upcomingDetail);
+        when(tmdbClient.getNowPlayingMovies()).thenReturn(publicResults(duplicated, now));
+        when(tmdbClient.getKoreanTheatricalReleases(today)).thenReturn(publicResults(duplicated, wrong, premiere));
         when(movieRepository.findAllByActiveTrueAndTmdbIdIn(anyCollection())).thenReturn(List.of());
-        when(movieRepository.findAllByActiveTrueOrderByReleaseDateDescTitleAsc()).thenReturn(List.of(localMovie));
 
-        List<PublicMovieMetadataDto> result = publicMovieMetadataService.getMovieList(3);
+        TmdbMovieDetailDto detail = new TmdbMovieDetailDto();
+        detail.setId(401L);
+        detail.setTitle("Rerelease");
+        detail.setReleaseDate(LocalDate.of(2024, 2, 27));
+        detail.setVoteAverage(8.6);
+        detail.setVoteCount(12);
+        TmdbReleaseDatesDto dates = releaseDates("KR", "12");
+        TmdbReleaseDateItemDto general = dates.getResults().get(0).getReleaseDates().get(0);
+        general.setReleaseDate("2026-12-09T00:00:00.000Z");
+        TmdbReleaseDateItemDto earlyScreening = new TmdbReleaseDateItemDto();
+        earlyScreening.setType(2);
+        earlyScreening.setReleaseDate("2026-12-08T00:00:00.000Z");
+        dates.getResults().get(0).setReleaseDates(List.of(earlyScreening, general));
+        detail.setReleaseDates(dates);
+        when(tmdbClient.getMovieDetailWithMedia(401L)).thenReturn(detail);
 
-        assertThat(result).extracting(PublicMovieMetadataDto::getTitle)
-                .containsExactly("TMDB Now Playing", "TMDB Popular", "TMDB Upcoming");
-        assertThat(result).extracting(PublicMovieMetadataDto::getTitle)
-                .doesNotContain("로컬 테스트 영화");
+        var program = publicMovieMetadataService.getKoreanProgram();
+        assertThat(program.nowShowing()).extracting(PublicMovieMetadataDto::getTmdbId).containsExactly(402L);
+        assertThat(program.comingSoon()).extracting(PublicMovieMetadataDto::getTmdbId).containsExactly(401L, 404L);
+        assertThat(program.comingSoon().get(0).getReleaseDate()).isEqualTo(today.plusDays(1));
+        assertThat(program.comingSoon().get(0).getScore()).isEqualTo(8.6);
+        assertThat(program.comingSoon().get(1).releaseCountdown(today)).isEqualTo("D-8");
+        assertThat(publicMovieMetadataService.getKoreanProgram()).isSameAs(program);
+        verify(tmdbClient, times(1)).getMovieDetailWithMedia(401L);
+    }
+
+    private TmdbMovieSummaryDto publicSummary(long id, String title, LocalDate date) {
+        TmdbMovieSummaryDto dto = new TmdbMovieSummaryDto();
+        dto.setId(id);
+        dto.setTitle(title);
+        dto.setReleaseDate(date);
+        return dto;
+    }
+
+    private TmdbMovieSearchResponseDto publicResults(TmdbMovieSummaryDto... items) {
+        TmdbMovieSearchResponseDto response = new TmdbMovieSearchResponseDto();
+        response.setResults(List.of(items));
+        return response;
     }
 
     @Test
-    void getMovieListFallsBackToLocalMoviesWhenTmdbIsNotConfigured() {
+    void koreanProgramFallsBackToLocalMoviesWhenTmdbIsNotConfigured() {
         Movie localMovie = Movie.builder()
                 .id(77L)
                 .title("로컬 상영작")
@@ -594,7 +589,7 @@ class PublicMovieMetadataServiceTest {
         when(tmdbClient.isConfigured()).thenReturn(false);
         when(movieRepository.findAllByActiveTrueOrderByReleaseDateDescTitleAsc()).thenReturn(List.of(localMovie));
 
-        List<PublicMovieMetadataDto> result = publicMovieMetadataService.getMovieList(24);
+        List<PublicMovieMetadataDto> result = publicMovieMetadataService.getKoreanProgram().movies();
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).getLocalMovieId()).isEqualTo(77L);
@@ -785,41 +780,6 @@ class PublicMovieMetadataServiceTest {
         assertThat(result.get(0).getTitle()).isEqualTo("Summary Fallback Movie");
         assertThat(result.get(0).getGenreText()).isEqualTo("액션");
         assertThat(result.get(0).getRunningTimeText()).isEqualTo("시간 미정");
-    }
-
-    @Test
-    void getMovieListReusesCachedDetailForDuplicateTmdbIdsAcrossSections() {
-        TmdbMovieSummaryDto nowPlayingSummary = new TmdbMovieSummaryDto();
-        nowPlayingSummary.setId(308L);
-        nowPlayingSummary.setTitle("Duplicate Section Movie");
-
-        TmdbMovieSearchResponseDto nowPlayingResponse = new TmdbMovieSearchResponseDto();
-        nowPlayingResponse.setResults(List.of(nowPlayingSummary));
-
-        TmdbMovieSearchResponseDto popularResponse = new TmdbMovieSearchResponseDto();
-        popularResponse.setResults(List.of(nowPlayingSummary));
-
-        TmdbMovieSearchResponseDto upcomingResponse = new TmdbMovieSearchResponseDto();
-        upcomingResponse.setResults(List.of(nowPlayingSummary));
-
-        TmdbMovieDetailDto detail = new TmdbMovieDetailDto();
-        detail.setId(308L);
-        detail.setTitle("Duplicate Section Movie");
-        detail.setRuntime(111);
-
-        when(tmdbClient.isConfigured()).thenReturn(true);
-        when(movieRepository.findAllByActiveTrueOrderByReleaseDateDescTitleAsc()).thenReturn(List.of());
-        when(movieRepository.findAllByActiveTrueAndTmdbIdIn(anyCollection())).thenReturn(List.of());
-        when(tmdbClient.getNowPlayingMovies()).thenReturn(nowPlayingResponse);
-        when(tmdbClient.getPopularMovies()).thenReturn(popularResponse);
-        when(tmdbClient.getUpcomingMovies()).thenReturn(upcomingResponse);
-        when(tmdbClient.getMovieDetailWithMedia(308L)).thenReturn(detail);
-
-        List<PublicMovieMetadataDto> result = publicMovieMetadataService.getMovieList(3);
-
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).getRuntimeMinutes()).isEqualTo(111);
-        verify(tmdbClient, times(1)).getMovieDetailWithMedia(308L);
     }
 
     private TmdbReleaseDatesDto releaseDates(String countryCode, String certification) {

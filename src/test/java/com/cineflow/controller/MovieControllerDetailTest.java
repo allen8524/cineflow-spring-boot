@@ -71,7 +71,7 @@ class MovieControllerDetailTest {
                 .active(false)
                 .build();
 
-        when(publicMovieMetadataService.getMovieDetail(1L)).thenReturn(movieMetadata);
+        when(publicMovieMetadataService.getProgramMovieDetail(1L)).thenReturn(movieMetadata);
         when(publicMovieMetadataService.getRelatedMovies(700L, 4)).thenReturn(List.of(relatedMovieMetadata));
         when(movieService.findActiveMovie(1L)).thenReturn(Optional.of(linkedMovie));
         when(scheduleService.getSchedulesForMovie(1L)).thenReturn(List.of());
@@ -85,7 +85,7 @@ class MovieControllerDetailTest {
         assertThat(model.getAttribute("movie")).isSameAs(movieMetadata);
         assertThat(model.getAttribute("relatedMovies")).isEqualTo(List.of(relatedMovieMetadata));
         assertThat(model.getAttribute("schedules")).isEqualTo(List.of());
-        verify(publicMovieMetadataService).getMovieDetail(1L);
+        verify(publicMovieMetadataService).getProgramMovieDetail(1L);
         verify(publicMovieMetadataService).getRelatedMovies(700L, 4);
     }
 }

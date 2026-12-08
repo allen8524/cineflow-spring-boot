@@ -35,7 +35,7 @@ class TmdbClientTest {
         server.expect(requestTo("https://tmdb.example.invalid/3/search/movie?api_key=fixture-key&language=ko-KR&query=Test"))
                 .andExpect(headerDoesNotExist(HttpHeaders.AUTHORIZATION))
                 .andRespond(withSuccess("{\"results\":[]}", MediaType.APPLICATION_JSON));
-        server.expect(requestTo("https://tmdb.example.invalid/3/movie/now_playing?api_key=fixture-key&language=ko-KR&page=1"))
+        server.expect(requestTo("https://tmdb.example.invalid/3/movie/now_playing?api_key=fixture-key&language=ko-KR&page=1&region=KR"))
                 .andRespond(withSuccess("{\"results\":[]}", MediaType.APPLICATION_JSON));
         server.expect(requestTo("https://tmdb.example.invalid/3/movie/123?api_key=fixture-key&language=ko-KR&append_to_response=images,videos,release_dates"))
                 .andRespond(withSuccess("{\"id\":123}", MediaType.APPLICATION_JSON));

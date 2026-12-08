@@ -52,40 +52,17 @@ class MovieControllerPageTest {
     }
 
     @Test
-    void listRendersSuccessfullyWithTmdbPublicMovies() throws Exception {
-        PublicMovieMetadataDto tmdbMovie = PublicMovieMetadataDto.builder()
-                .tmdbId(100L)
-                .title("TMDB Public Movie")
-                .status(MovieStatus.NOW_SHOWING)
-                .bookingOpen(false)
-                .active(false)
-                .liveMetadata(true)
-                .build();
-        PublicMovieMetadataDto localFallbackMovie = PublicMovieMetadataDto.builder()
-                .localMovieId(200L)
-                .title("Local Schedule Movie")
-                .status(MovieStatus.NOW_SHOWING)
-                .bookingOpen(true)
-                .active(true)
-                .liveMetadata(false)
-                .build();
-
-        List<PublicMovieMetadataDto> movies = List.of(tmdbMovie, localFallbackMovie);
-        when(publicMovieMetadataService.getMovieList(24)).thenReturn(movies);
-
+    void retiredCatalogRedirectsToHomeMovies() throws Exception {
         mockMvc.perform(get("/movies"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("movies/list"))
-                .andExpect(model().attribute("movies", movies));
-
-        verify(publicMovieMetadataService).getMovieList(24);
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/#now-playing"));
     }
 
     @Test
     void legacyMovieListRedirectsToCanonicalMovieList() throws Exception {
         mockMvc.perform(get("/movielist.html"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/movies"));
+                .andExpect(redirectedUrl("/#now-playing"));
     }
 
     @Test
@@ -99,7 +76,7 @@ class MovieControllerPageTest {
     void legacyMovieSingleRedirectsToMovieListWhenIdIsMissing() throws Exception {
         mockMvc.perform(get("/moviesingle.html"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/movies"));
+                .andExpect(redirectedUrl("/#now-playing"));
     }
 
     @Test
@@ -120,7 +97,7 @@ class MovieControllerPageTest {
                 .active(false)
                 .build();
 
-        when(publicMovieMetadataService.getMovieDetail(101L)).thenReturn(movie);
+        when(publicMovieMetadataService.getProgramMovieDetail(101L)).thenReturn(movie);
         when(publicMovieMetadataService.getRelatedMovies(101L, 4)).thenReturn(List.of(relatedMovie));
 
         mockMvc.perform(get("/movies/101"))
@@ -150,7 +127,7 @@ class MovieControllerPageTest {
                 .active(true)
                 .build();
 
-        when(publicMovieMetadataService.getMovieDetail(1L)).thenReturn(movie);
+        when(publicMovieMetadataService.getProgramMovieDetail(1L)).thenReturn(movie);
         when(publicMovieMetadataService.getRelatedMovies(301L, 4)).thenReturn(List.of());
         when(movieService.findActiveMovie(1L)).thenReturn(Optional.of(linkedMovie));
         when(scheduleService.getSchedulesForMovie(1L)).thenReturn(List.of());

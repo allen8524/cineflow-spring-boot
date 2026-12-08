@@ -27,26 +27,20 @@ public class MovieController {
     private final TheaterService theaterService;
     private final ScheduleService scheduleService;
 
-    @GetMapping("/movies")
-    public String list(Model model) {
-        model.addAttribute("movies", publicMovieMetadataService.getMovieList(24));
-        return "movies/list";
-    }
-
-    @GetMapping("/movielist.html")
-    public String legacyList() {
-        return "redirect:/movies";
+    @GetMapping({"/movies", "/movielist.html"})
+    public String redirectFilmList() {
+        return "redirect:/#now-playing";
     }
 
     @GetMapping("/movies/{id}")
     public String detail(@PathVariable Long id, Model model) {
-        return renderDetail(publicMovieMetadataService.getMovieDetail(id), model);
+        return renderDetail(publicMovieMetadataService.getProgramMovieDetail(id), model);
     }
 
     @GetMapping("/moviesingle.html")
     public String detailByParam(@RequestParam(name = "id", required = false) Long id) {
         if (id == null) {
-            return "redirect:/movies";
+            return "redirect:/#now-playing";
         }
         return "redirect:/movies/" + id;
     }

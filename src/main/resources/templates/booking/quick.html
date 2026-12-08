@@ -3,140 +3,146 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="영화, 극장과 날짜별 CineFlow 상영시간표">
-    <title>CineFlow | 상영시간표</title>
+    <th:block th:replace="~{fragments/site-layout :: tabIdentity('상영시간표')}"></th:block>
     <link rel="stylesheet" th:href="@{/css/plugins.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
-    <link rel="stylesheet" th:href="@{/css/cineflow-showtimes.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-timetable.css}">
 </head>
 <body class="cf-editorial cf-showtimes">
 <header th:replace="~{fragments/site-layout :: siteHeader('booking')}"></header>
-
-<main id="main-content" class="st-main" tabindex="-1">
-    <div class="st-head">
-        <div>
-            <h1>상영시간표</h1>
-            <p>보고 싶은 영화와 회차를 고르면 좌석을 선택할 수 있어요.</p>
-        </div>
-        <a th:href="@{/booking/history}">예매내역 보기 <span aria-hidden="true">↗</span></a>
+<main id="main-content" class="tt-stage" tabindex="-1" th:with="cinema=${timetableView == 'cinema'}">
+    <div class="tt-heading">
+        <h1>상영시간표</h1>
+        <a th:href="@{/booking/history}">예매내역</a>
     </div>
-    <ol class="st-steps" aria-label="예매 진행">
-        <li aria-current="step"><span>1</span> 상영 선택</li>
-        <li><span>2</span> 좌석 선택</li>
-        <li><span>3</span> 결제</li>
-        <li><span>4</span> 완료</li>
-    </ol>
 
-    <p class="st-feedback" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+    <p class="tt-feedback" th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
+    <div class="tt-board">
+        <nav class="tt-tabs" aria-label="상영시간표 보기">
+            <a th:href="@{/booking(view='cinema',theaterId=${selectedTheater?.id},date=${selectedDate})}"
+               th:attr="aria-current=${cinema ? 'page' : null}">영화관별 상영시간표</a>
+            <a th:href="@{/booking(view='movie',movieId=${selectedMovie?.id},date=${selectedDate})}"
+               th:attr="aria-current=${!cinema ? 'page' : null}">영화별 상영시간표</a>
+        </nav>
 
-    <div class="st-layout">
-        <div class="st-work">
-            <section class="st-filter" aria-labelledby="st-movie">
-                <div class="st-filter-head"><h2 id="st-movie">영화</h2><a th:href="@{/movies}">전체 영화 보기</a></div>
-                <ul class="st-options st-films" th:if="${!#lists.isEmpty(movies)}">
-                    <li th:each="movie : ${movies}">
-                        <a th:href="@{/booking(movieId=${movie.id})}"
-                           th:attr="aria-current=${selectedMovie != null and movie.id == selectedMovie.id ? 'true' : null}">
-                            <span th:text="${movie.titleText}">영화 제목</span>
-                        </a>
-                    </li>
-                </ul>
-                <p class="st-description" th:if="${#lists.isEmpty(movies)}">예매할 수 있는 영화가 아직 없어요.</p>
-            </section>
-
-            <section class="st-filter" aria-labelledby="st-theater" th:if="${selectedMovie != null}">
-                <div class="st-filter-head"><h2 id="st-theater">극장</h2></div>
-                <ul class="st-options">
-                    <li><a th:href="@{/booking(movieId=${selectedMovie.id},date=${selectedDate})}"
-                           th:attr="aria-current=${selectedTheater == null ? 'true' : null}">전체 극장</a></li>
-                    <li th:each="theater : ${theaters}">
-                        <a th:href="@{/booking(movieId=${selectedMovie.id},theaterId=${theater.id},date=${selectedDate})}"
-                           th:attr="aria-current=${selectedTheater != null and theater.id == selectedTheater.id ? 'true' : null}"
-                           th:text="${theater.name}">CineFlow 강남</a>
-                    </li>
-                </ul>
-            </section>
-
-            <section class="st-filter st-date-panel" aria-labelledby="st-date" th:if="${selectedMovie != null}">
-                <div class="st-filter-head"><h2 id="st-date">관람일</h2></div>
-                <ul class="st-dates" th:if="${!#lists.isEmpty(availableDates)}">
-                    <li th:each="day : ${availableDates}">
-                        <a th:href="@{/booking#showtimes(movieId=${selectedMovie.id},theaterId=${selectedTheater != null ? selectedTheater.id : null},date=${day})}"
-                           th:attr="aria-current=${day == selectedDate ? 'date' : null},aria-label=${#temporals.format(day, 'M월 d일 EEEE')}">
-                            <span th:text="${day == T(java.time.LocalDate).now() ? '오늘' : (day == T(java.time.LocalDate).now().plusDays(1) ? '내일' : #temporals.format(day, 'E'))}">오늘</span>
-                            <strong th:text="${#temporals.format(day, 'MM.dd')}">12.05</strong>
-                        </a>
-                    </li>
-                </ul>
-                <p class="st-description" th:if="${#lists.isEmpty(availableDates)}">이 조건에 등록된 관람일이 없어요.</p>
-            </section>
-
-            <section id="showtimes" class="st-results" aria-labelledby="st-results-title" tabindex="-1">
-                <div class="st-results-head">
-                    <div>
-                        <h2 id="st-results-title">상영 회차</h2>
-                        <p th:if="${selectedDate != null}" th:text="${#temporals.format(selectedDate, 'M월 d일 (E)')}">12월 5일 (토)</p>
-                    </div>
-                    <span class="st-count" th:text="${#lists.size(schedules) + '개 회차'}">0개 회차</span>
+        <div class="tt-layout">
+            <aside class="tt-choices" aria-label="상영시간표 조건 선택">
+                <h2 th:if="${cinema}" th:text="${selectedTheater != null ? selectedTheater.name : '영화관 선택'}">영화관 선택</h2>
+                <h2 th:unless="${cinema}">
+                    <a th:if="${selectedMovie != null}" th:href="@{/movies/{id}(id=${selectedMovie.id})}" th:text="${selectedMovie.titleText}">영화 선택</a>
+                    <span th:if="${selectedMovie == null}">영화 선택</span>
+                </h2>
+                <div th:if="${cinema}" class="tt-pickers">
+                    <nav aria-label="지역">
+                        <ul>
+                            <li th:each="region : ${regions}"><a th:href="@{/booking(view='cinema',region=${region},date=${selectedDate})}"
+                                th:attr="aria-current=${region == selectedRegion ? 'true' : null}" th:text="${region}">서울</a></li>
+                        </ul>
+                    </nav>
+                    <nav aria-label="영화관">
+                        <ul>
+                            <li th:each="theater : ${theaters}"><a
+                                th:href="@{/booking(view='cinema',region=${selectedRegion},theaterId=${theater.id},date=${selectedDate})}"
+                                th:attr="aria-current=${theater.id == selectedTheater?.id ? 'true' : null}" th:text="${theater.name}">강남</a></li>
+                        </ul>
+                        <p th:if="${#lists.isEmpty(theaters)}">등록된 영화관이 없어요.</p>
+                    </nav>
                 </div>
-                <ul class="st-shows" th:if="${!#lists.isEmpty(schedules)}">
-                    <li th:each="show : ${schedules}"
-                        th:classappend="${selectedSchedule != null and show.scheduleId == selectedSchedule.scheduleId} ? 'st-show-selected' : ''">
-                        <div class="st-show-time">
-                            <strong th:text="${#temporals.format(show.startTime, 'HH:mm')}">19:40</strong>
-                            <span th:text="${'종료 ' + #temporals.format(show.endTime, 'HH:mm')}">종료 21:38</span>
+                <div th:unless="${cinema}" class="tt-pickers tt-film-picker">
+                    <nav aria-label="영화">
+                        <ul>
+                            <li th:each="movie : ${movies}"><a th:href="@{/booking(view='movie',movieId=${movie.id},date=${selectedDate})}"
+                                th:attr="aria-current=${movie.id == selectedMovie?.id ? 'true' : null}">
+                                    <span th:class="${movie.ageBadgeCssClass}" th:text="${movie.ageBadgeText == 'ALL' ? '전체' : movie.ageBadgeText}">12</span>
+                                    <span th:text="${movie.titleText}">영화 제목</span>
+                                    <span class="tt-check" aria-hidden="true" th:text="${movie.id == selectedMovie?.id ? '✓' : ''}"></span>
+                                </a></li>
+                        </ul>
+                        <p th:if="${#lists.isEmpty(movies)}">예매 가능한 영화가 없어요.</p>
+                    </nav>
+
+                </div>
+            </aside>
+
+            <section id="showtimes" class="tt-schedule" aria-labelledby="tt-where">
+                <h2 id="tt-where">
+                    <span th:text="${selectedDate != null ? #temporals.format(selectedDate, 'M월 d일 (E)') : '관람일'}">12월 8일 (화)</span>
+                </h2>
+                <nav class="tt-calendar" aria-label="관람일" th:if="${!#lists.isEmpty(availableDates)}">
+                    <ul>
+                        <li th:each="day : ${availableDates}" th:classappend="${day.dayOfWeek.value == 6 ? 'tt-sat' : (day.dayOfWeek.value == 7 ? 'tt-sun' : '')}">
+                            <a th:href="@{/booking(view=${timetableView},movieId=${cinema ? null : selectedMovie?.id},theaterId=${selectedTheater?.id},date=${day})}"
+                               th:attr="aria-current=${day == selectedDate ? 'date' : null},aria-label=${#temporals.format(day, 'M월 d일 EEEE')}">
+                                <strong th:text="${day.dayOfMonth}">8</strong>
+                                <small th:text="${#temporals.format(day, 'M월 E')}">12월 화</small>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <th:block th:if="${!cinema and selectedMovie != null and !#lists.isEmpty(theaters)}">
+                    <nav class="tt-venues" aria-label="영화관">
+                        <ul>
+                            <li><a th:href="@{/booking(view='movie',movieId=${selectedMovie.id},date=${selectedDate})}"
+                                th:attr="aria-current=${selectedTheater == null ? 'true' : null}">모든 영화관</a></li>
+                            <li th:each="theater : ${theaters}"><a
+                                th:href="@{/booking(view='movie',movieId=${selectedMovie.id},theaterId=${theater.id},date=${selectedDate})}"
+                                th:attr="aria-current=${theater.id == selectedTheater?.id ? 'true' : null}" th:text="${theater.name}">강남</a></li>
+                        </ul>
+                    </nav>
+                </th:block>
+
+                <div class="tt-results">
+                    <article class="tt-group" th:each="group : ${timetableGroups}">
+                        <h3>
+                            <span th:if="${cinema and group.age != '미정'}" th:class="${group.ageClass}" th:text="${group.age == 'ALL' ? '전체' : group.age}">12</span>
+                            <a th:if="${cinema and group.movieId != null}" th:href="@{/movies/{id}(id=${group.movieId})}" th:text="${group.label}">영화 제목</a>
+                            <span th:unless="${cinema and group.movieId != null}" th:text="${group.label}">영화관 이름</span>
+                        </h3>
+                        <div class="tt-format" th:each="format : ${group.formats}">
+                            <h4 th:if="${format.label != '상영 형식 준비 중'}" th:text="${format.label}">2D</h4>
+                            <ul th:replace="~{::showTiles(${format.shows})}"></ul>
                         </div>
-                        <div class="st-show-place">
-                            <strong th:text="${show.theaterName}">CineFlow 강남</strong>
-                            <span th:text="${show.screenSummary}">1관 · IMAX</span>
+                    </article>
+                    <article class="tt-group" th:if="${timetableGroups == null and !#lists.isEmpty(schedules)}">
+                        <h3>상영 회차</h3>
+                        <div class="tt-format">
+                            <ul th:replace="~{::showTiles(${schedules})}"></ul>
                         </div>
-                        <div class="st-show-action">
-                            <div class="st-show-info">
-                                <span th:if="${show.availableSeats != null}" th:text="${'잔여 ' + show.availableSeats + '석'}">잔여 58석</span>
-                                <strong th:if="${show.price != null}" th:text="${'기본 ' + #numbers.formatInteger(show.price, 1, 'COMMA') + '원'}">기본 15,000원</strong>
-                            </div>
-                            <a th:if="${show.availableSeats != null and show.availableSeats > 0}"
-                               th:href="@{/booking/seat(scheduleId=${show.scheduleId})}"
-                               th:attr="aria-label=${show.theaterName + ' ' + show.screenSummary + ' ' + #temporals.format(show.startTime, 'HH:mm') + ' 좌석 선택'}">좌석 선택 <span aria-hidden="true">›</span></a>
-                            <span class="st-unavailable" th:unless="${show.availableSeats != null and show.availableSeats > 0}"
-                                  th:text="${show.availableSeats != null ? '매진' : '좌석 확인 불가'}">매진</span>
-                        </div>
-                    </li>
-                </ul>
-                <div class="st-empty" th:if="${#lists.isEmpty(schedules)}">
-                    <strong>예매 가능한 회차가 없어요.</strong>
-                    <p th:text="${selectedMovie != null ? '다른 극장이나 관람일을 선택해 보세요.' : '전체 영화 목록에서 상영작을 확인해 보세요.'}"></p>
-                    <a th:if="${selectedMovie == null}" th:href="@{/movies}">전체 영화 보기</a>
+                    </article>
+                    <div class="tt-empty" th:if="${#lists.isEmpty(timetableGroups) and #lists.isEmpty(schedules)}">
+                        <strong>등록된 상영 회차가 없어요.</strong>
+                        <p>다른 영화관이나 날짜를 선택해 보세요.</p>
+                        <a th:href="@{/#now-playing}">상영 중인 영화 보기</a>
+                    </div>
                 </div>
             </section>
         </div>
-
-        <aside class="st-aside" aria-label="선택한 영화 및 이용 안내">
-            <section class="st-selection" th:if="${selectedMovie != null}">
-                <h2>선택한 영화</h2>
-                <div class="st-movie">
-                    <img th:src="@{${selectedMovie.posterImageUrl}}" alt="" width="66" height="96"
-                         th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
-                    <div>
-                        <strong th:text="${selectedMovie.titleText}">영화 제목</strong>
-                        <a th:href="@{/movies/{id}(id=${selectedMovie.id})}">영화 상세 보기</a>
-                    </div>
-                </div>
-                <dl>
-                    <div><dt>극장</dt><dd th:text="${selectedTheater != null ? selectedTheater.name : '전체 극장'}">전체 극장</dd></div>
-                    <div th:if="${selectedDate != null}"><dt>관람일</dt><dd th:text="${#temporals.format(selectedDate, 'M월 d일 (E)')}">12월 5일</dd></div>
-                </dl>
-            </section>
-            <nav class="st-help" aria-label="예매 안내">
-                <a th:href="@{/support#cancel-policy}">취소 · 환불 안내 <span aria-hidden="true">›</span></a>
-                <a th:href="@{/support#faq}">자주 묻는 질문 <span aria-hidden="true">›</span></a>
-            </nav>
-        </aside>
     </div>
 </main>
-
 <footer th:replace="~{fragments/site-layout :: siteFooter}"></footer>
+<div th:remove="all">
+<ul th:fragment="showTiles(entries)">
+                                <li th:each="show : ${entries}" th:with="bookable=${show.availableSeats != null and show.availableSeats > 0}">
+                                    <a class="tt-tile" th:if="${bookable}" th:href="@{/booking/seat(scheduleId=${show.scheduleId})}"
+                                       th:attr="aria-label=${show.movieTitleText + ', ' + show.theaterName + ' ' + show.screenNameText + ', ' + #temporals.format(show.startTime, 'HH:mm') + ', 잔여 ' + show.availableSeats + '석, 좌석 선택'}">
+                                        <strong th:text="${#temporals.format(show.startTime, 'HH:mm')}">17:10</strong>
+                                        <span class="tt-tile-meta">
+                                            <span class="tt-seats"><b th:text="${show.availableSeats}">24</b><th:block th:if="${show.totalSeats != null and show.totalSeats > 0}" th:text="${' / ' + show.totalSeats}"></th:block>석</span>
+                                            <span th:text="${show.screenNameText}">1관</span>
+                                        </span>
+                                    </a>
+                                    <div class="tt-tile tt-tile-off" th:unless="${bookable}">
+                                        <strong th:text="${#temporals.format(show.startTime, 'HH:mm')}">17:10</strong>
+                                        <span class="tt-tile-meta">
+                                            <span th:text="${show.availableSeats == null ? '좌석 확인 불가' : '매진'}">매진</span>
+                                            <span th:text="${show.screenNameText}">1관</span>
+                                        </span>
+                                    </div>
+                                </li>
+                            </ul>
+</div>
 </body>
 </html>

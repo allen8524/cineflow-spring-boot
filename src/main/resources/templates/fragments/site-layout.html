@@ -1,5 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:fragment="tabIdentity(pageName)">
+        <title th:text="${pageName == null ? 'CineFlow' : pageName + ' - CineFlow'}">CineFlow</title>
+        <link rel="icon" type="image/svg+xml" th:href="@{/images/cineflow-favicon.svg}">
+    </th:block>
+</head>
 <body>
 <th:block th:fragment="brand">
     <a class="cf-brand" th:href="@{/}" aria-label="CineFlow 홈">
@@ -21,7 +27,6 @@
             </button>
             <div class="cf-header__navigation" id="cf-site-navigation">
                 <nav class="cf-nav" aria-label="주 메뉴">
-                    <a th:href="@{/movies}" th:attr="aria-current=${activeMenu == 'movies' ? 'page' : null}">영화</a>
                     <a th:href="@{/booking}" th:attr="aria-current=${activeMenu == 'booking' ? 'page' : null}">상영시간표</a>
                     <a th:href="@{/booking/history}" th:attr="aria-current=${activeMenu == 'bookingHistory' ? 'page' : null}">예매내역</a>
                     <a th:href="@{/support}" th:attr="aria-current=${activeMenu == 'support' ? 'page' : null}">고객센터</a>
@@ -42,7 +47,7 @@
                 </div>
                 <div>
                     <h2>예매</h2>
-                    <a th:href="@{/movies}">전체 영화</a>
+                    <a th:href="@{/#now-playing}">영화 보기</a>
                     <a th:href="@{/booking}">빠른예매</a>
                     <a th:href="@{/booking/history}">예매내역</a>
                 </div>

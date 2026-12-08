@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="CineFlow에서 상영 중인 영화와 시간표를 확인하고 좌석을 예매하세요.">
-    <title>CineFlow | 영화와 예매</title>
+    <th:block th:replace="~{fragments/site-layout :: tabIdentity(null)}"></th:block>
     <link rel="stylesheet" th:href="@{/css/plugins.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
-    <link rel="stylesheet" th:href="@{/css/cineflow-view.css(v='program-all')}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-view.css(v='korean-program')}">
 </head>
 <body class="cf-editorial cf-reel">
 <header th:replace="~{fragments/site-layout :: siteHeader('home')}"></header>
@@ -24,7 +24,6 @@
                     <button type="button" aria-pressed="false" aria-controls="cf-next" data-program="cf-next">개봉 예정</button>
                 </div>
             </div>
-            <a class="cf-link" th:href="@{/movies}">전체 영화 <span aria-hidden="true">↗</span></a>
         </div>
         <div id="cf-all" class="cf-program__view" hidden>
             <div class="cf-program-rail">
@@ -84,6 +83,6 @@
     </section>
 </main>
 <footer th:replace="~{fragments/site-layout :: siteFooter}"></footer>
-<script defer th:src="@{/js/cineflow-program.js(v='program-all')}"></script>
+<script defer th:src="@{/js/cineflow-program.js(v='korean-program')}"></script>
 </body>
 </html>

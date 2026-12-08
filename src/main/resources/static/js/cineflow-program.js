@@ -23,9 +23,7 @@
 
 (() => {
     const upcoming = document.querySelector('#cf-next .cf-film-grid');
-    const catalog = document.querySelector('.cf-catalog .cf-film-grid');
-    const grid = upcoming || catalog;
-    if (!grid) return;
+    if (!upcoming) return;
 
     const kst = new Intl.DateTimeFormat('en', {
         timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric'
@@ -34,19 +32,19 @@
     const today = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day));
 
     let rank = 0;
-    for (const card of grid.querySelectorAll('.cf-program-card')) {
+    for (const card of upcoming.querySelectorAll('.cf-program-card')) {
         const label = card.querySelector('.cf-program-card__countdown[data-release-date]');
         const date = Date.parse((label?.dataset.releaseDate ?? '') + 'T00:00:00Z');
         if (!Number.isFinite(date) || date < today) {
-            if (upcoming) card.remove();
+            card.remove();
             continue;
         }
         const days = Math.round((date - today) / 86400000);
         label.textContent = days === 0 ? 'D-DAY' : 'D-' + days;
         label.hidden = false;
-        if (upcoming) card.querySelector('.cf-program-card__rank').textContent = String(++rank);
+        card.querySelector('.cf-program-card__rank').textContent = String(++rank);
     }
-    if (upcoming && rank === 0) {
+    if (rank === 0) {
         const empty = document.createElement('p');
         empty.className = 'cf-empty';
         empty.textContent = '개봉일이 확인된 예정작이 아직 없어요.';

@@ -3,6 +3,7 @@ package com.cineflow.controller;
 import com.cineflow.domain.Booking;
 import com.cineflow.domain.BookingStatus;
 import com.cineflow.domain.MovieStatus;
+import com.cineflow.domain.Theater;
 import com.cineflow.domain.Payment;
 import com.cineflow.domain.PaymentStatus;
 import com.cineflow.dto.MovieViewDto;
@@ -94,7 +95,7 @@ class BookingControllerPageTest {
         when(scheduleService.getAvailableDates(1L, null)).thenReturn(List.of(availableDate));
         when(scheduleService.getSchedulesForMovieAndTheaterAndDate(1L, null, availableDate)).thenReturn(List.of(schedule));
 
-        mockMvc.perform(get("/booking"))
+        mockMvc.perform(get("/booking").param("view", "movie"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("booking/quick"))
                 .andExpect(model().attribute("movies", List.of(movie)))
@@ -128,11 +129,41 @@ class BookingControllerPageTest {
         when(theaterService.getTheatersForMovie(1L)).thenReturn(List.of());
         when(scheduleService.getSchedulesForMovieAndTheaterAndDate(1L, null, availableDate)).thenReturn(List.of());
 
-        mockMvc.perform(get("/booking"))
+        mockMvc.perform(get("/booking").param("view", "movie"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("booking/quick"))
                 .andExpect(model().attribute("selectedMovie", hasProperty("id", is(1L))))
                 .andExpect(model().attribute("selectedDate", is(availableDate)));
+    }
+
+    @Test
+    void cinemaTimetableOpensAtTheaterWithPublishedSchedulesAndGroupsMovies() throws Exception {
+        MovieViewDto movie = MovieViewDto.builder().id(1L).title("Available Movie").build();
+        Theater neighbor = Theater.builder().id(2L).name("Neighbor").region("East").build();
+        Theater selected = Theater.builder().id(3L).name("Selected").region("West").build();
+        LocalDate date = LocalDate.of(2026, 4, 29);
+        ScheduleViewDto displayable = ScheduleViewDto.builder().scheduleId(77L).movieId(1L)
+                .movieTitle("Available Movie").theaterId(3L).startTime(date.atTime(19, 40)).build();
+        ScheduleViewDto hidden = ScheduleViewDto.builder().scheduleId(78L).movieId(2L)
+                .movieTitle("Hidden Movie").theaterId(3L).startTime(date.atTime(20, 40)).build();
+        when(movieService.getBookableMovieViews()).thenReturn(List.of(movie));
+        when(theaterService.getAllTheaters()).thenReturn(List.of(neighbor, selected));
+        when(scheduleService.getAllScheduleViews()).thenReturn(List.of(displayable, hidden));
+
+        mockMvc.perform(get("/booking"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("timetableView", "cinema"))
+                .andExpect(model().attribute("selectedTheater", selected))
+                .andExpect(model().attribute("availableDates", List.of(date)))
+                .andExpect(model().attribute("timetableGroups", List.of(
+                        new BookingController.TimetableGroup("Available Movie", 1L, displayable.getAgeBadgeText(),
+                                displayable.getAgeBadgeCssClass(), List.of(new BookingController.TimetableFormat(
+                                displayable.getScreenTypeText(), List.of(displayable)))))));
+
+        mockMvc.perform(get("/booking").param("view", "cinema").param("region", "East"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("selectedTheater", neighbor))
+                .andExpect(model().attribute("timetableGroups", List.of()));
     }
 
     @Test

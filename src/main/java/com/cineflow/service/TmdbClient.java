@@ -67,7 +67,7 @@ public class TmdbClient {
     }
 
     public TmdbMovieSearchResponseDto getNowPlayingMovies() {
-        return getMovieCollection("/movie/now_playing");
+        return getMovieCollection(uri -> buildListUri(uri, "/movie/now_playing", "KR"));
     }
 
     public TmdbMovieSearchResponseDto getPopularMovies() {
@@ -83,7 +83,7 @@ public class TmdbClient {
                 .path("/discover/movie")
                 .queryParam("language", tmdbProperties.resolveLanguage())
                 .queryParam("region", "KR")
-                .queryParam("with_release_type", "2|3")
+                .queryParam("with_release_type", "3|2")
                 .queryParam("release_date.gte", from)
                 .queryParam("release_date.lte", from.plusDays(90))
                 .queryParam("include_adult", false)
@@ -168,11 +168,17 @@ public class TmdbClient {
     }
 
     private java.net.URI buildListUri(UriBuilder uriBuilder, String path) {
-        return withApiKey(uriBuilder)
-                .path(path)
+        return buildListUri(uriBuilder, path, null);
+    }
+
+    private java.net.URI buildListUri(UriBuilder uriBuilder, String path, String region) {
+        UriBuilder uri = withApiKey(uriBuilder).path(path)
                 .queryParam("language", tmdbProperties.resolveLanguage())
-                .queryParam("page", DEFAULT_LIST_PAGE)
-                .build();
+                .queryParam("page", DEFAULT_LIST_PAGE);
+        if (region != null) {
+            uri.queryParam("region", region);
+        }
+        return uri.build();
     }
 
     private java.net.URI buildDetailUri(UriBuilder uriBuilder, Long movieId, boolean includeRelatedMedia) {

@@ -57,9 +57,8 @@ class HomeControllerTest {
                 .liveMetadata(true)
                 .build();
 
-        when(publicMovieMetadataService.getHeroMovies(3)).thenReturn(List.of(heroMovie));
-        when(publicMovieMetadataService.getNowShowingMovies(12)).thenReturn(List.of(heroMovie));
-        when(publicMovieMetadataService.getHomeComingSoonMovies(12)).thenReturn(List.of());
+        when(publicMovieMetadataService.getKoreanProgram())
+                .thenReturn(new PublicMovieMetadataService.KoreanProgram(List.of(heroMovie), List.of()));
 
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())

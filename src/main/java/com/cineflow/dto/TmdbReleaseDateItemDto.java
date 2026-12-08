@@ -14,4 +14,5 @@ public class TmdbReleaseDateItemDto {
 
     private String certification;
     private Integer type;
+    private String releaseDate;
 }
