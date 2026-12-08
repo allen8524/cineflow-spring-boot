@@ -52,7 +52,10 @@
             rows.forEach(row => {
                 const group = name === 'faq' ? row.dataset.faq : row.dataset.notice;
                 const titleOnly = name === 'notices' && form.querySelector('select').value === 'title';
-                const content = (titleOnly ? row.querySelector('summary') : row).textContent;
+                const title = row.querySelector('[data-notice-title]');
+                const content = title
+                    ? title.textContent + (titleOnly ? '' : ' ' + row.dataset.noticeBody)
+                    : row.textContent;
                 const matches = (category === 'all' || category === group) && normalize(content).includes(term);
                 if (matches) count++;
                 row.hidden = !matches || (pager && Math.ceil(count / pageSize) !== page);

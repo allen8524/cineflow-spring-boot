@@ -54,6 +54,21 @@ class AuthSupportControllerPageTest {
     }
 
     @Test
+    void supportNoticeRendersItsOwnPageAndNeighbors() throws Exception {
+        supportMockMvc.perform(get("/support/notices/2"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("support/notice"))
+                .andExpect(model().attributeExists("notice", "newerNotice", "olderNotice"));
+    }
+
+    @Test
+    void unknownNoticeReturnsNotFound() throws Exception {
+        supportMockMvc.perform(get("/support/notices/999"))
+                .andExpect(status().isNotFound());
+    }
+
+
+    @Test
     void legacySupportRedirectsToCanonicalRoute() throws Exception {
         supportMockMvc.perform(get("/support.html"))
                 .andExpect(status().is3xxRedirection())
