@@ -28,6 +28,11 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.context.annotation.Profile;
+import org.springframework.transaction.support.TransactionTemplate;
+import com.cineflow.dto.PublicMovieMetadataDto;
+import com.cineflow.service.PublicMovieMetadataService;
+import com.cineflow.service.SeatService;
 import org.springframework.data.domain.Sort;
 
 import java.time.LocalDate;
@@ -77,6 +82,78 @@ public class DataInitializer {
             initializeScheduleSeats(scheduleRepository, seatTemplateRepository, scheduleSeatRepository);
             initializeSeedBookings(bookingRepository, bookingSeatRepository, paymentRepository, scheduleRepository, scheduleSeatRepository);
             syncScheduleAvailability(scheduleRepository, scheduleSeatRepository);
+        };
+    }
+
+    @Bean
+    @Order(30)
+    @Profile("dev")
+    @ConditionalOnProperty(prefix = "app.timetable", name = "demo-enabled", havingValue = "true", matchIfMissing = true)
+    CommandLineRunner initDevelopmentTimetable(
+            MovieRepository movies, TheaterRepository theaters, ScreenRepository screens, ScheduleRepository schedules,
+            PublicMovieMetadataService metadata, SeatService seats, TransactionTemplate transaction
+    ) {
+        return args -> {
+            if (schedules.count() > 0) {
+                return;
+            }
+            var localMovies = movies.findAllByActiveTrueAndBookingOpenTrueOrderByReleaseDateDescTitleAsc();
+            var nowPlaying = localMovies.isEmpty() && movies.count() == 0
+                    ? metadata.getNowShowingMovies(4) : List.<PublicMovieMetadataDto>of();
+            transaction.executeWithoutResult(status -> {
+                if (schedules.count() > 0) {
+                    return;
+                }
+                List<Movie> lineup = localMovies.stream().limit(4).toList();
+                if (lineup.isEmpty() && movies.count() == 0) {
+                    var imported = nowPlaying.stream().filter(PublicMovieMetadataDto::isLiveMetadata)
+                            .filter(movie -> movie.getTmdbId() != null)
+                            .map(movie -> Movie.builder().tmdbId(movie.getTmdbId()).title(movie.getTitleText())
+                                    .posterUrl(movie.getPosterUrl()).releaseDate(movie.getReleaseDate())
+                                    .runningTime(movie.getRuntimeMinutes()).runtimeMinutes(movie.getRuntimeMinutes())
+                                    .ageRating(movie.getAgeRating()).score(movie.getScore())
+                                    .status(MovieStatus.NOW_SHOWING).bookingOpen(true).build())
+                            .toList();
+                    if (imported.isEmpty()) {
+                        initializeMovies(movies);
+                        lineup = movies.findAllByActiveTrueAndBookingOpenTrueOrderByReleaseDateDescTitleAsc().stream()
+                                .limit(4).toList();
+                    } else {
+                        lineup = movies.saveAll(imported);
+                    }
+                }
+                if (lineup.isEmpty()) {
+                    return;
+                }
+
+                var demoBranches = List.of("노원", "월드타워", "수원(수원역)", "대전센트럴",
+                        "광주(백화점)", "동성로", "센텀시티", "강릉", "제주연동");
+                var demoTheaters = theaters.findAllByActiveTrueOrderByRegionAscNameAsc().stream()
+                        .filter(theater -> demoBranches.contains(theater.getName())).toList();
+                LocalDateTime now = LocalDateTime.now(java.time.ZoneId.of("Asia/Seoul"));
+                for (Theater theater : demoTheaters) {
+                    if (!screens.findByTheaterIdOrderByNameAsc(theater.getId()).isEmpty()) {
+                        continue;
+                    }
+                    Screen screen = screens.save(Screen.builder().theater(theater).name("1관")
+                            .screenType("2D").totalSeats(48).build());
+                    seats.syncSeatTemplatesForScreen(screen);
+                    for (int day = 0; day < 7; day++) {
+                        for (int slot = 0; slot < 2; slot++) {
+                            Movie movie = lineup.get((2 * day + slot + demoBranches.indexOf(theater.getName())) % lineup.size());
+                            LocalDateTime start = now.toLocalDate().plusDays(day).atTime(slot == 0 ? 13 : 18, 30);
+                            if (!start.isAfter(now)) {
+                                continue;
+                            }
+                            int runtime = movie.getRunningTime() == null ? 120 : movie.getRunningTime();
+                            Schedule schedule = schedules.save(Schedule.builder().movie(movie).screen(screen)
+                                    .startTime(start).endTime(start.plusMinutes(runtime))
+                                    .price(14000).availableSeats(48).active(true).build());
+                            seats.rebuildScheduleSeatsForSchedule(schedule);
+                        }
+                    }
+                }
+            });
         };
     }
 

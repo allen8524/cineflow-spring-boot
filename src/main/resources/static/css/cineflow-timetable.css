@@ -81,7 +81,11 @@ body.cf-showtimes { background:#3c3c3c; }
 .tt-choices h2,.tt-schedule h2 { justify-content:center; text-align:center; background:#e8e8ea; }
 .tt-choices h2 a:hover { text-decoration:underline; text-underline-offset:3px; }
 .tt-calendar a { justify-items:center; min-height:64px; }
-.tt-calendar a strong { display:grid; width:31px; height:31px; place-items:center; border-radius:50%; }
+.tt-calendar a strong { display:grid; place-items:center; width:31px; height:31px; margin:0; padding:0; border-radius:50%; font:700 20px/1 system-ui,sans-serif; font-variant-numeric:tabular-nums; }
+.tt-calendar a strong span { display:block; transform:translateY(-1px); }
+.tt-pickers .tt-region-link { display:flex; align-items:center; justify-content:space-between; gap:5px; min-height:44px; }
+.tt-region-link small { color:#616168; font-size:11px; vertical-align:baseline; }
+.tt-region-check { width:16px; height:16px; flex:none; color:var(--tt-red); }
 .tt-calendar a[aria-current] { background:transparent; color:#222; }
 .tt-calendar a[aria-current] strong { background:#202024; color:#fff; }
 .tt-calendar a[aria-current] small { color:#34343a; }

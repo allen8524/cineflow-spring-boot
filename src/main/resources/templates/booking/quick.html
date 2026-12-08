@@ -37,8 +37,15 @@
                 <div th:if="${cinema}" class="tt-pickers">
                     <nav aria-label="지역">
                         <ul>
-                            <li th:each="region : ${regions}"><a th:href="@{/booking(view='cinema',region=${region},date=${selectedDate})}"
-                                th:attr="aria-current=${region == selectedRegion ? 'true' : null}" th:text="${region}">서울</a></li>
+                            <li th:each="region : ${regions}">
+                                <a class="tt-region-link" th:href="@{/booking(view='cinema',region=${region},date=${selectedDate})}"
+                                   th:attr="aria-current=${region == selectedRegion ? 'true' : null}">
+                                    <span><span th:text="${region}">서울</span><small th:if="${regionCounts != null}" th:text="|(${regionCounts.get(region)})|">(22)</small></span>
+                                    <svg th:if="${region == selectedRegion}" class="tt-region-check" viewBox="0 0 16 16" aria-hidden="true">
+                                        <path d="m3 8 3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </a>
+                            </li>
                         </ul>
                     </nav>
                     <nav aria-label="영화관">
@@ -75,7 +82,7 @@
                         <li th:each="day : ${days}" th:classappend="${day.dayOfWeek.value == 6 ? 'tt-sat' : (day.dayOfWeek.value == 7 ? 'tt-sun' : '')}">
                             <a th:href="@{/booking(view=${timetableView},movieId=${cinema ? null : selectedMovie?.id},theaterId=${selectedTheater?.id},region=${cinema ? selectedRegion : null},date=${day})}"
                                th:attr="aria-current=${day == selectedDate ? 'date' : null},aria-label=${#temporals.format(day, 'M월 d일 EEEE')}">
-                                <strong th:text="${day.dayOfMonth}">8</strong>
+                                <strong><span th:text="${day.dayOfMonth}">8</span></strong>
                                 <small th:text="${#temporals.format(day, 'M월 E')}">12월 화</small>
                             </a>
                         </li>
@@ -113,9 +120,8 @@
                         </div>
                     </article>
                     <div class="tt-empty" th:if="${#lists.isEmpty(timetableGroups) and #lists.isEmpty(schedules)}">
-                        <strong>등록된 상영 회차가 없어요.</strong>
-                        <p>선택한 날짜에 등록된 회차가 없어요.</p>
-                        <a th:href="@{/#now-playing}">상영 중인 영화 보기</a>
+                        <strong>선택한 날짜에 상영 회차가 없어요.</strong>
+                        <p>다른 날짜나 영화관을 선택해 보세요.</p>
                     </div>
                 </div>
             </section>

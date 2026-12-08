@@ -47,6 +47,10 @@ import java.util.stream.Collectors;
 @RequestMapping
 public class BookingController {
 
+    private static final List<String> REGION_ORDER = List.of(
+            "서울", "경기/인천", "충청/대전", "전라/광주", "경북/대구", "경남/부산/울산", "강원", "제주"
+    );
+
     private final BookingService bookingService;
     private final MovieService movieService;
     private final TheaterService theaterService;
@@ -126,8 +130,13 @@ public class BookingController {
                                          String branch, LocalDate date, Model model) {
         List<Theater> theaters = theaterService.getAllTheaters();
         Theater requestedTheater = resolveSelectedTheater(theaters, theaterId);
-        List<String> regions = theaters.stream().map(Theater::getRegion)
-                .filter(StringUtils::hasText).distinct().toList();
+        Map<String, Long> regionCounts = theaters.stream().map(Theater::getRegion)
+                .filter(StringUtils::hasText).collect(Collectors.groupingBy(name -> name, Collectors.counting()));
+        List<String> regions = regionCounts.keySet().stream()
+                .sorted(Comparator.comparingInt((String name) -> {
+                    int position = REGION_ORDER.indexOf(name);
+                    return position >= 0 ? position : REGION_ORDER.size();
+                }).thenComparing(Comparator.naturalOrder())).toList();
         String selectedRegion = requestedTheater != null ? requestedTheater.getRegion()
                 : region != null && regions.contains(region) ? region : null;
         var movieIds = movies.stream().map(MovieViewDto::getId).collect(Collectors.toSet());
@@ -135,8 +144,9 @@ public class BookingController {
                 .filter(show -> movieIds.contains(show.getMovieId())).toList();
         var venuesWithShows = published.stream().map(ScheduleViewDto::getTheaterId).collect(Collectors.toSet());
         if (selectedRegion == null) {
-            selectedRegion = theaters.stream().filter(theater -> venuesWithShows.contains(theater.getId()))
-                    .map(Theater::getRegion).filter(StringUtils::hasText).findFirst()
+            var regionsWithShows = theaters.stream().filter(theater -> venuesWithShows.contains(theater.getId()))
+                    .map(Theater::getRegion).collect(Collectors.toSet());
+            selectedRegion = regions.stream().filter(regionsWithShows::contains).findFirst()
                     .orElse(regions.isEmpty() ? null : regions.get(0));
         }
         String currentRegion = selectedRegion;
@@ -163,6 +173,7 @@ public class BookingController {
         model.addAttribute("theaters", regionalTheaters);
         model.addAttribute("regions", regions);
         model.addAttribute("selectedRegion", selectedRegion);
+        model.addAttribute("regionCounts", regionCounts);
         model.addAttribute("selectedTheater", selectedTheater);
         model.addAttribute("availableDates", dates);
         model.addAttribute("calendarDates", calendarDates);

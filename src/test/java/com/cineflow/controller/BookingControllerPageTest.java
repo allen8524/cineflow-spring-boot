@@ -167,6 +167,21 @@ class BookingControllerPageTest {
     }
 
     @Test
+    void cinemaRegionsUseReferenceOrderAndCountRegisteredTheaters() throws Exception {
+        Theater seoul = Theater.builder().id(4L).name("노원").region("서울").build();
+        Theater secondSeoul = Theater.builder().id(5L).name("월드타워").region("서울").build();
+        Theater gangwon = Theater.builder().id(6L).name("강릉").region("강원").build();
+        Theater gyeonggi = Theater.builder().id(7L).name("수원").region("경기/인천").build();
+        when(theaterService.getAllTheaters()).thenReturn(List.of(gangwon, gyeonggi, seoul, secondSeoul));
+
+        mockMvc.perform(get("/booking").param("view", "cinema"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("regions", List.of("서울", "경기/인천", "강원")))
+                .andExpect(model().attribute("regionCounts", java.util.Map.of("서울", 2L, "경기/인천", 1L, "강원", 1L)))
+                .andExpect(model().attribute("selectedTheater", seoul));
+    }
+
+    @Test
     void registeredBranchUsesTheaterIdAndKeepsDateSelectionWithoutInventingSchedules() throws Exception {
         LocalDate tomorrow = LocalDate.now(java.time.ZoneId.of("Asia/Seoul")).plusDays(1);
         Theater nowon = Theater.builder().id(132L).name("노원").region("서울").build();
