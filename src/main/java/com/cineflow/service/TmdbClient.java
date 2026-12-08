@@ -2,6 +2,7 @@ package com.cineflow.service;
 
 import com.cineflow.config.TmdbProperties;
 import com.cineflow.dto.TmdbMovieDetailDto;
+import com.cineflow.dto.TmdbMoviePresentationDto;
 import com.cineflow.dto.TmdbMovieSearchResponseDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +26,7 @@ public class TmdbClient {
     private static final String TMDB_SEARCH_FAILURE = "TMDB movie search request failed. Please try again later.";
     private static final String TMDB_DETAIL_FAILURE = "TMDB movie detail request failed. Please try again later.";
     private static final String TMDB_LIST_FAILURE = "TMDB movie list request failed. Please try again later.";
-    private static final String DETAIL_APPEND_TO_RESPONSE = "images,videos,release_dates";
+    private static final String DETAIL_APPEND_TO_RESPONSE = "release_dates";
     private static final int DEFAULT_LIST_PAGE = 1;
 
     private final RestClient tmdbRestClient;
@@ -99,7 +100,7 @@ public class TmdbClient {
                 .build());
     }
 
-    public TmdbMovieDetailDto getMovieDetailWithMedia(Long movieId) {
+    public TmdbMovieDetailDto getMovieDetailWithReleaseDates(Long movieId) {
         return getMovieDetail(movieId, true);
     }
 
@@ -130,6 +131,34 @@ public class TmdbClient {
             log.warn("TMDB movie detail request failed. Exception type: {}", exception.getClass().getSimpleName());
             throw TmdbClientException.network(TMDB_NETWORK_ERROR, null);
         }
+    }
+
+    public TmdbMoviePresentationDto getMoviePresentation(Long movieId) {
+        ensureApiConfigured();
+        try {
+            return tmdbRestClient.get()
+                    .uri(uri -> withApiKey(uri).path("/movie/{movieId}")
+                            .queryParam("language", tmdbProperties.resolveLanguage())
+                            .queryParam("include_image_language", "ko,null,en")
+                            .queryParam("include_video_language", "ko,en")
+                            .queryParam("append_to_response", "images,videos,credits")
+                            .build(movieId))
+                    .headers(this::applyAuthorization)
+                    .retrieve()
+                    .onStatus(HttpStatusCode::isError, (request, response) ->
+                            { throw upstreamFailure(TMDB_DETAIL_FAILURE, response.getStatusCode()); })
+                    .body(TmdbMoviePresentationDto.class);
+        } catch (RestClientException exception) {
+            throw TmdbClientException.network(TMDB_NETWORK_ERROR, null);
+        }
+    }
+
+    public String buildStillThumbUrl(String path) {
+        return buildImageUrl(path, "w300");
+    }
+
+    public String buildPersonImageUrl(String path) {
+        return buildImageUrl(path, "w185");
     }
 
     public String buildPosterUrl(String posterPath) {

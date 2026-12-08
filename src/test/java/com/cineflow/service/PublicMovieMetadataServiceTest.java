@@ -72,7 +72,7 @@ class PublicMovieMetadataServiceTest {
 
         when(tmdbClient.isConfigured()).thenReturn(true);
         when(tmdbClient.getKoreanTheatricalReleases(today)).thenReturn(releases);
-        when(tmdbClient.getMovieDetailWithMedia(3L)).thenReturn(detail);
+        when(tmdbClient.getMovieDetailWithReleaseDates(3L)).thenReturn(detail);
 
         assertThat(publicMovieMetadataService.getHomeComingSoonMovies(12)).singleElement()
                 .satisfies(movie -> {
@@ -80,8 +80,8 @@ class PublicMovieMetadataServiceTest {
                     assertThat(movie.getReleaseDate()).isEqualTo(today.plusDays(8));
                     assertThat(movie.releaseCountdown(today)).isEqualTo("D-8");
                 });
-        verify(tmdbClient).getMovieDetailWithMedia(1L);
-        verify(tmdbClient).getMovieDetailWithMedia(2L);
+        verify(tmdbClient).getMovieDetailWithReleaseDates(1L);
+        verify(tmdbClient).getMovieDetailWithReleaseDates(2L);
     }
 
     @Test
@@ -128,7 +128,7 @@ class PublicMovieMetadataServiceTest {
         TmdbMovieDetailDto detail = new TmdbMovieDetailDto();
         detail.setId(770L);
         detail.setTitle("Rated");
-        when(tmdbClient.getMovieDetailWithMedia(770L)).thenReturn(detail);
+        when(tmdbClient.getMovieDetailWithReleaseDates(770L)).thenReturn(detail);
 
         var cards = publicMovieMetadataService.getNowShowingMovies(2);
         assertThat(cards.get(0).getScoreText()).isEqualTo("8.5");
@@ -165,7 +165,7 @@ class PublicMovieMetadataServiceTest {
         detail.setGenres(List.of(genre));
 
         when(tmdbClient.isConfigured()).thenReturn(true);
-        when(tmdbClient.getMovieDetailWithMedia(550L)).thenReturn(detail);
+        when(tmdbClient.getMovieDetailWithReleaseDates(550L)).thenReturn(detail);
         when(tmdbClient.buildPosterUrl(any())).thenAnswer(invocation -> {
             String path = invocation.getArgument(0);
             return "/fight-club-poster.jpg".equals(path)
@@ -228,7 +228,7 @@ class PublicMovieMetadataServiceTest {
 
         when(tmdbClient.isConfigured()).thenReturn(true);
         when(tmdbClient.searchMovies("Parasite")).thenReturn(response);
-        when(tmdbClient.getMovieDetailWithMedia(2L)).thenReturn(detail);
+        when(tmdbClient.getMovieDetailWithReleaseDates(2L)).thenReturn(detail);
 
         PublicMovieMetadataDto result = publicMovieMetadataService.resolveMetadata(movie);
 
@@ -268,7 +268,7 @@ class PublicMovieMetadataServiceTest {
         assertThat(result.getTitle()).isEqualTo("로컬 테스트 영화");
         assertThat(result.getOverview()).isEqualTo("로컬 더미 설명");
         assertThat(result.isLiveMetadata()).isFalse();
-        verify(tmdbClient, never()).getMovieDetailWithMedia(99L);
+        verify(tmdbClient, never()).getMovieDetailWithReleaseDates(99L);
     }
 
     @Test
@@ -327,7 +327,7 @@ class PublicMovieMetadataServiceTest {
         when(movieRepository.findByIdAndActiveTrue(900L)).thenReturn(Optional.empty());
         when(movieRepository.findByTmdbIdAndActiveTrue(900L)).thenReturn(Optional.empty());
         when(tmdbClient.isConfigured()).thenReturn(true);
-        when(tmdbClient.getMovieDetailWithMedia(900L)).thenReturn(detail);
+        when(tmdbClient.getMovieDetailWithReleaseDates(900L)).thenReturn(detail);
 
         PublicMovieMetadataDto result = publicMovieMetadataService.getMovieDetail(900L);
 
@@ -378,14 +378,14 @@ class PublicMovieMetadataServiceTest {
         detail.setOverview("Live overview");
 
         when(tmdbClient.isConfigured()).thenReturn(true);
-        when(tmdbClient.getMovieDetailWithMedia(777L)).thenReturn(detail);
+        when(tmdbClient.getMovieDetailWithReleaseDates(777L)).thenReturn(detail);
 
         PublicMovieMetadataDto first = publicMovieMetadataService.resolveMetadata(movie);
         PublicMovieMetadataDto second = publicMovieMetadataService.resolveMetadata(movie);
 
         assertThat(first.isLiveMetadata()).isTrue();
         assertThat(second.isLiveMetadata()).isTrue();
-        verify(tmdbClient, times(1)).getMovieDetailWithMedia(777L);
+        verify(tmdbClient, times(1)).getMovieDetailWithReleaseDates(777L);
     }
 
     @Test
@@ -410,7 +410,7 @@ class PublicMovieMetadataServiceTest {
         refreshedDetail.setOverview("Refreshed live overview");
 
         when(tmdbClient.isConfigured()).thenReturn(true);
-        when(tmdbClient.getMovieDetailWithMedia(888L)).thenReturn(firstDetail, refreshedDetail);
+        when(tmdbClient.getMovieDetailWithReleaseDates(888L)).thenReturn(firstDetail, refreshedDetail);
 
         PublicMovieMetadataDto first = publicMovieMetadataService.resolveMetadata(movie);
         clock.advance(Duration.ofMinutes(6));
@@ -418,7 +418,7 @@ class PublicMovieMetadataServiceTest {
 
         assertThat(first.getOverview()).isEqualTo("First live overview");
         assertThat(second.getOverview()).isEqualTo("Refreshed live overview");
-        verify(tmdbClient, times(2)).getMovieDetailWithMedia(888L);
+        verify(tmdbClient, times(2)).getMovieDetailWithReleaseDates(888L);
     }
 
     @Test
@@ -438,7 +438,7 @@ class PublicMovieMetadataServiceTest {
         recoveredDetail.setOverview("Recovered live overview");
 
         when(tmdbClient.isConfigured()).thenReturn(true);
-        when(tmdbClient.getMovieDetailWithMedia(4321L))
+        when(tmdbClient.getMovieDetailWithReleaseDates(4321L))
                 .thenThrow(TmdbClientException.network(
                         "TMDB request failed because the TMDB server could not be reached. Please try again later.",
                         new RuntimeException("timeout")
@@ -454,7 +454,7 @@ class PublicMovieMetadataServiceTest {
         assertThat(second.isLiveMetadata()).isFalse();
         assertThat(third.isLiveMetadata()).isTrue();
         assertThat(third.getOverview()).isEqualTo("Recovered live overview");
-        verify(tmdbClient, times(2)).getMovieDetailWithMedia(4321L);
+        verify(tmdbClient, times(2)).getMovieDetailWithReleaseDates(4321L);
     }
 
     @Test
@@ -483,7 +483,7 @@ class PublicMovieMetadataServiceTest {
         detail.setOverview("Live overview");
 
         when(tmdbClient.isConfigured()).thenReturn(true);
-        when(tmdbClient.getMovieDetailWithMedia(9999L)).thenReturn(detail);
+        when(tmdbClient.getMovieDetailWithReleaseDates(9999L)).thenReturn(detail);
 
         List<PublicMovieMetadataDto> results = publicMovieMetadataService.resolveMetadata(List.of(first, second));
 
@@ -494,7 +494,7 @@ class PublicMovieMetadataServiceTest {
         assertThat(results.get(1).getTmdbId()).isEqualTo(9999L);
         assertThat(results.get(0).isLiveMetadata()).isTrue();
         assertThat(results.get(1).isLiveMetadata()).isTrue();
-        verify(tmdbClient, times(1)).getMovieDetailWithMedia(9999L);
+        verify(tmdbClient, times(1)).getMovieDetailWithReleaseDates(9999L);
     }
 
     @Test
@@ -546,7 +546,7 @@ class PublicMovieMetadataServiceTest {
         earlyScreening.setReleaseDate("2026-12-08T00:00:00.000Z");
         dates.getResults().get(0).setReleaseDates(List.of(earlyScreening, general));
         detail.setReleaseDates(dates);
-        when(tmdbClient.getMovieDetailWithMedia(401L)).thenReturn(detail);
+        when(tmdbClient.getMovieDetailWithReleaseDates(401L)).thenReturn(detail);
 
         var program = publicMovieMetadataService.getKoreanProgram();
         assertThat(program.nowShowing()).extracting(PublicMovieMetadataDto::getTmdbId).containsExactly(402L);
@@ -555,7 +555,7 @@ class PublicMovieMetadataServiceTest {
         assertThat(program.comingSoon().get(0).getScore()).isEqualTo(8.6);
         assertThat(program.comingSoon().get(1).releaseCountdown(today)).isEqualTo("D-8");
         assertThat(publicMovieMetadataService.getKoreanProgram()).isSameAs(program);
-        verify(tmdbClient, times(1)).getMovieDetailWithMedia(401L);
+        verify(tmdbClient, times(1)).getMovieDetailWithReleaseDates(401L);
     }
 
     private TmdbMovieSummaryDto publicSummary(long id, String title, LocalDate date) {
@@ -652,7 +652,7 @@ class PublicMovieMetadataServiceTest {
 
         when(tmdbClient.isConfigured()).thenReturn(true);
         when(tmdbClient.getPopularMovies()).thenReturn(response);
-        when(tmdbClient.getMovieDetailWithMedia(303L)).thenReturn(detail);
+        when(tmdbClient.getMovieDetailWithReleaseDates(303L)).thenReturn(detail);
         when(movieRepository.findAllByActiveTrueAndTmdbIdIn(anyCollection())).thenReturn(List.of());
 
         List<PublicMovieMetadataDto> result = publicMovieMetadataService.getPopularMovies(1);
@@ -678,7 +678,7 @@ class PublicMovieMetadataServiceTest {
 
         when(tmdbClient.isConfigured()).thenReturn(true);
         when(tmdbClient.getPopularMovies()).thenReturn(response);
-        when(tmdbClient.getMovieDetailWithMedia(304L)).thenReturn(detail);
+        when(tmdbClient.getMovieDetailWithReleaseDates(304L)).thenReturn(detail);
         when(movieRepository.findAllByActiveTrueAndTmdbIdIn(anyCollection())).thenReturn(List.of());
 
         List<PublicMovieMetadataDto> result = publicMovieMetadataService.getPopularMovies(1);
@@ -712,7 +712,7 @@ class PublicMovieMetadataServiceTest {
 
         when(tmdbClient.isConfigured()).thenReturn(true);
         when(tmdbClient.getPopularMovies()).thenReturn(response);
-        when(tmdbClient.getMovieDetailWithMedia(3050L)).thenReturn(detail);
+        when(tmdbClient.getMovieDetailWithReleaseDates(3050L)).thenReturn(detail);
         when(movieRepository.findAllByActiveTrueAndTmdbIdIn(anyCollection())).thenReturn(List.of(linkedMovie));
 
         List<PublicMovieMetadataDto> result = publicMovieMetadataService.getPopularMovies(1);
@@ -747,7 +747,7 @@ class PublicMovieMetadataServiceTest {
 
         when(tmdbClient.isConfigured()).thenReturn(true);
         when(tmdbClient.getPopularMovies()).thenReturn(response);
-        when(tmdbClient.getMovieDetailWithMedia(3060L)).thenReturn(detail);
+        when(tmdbClient.getMovieDetailWithReleaseDates(3060L)).thenReturn(detail);
         when(movieRepository.findAllByActiveTrueAndTmdbIdIn(anyCollection())).thenReturn(List.of(linkedMovie));
 
         List<PublicMovieMetadataDto> result = publicMovieMetadataService.getPopularMovies(1);
@@ -768,7 +768,7 @@ class PublicMovieMetadataServiceTest {
 
         when(tmdbClient.isConfigured()).thenReturn(true);
         when(tmdbClient.getPopularMovies()).thenReturn(response);
-        when(tmdbClient.getMovieDetailWithMedia(307L)).thenThrow(TmdbClientException.network(
+        when(tmdbClient.getMovieDetailWithReleaseDates(307L)).thenThrow(TmdbClientException.network(
                 "TMDB request failed because the TMDB server could not be reached. Please try again later.",
                 new RuntimeException("timeout")
         ));

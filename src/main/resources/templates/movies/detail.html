@@ -12,6 +12,8 @@
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-view.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-unified.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-movie-detail.css}">
+    <script defer th:src="@{/js/cineflow-movie-detail.js}"></script>
 </head>
 <body class="cf-unified cf-editorial cf-movie-profile">
 <header th:replace="~{fragments/site-layout :: siteHeader('movies')}"></header>
@@ -27,108 +29,118 @@
             </ol>
         </div>
     </nav>
-    <section class="cinema-page-hero movie-detail-top"
-             th:style="|background-image: linear-gradient(90deg, rgba(247, 247, 247, 0.97), rgba(255, 255, 255, 0.90)), url('${movie.backdropImageUrl}'); background-size: cover; background-position: center;|">
-        <div class="container">
-            <div class="detail-hero-shell" th:classappend="${!hasShowtime} ? 'detail-hero-shell--info-only' : ''">
-                <div class="detail-poster-col detail-poster-card">
-                    <img th:src="@{${movie.posterImageUrl}}"
-                         th:alt="${movie.posterAltText}"
-                         th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
+    <section class="md-hero" aria-labelledby="md-title">
+        <div class="md-shell md-hero-grid">
+            <img class="md-poster" th:src="@{${movie.posterImageUrl}}" th:alt="${movie.posterAltText}" width="220" height="314"
+                 th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
+            <div class="md-intro">
+                <p class="md-overline" th:text="${movie.statusLabel}">영화 상세</p>
+                <h1 id="md-title" th:text="${movie.titleText}">영화 제목</h1>
+                <p class="md-original" th:if="${movie.originalTitleVisible}" th:text="${movie.originalTitle}">원제</p>
+                <ul class="md-facts" aria-label="기본 정보">
+                    <li th:text="${movie.releaseDateValueText}">개봉일</li>
+                    <li th:text="${movie.runningTimeText}">상영시간</li>
+                    <li><th:block th:replace="~{fragments/movie-rating :: badge(${movie.ageBadgeText}, true)}"></th:block></li>
+                    <li th:if="${movie.liveMetadata and movie.score != null}" th:text="|TMDB ${movie.scoreText}/10|">TMDB 평점</li>
+                </ul>
+                <div class="md-media-actions">
+                    <a class="md-button" th:if="${!#lists.isEmpty(presentation.trailers)}"
+                       th:href="${presentation.trailers[0].watchUrl}"
+                       th:data-embed="${presentation.trailers[0].embedUrl}"
+                       th:data-title="${presentation.trailers[0].name}" target="_blank" rel="noopener noreferrer">예고편 재생</a>
                 </div>
-
-                <div class="detail-info-col detail-copy-panel">
-                    <div class="detail-title-group">
-                        <p class="hero-kicker" th:if="${hasShowtime}" th:text="${movie.statusLabel}">현재 상영중</p>
-                        <h1 th:text="${movie.titleText}">영화 제목</h1>
-                        <p class="detail-original-title"
-                           th:if="${movie.originalTitleVisible}"
-                           th:text="${movie.originalTitle}">Original Title</p>
-                        <p class="detail-release-status" th:unless="${hasShowtime}">
-                            <span th:if="${movie.comingSoon and movie.releaseDate != null}"
-                                  th:text="${#temporals.format(movie.releaseDate, 'M월 d일') + ' 개봉 예정'}">개봉 예정</span>
-                            <span th:if="${movie.comingSoon and movie.releaseDate == null}">개봉일 미정</span>
-                            <span th:if="${movie.comingSoon}"> · </span>
-                            <span th:text="${movie.comingSoon ? '예매 오픈 전' : '예매 가능한 회차가 없어요'}">예매 오픈 전</span>
-                        </p>
-                    </div>
-                    <p class="detail-tagline" th:if="${hasShowtime}" th:text="${movie.shortDescriptionText}">영화 핵심 소개 문구</p>
-
-                    <ul class="detail-meta-list">
-                        <li th:unless="${movie.comingSoon and !hasShowtime}">
-                            <strong>개봉일</strong>
-                            <span th:text="${movie.releaseDateValueText}">2026.04.10</span>
-                        </li>
-                        <li>
-                            <strong>장르</strong>
-                            <span th:text="${movie.genreText}">장르 미정</span>
-                        </li>
-                        <li>
-                            <strong>상영시간</strong>
-                            <span th:text="${movie.runningTimeText}">시간 미정</span>
-                        </li>
-                        <li>
-                            <strong>관람등급</strong>
-                            <th:block th:replace="~{fragments/movie-rating :: badge(${movie.ageBadgeText}, true)}"></th:block>
-                        </li>
-                    </ul>
-
-                    <section class="detail-story-inline" th:unless="${hasShowtime}">
-                        <h2>줄거리</h2>
-                        <p th:text="${movie.descriptionText}">영화 줄거리</p>
-                    </section>
-
-                    <div class="detail-actions">
-                        <div class="detail-action-main">
-                            <a th:if="${hasShowtime}"
-                               th:href="@{/booking(movieId=${movie.bookingMovieId})}"
-                               class="hero-btn primary">전체 상영시간표</a>
-                            <a th:unless="${hasShowtime}"
-                               th:href="@{/#now-playing}"
-                               class="hero-btn secondary">현재 상영작 보기</a>
-                        </div>
-                        <div class="detail-action-secondary" th:if="${hasShowtime}">
-                            <a th:href="@{/booking/history}" class="icon-action">예매내역</a>
-                            <a th:href="@{/support}" class="icon-action">고객센터</a>
-                        </div>
-                    </div>
+                <div class="md-synopsis">
+                    <h2>줄거리</h2>
+                    <p th:text="${movie.descriptionText}">영화 줄거리</p>
                 </div>
-
-                <aside class="detail-booking-sticky detail-hero-booking"
-                       th:if="${hasShowtime}">
-                    <h3>가장 가까운 회차</h3>
-                    <ul class="detail-booking-list">
-                        <li>
-                            <span>극장</span>
-                            <strong th:text="${nextSchedule.theaterName}">CineFlow 강남</strong>
-                        </li>
-                        <li>
-                            <span>관람일</span>
-                            <strong th:text="${#temporals.format(nextSchedule.showDate, 'yyyy.MM.dd (E)')}">2026.04.05 (토)</strong>
-                        </li>
-                        <li>
-                            <span>시작 · 종료</span>
-                            <strong th:text="${#temporals.format(nextSchedule.startTime, 'HH:mm') + ' ~ ' + #temporals.format(nextSchedule.endTime, 'HH:mm')}">19:40 ~ 21:52</strong>
-                        </li>
-                    </ul>
-
-                    <a th:href="@{/booking(movieId=${movie.bookingMovieId}, theaterId=${nextSchedule.theaterId}, date=${nextSchedule.showDate}, scheduleId=${nextSchedule.scheduleId})}"
-                       class="hero-btn primary detail-showtime-action">이 회차 예매</a>
-                </aside>
+                <div class="md-actions">
+                    <a class="md-button md-button--primary" th:if="${hasShowtime}"
+                       th:href="@{/booking(movieId=${movie.bookingMovieId})}">예매하기</a>
+                    <p class="md-unavailable" th:unless="${hasShowtime}"
+                       th:text="${movie.comingSoon ? '예매 오픈 전' : '예매 가능한 회차가 없어요'}">예매 오픈 전</p>
+                </div>
             </div>
         </div>
     </section>
 
-    <section class="cinema-page-body detail-body">
+    <div class="md-shell md-editorial" id="md-information">
+        <nav class="md-nav" aria-label="영화 상세 항목">
+            <a href="#md-information">상세정보</a>
+            <a href="#md-trailers" th:if="${!#lists.isEmpty(presentation.trailers)}">예고편</a>
+            <a href="#md-stills" th:if="${!#lists.isEmpty(presentation.stills)}">스틸컷</a>
+            <a href="#md-showings" th:if="${hasShowtime or !#lists.isEmpty(theaters) or !#lists.isEmpty(theaterScheduleGroups)}">상영시간</a>
+        </nav>
+        <section class="md-section" aria-labelledby="md-information-heading">
+            <h2 id="md-information-heading">영화정보</h2>
+            <dl class="md-credits">
+                <div><dt>장르</dt><dd th:text="${movie.genreText}">장르</dd></div>
+                <div th:if="${!#lists.isEmpty(presentation.directors)}">
+                    <dt>감독</dt>
+                    <dd><ul class="md-directors"><li th:each="person : ${presentation.directors}" th:text="${person.name}">감독</li></ul></dd>
+                </div>
+                <div th:if="${!#lists.isEmpty(presentation.cast)}">
+                    <dt>출연</dt>
+                    <dd>
+                        <ul class="md-cast" aria-label="출연진">
+                            <li th:each="person : ${presentation.cast}">
+                                <img th:if="${person.imageUrl != null}" th:src="${person.imageUrl}" alt="" width="64" height="82" loading="lazy">
+                                <strong th:text="${person.name}">배우</strong>
+                                <span th:unless="${#strings.isEmpty(person.role)}" th:text="${person.role}">배역</span>
+                            </li>
+                        </ul>
+                    </dd>
+                </div>
+            </dl>
+        </section>
+
+        <section id="md-trailers" class="md-section" aria-labelledby="md-trailer-heading" th:if="${!#lists.isEmpty(presentation.trailers)}">
+            <h2 id="md-trailer-heading">예고편 <small th:text="${presentation.trailers.size()}">1</small></h2>
+            <ul class="md-media md-media--trailers">
+                <li th:each="trailer : ${presentation.trailers}">
+                    <a class="md-media-link" th:href="${trailer.watchUrl}" th:data-embed="${trailer.embedUrl}"
+                       th:data-title="${trailer.name}" target="_blank" rel="noopener noreferrer">
+                        <span class="md-preview">
+                            <img th:src="${trailer.thumbUrl}" alt="" width="320" height="180" loading="lazy">
+                            <span class="md-play" aria-hidden="true">▶</span>
+                        </span>
+                        <span class="md-media-caption" th:text="${trailer.name}">예고편 제목</span>
+                    </a>
+                </li>
+            </ul>
+        </section>
+
+        <section id="md-stills" class="md-section" aria-labelledby="md-still-heading" th:if="${!#lists.isEmpty(presentation.stills)}">
+            <h2 id="md-still-heading">스틸컷 <small th:text="${presentation.stills.size()}">1</small></h2>
+            <ul class="md-media md-media--stills">
+                <li th:each="still, stat : ${presentation.stills}">
+                    <a class="md-media-link" th:href="${still.imageUrl}" th:data-still="${still.imageUrl}"
+                       th:data-title="|스틸컷 ${stat.count}|" target="_blank" rel="noopener noreferrer">
+                        <img th:src="${still.thumbUrl}" th:alt="|스틸컷 ${stat.count} 확대|" width="320" height="180" loading="lazy">
+                    </a>
+                </li>
+            </ul>
+        </section>
+        <p class="md-source" th:if="${movie.liveMetadata}">영화 정보 및 미디어: <a href="https://www.themoviedb.org/" rel="noopener noreferrer">TMDB</a></p>
+    </div>
+
+    <dialog class="md-dialog" aria-labelledby="md-dialog-heading">
+        <div class="md-dialog-head">
+            <h2 id="md-dialog-heading">미디어 보기</h2>
+            <form method="dialog"><button class="md-button">닫기</button></form>
+        </div>
+        <div class="md-dialog-body"></div>
+        <div class="md-dialog-actions">
+            <button type="button" class="md-button" data-media-prev hidden>이전</button>
+            <button type="button" class="md-button" data-media-next hidden>다음</button>
+            <a class="md-button" data-media-external hidden target="_blank" rel="noopener noreferrer">YouTube에서 보기</a>
+        </div>
+    </dialog>
+
+
+    <section class="cinema-page-body detail-body" id="md-showings">
         <div class="container">
             <div class="detail-content-layout" th:if="${hasShowtime or !#lists.isEmpty(theaters) or !#lists.isEmpty(theaterScheduleGroups)}">
                 <div class="detail-main-sections">
-                    <article class="detail-block detail-block--story" th:if="${hasShowtime}">
-                        <div class="section-header-inline detail-section-header">
-                            <h2>줄거리</h2>
-                        </div>
-                        <p class="detail-copy" th:text="${movie.descriptionText}">영화 줄거리</p>
-                    </article>
 
                     <article class="detail-block detail-block--theaters" th:if="${!#lists.isEmpty(theaters)}">
                         <div class="section-header-inline detail-section-header">

@@ -4,6 +4,7 @@ import com.cineflow.domain.Movie;
 import com.cineflow.domain.MovieStatus;
 import com.cineflow.dto.PublicMovieMetadataDto;
 import com.cineflow.service.MovieService;
+import com.cineflow.service.MoviePresentationService;
 import com.cineflow.service.PublicMovieMetadataService;
 import com.cineflow.service.ScheduleService;
 import com.cineflow.service.TheaterService;
@@ -41,12 +42,15 @@ class MovieControllerPageTest {
     @Mock
     private ScheduleService scheduleService;
 
+    @Mock
+    private MoviePresentationService moviePresentationService;
+
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders.standaloneSetup(
-                        new MovieController(movieService, publicMovieMetadataService, theaterService, scheduleService)
+                        new MovieController(movieService, publicMovieMetadataService, theaterService, scheduleService, moviePresentationService)
                 )
                 .build();
     }

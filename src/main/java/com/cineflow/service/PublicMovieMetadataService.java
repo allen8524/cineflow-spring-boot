@@ -484,7 +484,7 @@ public class PublicMovieMetadataService {
         try {
             PublicMovieMetadataDto resolvedMetadata = toLiveMetadata(
                     linkedMovie,
-                    tmdbClient.getMovieDetailWithMedia(tmdbId),
+                    tmdbClient.getMovieDetailWithReleaseDates(tmdbId),
                     statusHint,
                     fallback
             );

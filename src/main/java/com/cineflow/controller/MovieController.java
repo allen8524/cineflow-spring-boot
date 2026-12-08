@@ -4,6 +4,7 @@ import com.cineflow.domain.Movie;
 import com.cineflow.dto.PublicMovieMetadataDto;
 import com.cineflow.dto.ScheduleViewDto;
 import com.cineflow.service.MovieService;
+import com.cineflow.service.MoviePresentationService;
 import com.cineflow.service.PublicMovieMetadataService;
 import com.cineflow.service.ScheduleService;
 import com.cineflow.service.TheaterService;
@@ -26,6 +27,7 @@ public class MovieController {
     private final PublicMovieMetadataService publicMovieMetadataService;
     private final TheaterService theaterService;
     private final ScheduleService scheduleService;
+    private final MoviePresentationService moviePresentationService;
 
     @GetMapping({"/movies", "/movielist.html"})
     public String redirectFilmList() {
@@ -53,6 +55,7 @@ public class MovieController {
                 : List.of();
 
         model.addAttribute("movie", movie);
+        model.addAttribute("presentation", moviePresentationService.get(movie.getTmdbId()));
         model.addAttribute("relatedMovies", publicMovieMetadataService.getRelatedMovies(movie.getTmdbId(), 4));
         model.addAttribute("theaters", linkedMovieId != null ? theaterService.getTheatersForMovie(linkedMovieId) : List.of());
         model.addAttribute("schedules", schedules);
