@@ -27,7 +27,9 @@
         </div>
         <div id="cf-all" class="cf-program__view" hidden>
             <div class="cf-program-rail">
-                <div class="cf-film-grid cf-program-rail__track" id="cf-all-track" role="region" aria-label="전체 영화 목록"></div>
+                <div class="cf-film-grid cf-program-rail__track" id="cf-all-track" role="region" aria-label="전체 영화 목록">
+                    <th:block th:each="movie, stat : ${allProgramMovies}"><article th:replace="~{fragments/program-movie :: card(${movie}, ${stat.count}, ${programToday})}"></article></th:block>
+                </div>
                 <button class="cf-program-rail__button cf-program-rail__button--prev" type="button" aria-label="이전 영화" aria-controls="cf-all-track" data-program-direction="-1" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m7.5 3.5 6 6.5-6 6.5"/></svg></button>
                 <button class="cf-program-rail__button cf-program-rail__button--next" type="button" aria-label="다음 영화" aria-controls="cf-all-track" data-program-direction="1" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m7.5 3.5 6 6.5-6 6.5"/></svg></button>
             </div>
@@ -83,6 +85,6 @@
     </section>
 </main>
 <footer th:replace="~{fragments/site-layout :: siteFooter}"></footer>
-<script defer th:src="@{/js/cineflow-program.js(v='korean-program')}"></script>
+<script defer th:src="@{/js/cineflow-program.js(v='daily-program-order')}"></script>
 </body>
 </html>

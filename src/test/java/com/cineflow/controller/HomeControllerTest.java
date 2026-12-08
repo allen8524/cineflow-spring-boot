@@ -85,6 +85,7 @@ class HomeControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("nowShowingMovies", List.of(two, one, unlinked)))
                 .andExpect(model().attribute("comingSoonMovies", List.of(upcoming, upcomingUnranked)))
-                .andExpect(model().attribute("heroMovies", List.of(upcoming, two, one)));
+                .andExpect(model().attribute("allProgramMovies", List.of(upcoming, two, one, unlinked, upcomingUnranked)))
+                .andExpect(model().attribute("heroMovies", List.of(one, unlinked, two)));
     }
 }

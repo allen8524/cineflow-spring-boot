@@ -26,13 +26,15 @@ public class HomeController {
                 ? Map.<Long, Integer>of() : publicMovieMetadataService.getDailyTrendRanks();
         Comparator<PublicMovieMetadataDto> trendOrder = Comparator.comparingInt(movie ->
                 movie.getTmdbId() == null ? Integer.MAX_VALUE : ranks.getOrDefault(movie.getTmdbId(), Integer.MAX_VALUE));
-        List<PublicMovieMetadataDto> heroMovies = program.movies().stream().sorted(trendOrder).limit(3).toList();
+        List<PublicMovieMetadataDto> heroMovies = program.movies().stream().limit(3).toList();
         List<PublicMovieMetadataDto> nowShowingMovies = program.nowShowing().stream().sorted(trendOrder).limit(HOME_PROGRAM_LIMIT).toList();
         List<PublicMovieMetadataDto> comingSoonMovies = program.comingSoon().stream().sorted(trendOrder).limit(HOME_PROGRAM_LIMIT).toList();
 
         model.addAttribute("programToday", publicMovieMetadataService.programDate());
         model.addAttribute("heroMovies", heroMovies);
         model.addAttribute("featuredMovie", heroMovies.stream().findFirst().orElse(null));
+        model.addAttribute("allProgramMovies", java.util.stream.Stream.concat(nowShowingMovies.stream(), comingSoonMovies.stream())
+                .sorted(trendOrder).toList());
         model.addAttribute("nowShowingMovies", nowShowingMovies);
         model.addAttribute("comingSoonMovies", comingSoonMovies);
         return "index";

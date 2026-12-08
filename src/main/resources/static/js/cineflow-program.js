@@ -22,8 +22,8 @@
 })();
 
 (() => {
-    const upcoming = document.querySelector('#cf-next .cf-film-grid');
-    if (!upcoming) return;
+    const upcomingTracks = document.querySelectorAll('#cf-next-track,#cf-all-track');
+    if (!upcomingTracks.length) return;
 
     const kst = new Intl.DateTimeFormat('en', {
         timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric'
@@ -31,24 +31,28 @@
     const parts = Object.fromEntries(kst.formatToParts(new Date()).map(({ type, value }) => [type, value]));
     const today = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day));
 
-    let rank = 0;
-    for (const card of upcoming.querySelectorAll('.cf-program-card')) {
-        const label = card.querySelector('.cf-program-card__countdown[data-release-date]');
-        const date = Date.parse((label?.dataset.releaseDate ?? '') + 'T00:00:00Z');
-        if (!Number.isFinite(date) || date < today) {
-            card.remove();
-            continue;
+    for (const track of upcomingTracks) {
+        let rank = 0;
+        for (const card of track.querySelectorAll('.cf-program-card')) {
+            if (card.dataset.status === 'upcoming') {
+                const label = card.querySelector('.cf-program-card__countdown[data-release-date]');
+                const date = Date.parse((label?.dataset.releaseDate ?? '') + 'T00:00:00Z');
+                if (!Number.isFinite(date) || date < today) {
+                    card.remove();
+                    continue;
+                }
+                const days = Math.round((date - today) / 86400000);
+                label.textContent = days === 0 ? 'D-DAY' : 'D-' + days;
+                label.hidden = false;
+            }
+            card.querySelector('.cf-program-card__rank').textContent = String(++rank);
         }
-        const days = Math.round((date - today) / 86400000);
-        label.textContent = days === 0 ? 'D-DAY' : 'D-' + days;
-        label.hidden = false;
-        card.querySelector('.cf-program-card__rank').textContent = String(++rank);
-    }
-    if (rank === 0) {
-        const empty = document.createElement('p');
-        empty.className = 'cf-empty';
-        empty.textContent = '개봉일이 확인된 예정작이 아직 없어요.';
-        upcoming.replaceWith(empty);
+        if (rank === 0 && track.id === 'cf-next-track') {
+            const empty = document.createElement('p');
+            empty.className = 'cf-empty';
+            empty.textContent = '개봉일이 확인된 예정작이 아직 없어요.';
+            track.closest('.cf-program-rail').replaceWith(empty);
+        }
     }
 })();
 
@@ -57,17 +61,6 @@
     const switcher = document.querySelector('.cf-segment');
     if (!all || !switcher) return;
 
-    const seen = new Set();
-    const movies = document.querySelectorAll('#cf-now-track > .cf-program-card, #cf-next-track > .cf-program-card');
-    for (const movie of movies) {
-        const key = movie.querySelector('.cf-program-card__poster-link')?.getAttribute('href');
-        if (key && seen.has(key)) continue;
-        if (key) seen.add(key);
-        const card = movie.cloneNode(true);
-        const rank = card.querySelector('.cf-program-card__rank');
-        if (rank) rank.textContent = String(all.childElementCount + 1);
-        all.append(card);
-    }
     if (!all.childElementCount) {
         all.closest('.cf-program-rail').hidden = true;
         document.querySelector('#cf-all > .cf-empty').hidden = false;
