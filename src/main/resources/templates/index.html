@@ -8,7 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/plugins.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
-    <link rel="stylesheet" th:href="@{/css/cineflow-view.css(v='card-score')}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-view.css(v='program-controls')}">
 </head>
 <body class="cf-editorial cf-reel">
 <header th:replace="~{fragments/site-layout :: siteHeader('home')}"></header>
@@ -31,8 +31,8 @@
             <div class="cf-film-grid cf-program-rail__track" id="cf-now-track" role="region" aria-label="상영 중 영화 목록" tabindex="0">
                 <th:block th:each="movie, stat : ${nowShowingMovies}"><article th:replace="~{fragments/program-movie :: card(${movie}, ${stat.count}, ${programToday})}"></article></th:block>
             </div>
-            <button class="cf-program-rail__button cf-program-rail__button--prev" type="button" aria-label="이전 상영 중 영화" aria-controls="cf-now-track" data-program-direction="-1" hidden><span aria-hidden="true">‹</span></button>
-            <button class="cf-program-rail__button cf-program-rail__button--next" type="button" aria-label="다음 상영 중 영화" aria-controls="cf-now-track" data-program-direction="1" hidden><span aria-hidden="true">›</span></button>
+            <button class="cf-program-rail__button cf-program-rail__button--prev" type="button" aria-label="이전 상영 중 영화" aria-controls="cf-now-track" data-program-direction="-1" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m7.5 3.5 6 6.5-6 6.5"/></svg></button>
+            <button class="cf-program-rail__button cf-program-rail__button--next" type="button" aria-label="다음 상영 중 영화" aria-controls="cf-now-track" data-program-direction="1" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m7.5 3.5 6 6.5-6 6.5"/></svg></button>
         </div>
         <p class="cf-empty" th:if="${#lists.isEmpty(nowShowingMovies)}">현재 상영작을 준비 중이에요.</p>
         </div>
@@ -42,8 +42,8 @@
                 <div class="cf-film-grid cf-program-rail__track" id="cf-next-track" role="region" aria-label="개봉 예정 영화 목록" tabindex="0">
                     <th:block th:each="movie, stat : ${comingSoonMovies}"><article th:replace="~{fragments/program-movie :: card(${movie}, ${stat.count}, ${programToday})}"></article></th:block>
                 </div>
-                <button class="cf-program-rail__button cf-program-rail__button--prev" type="button" aria-label="이전 개봉 예정 영화" aria-controls="cf-next-track" data-program-direction="-1" hidden><span aria-hidden="true">‹</span></button>
-                <button class="cf-program-rail__button cf-program-rail__button--next" type="button" aria-label="다음 개봉 예정 영화" aria-controls="cf-next-track" data-program-direction="1" hidden><span aria-hidden="true">›</span></button>
+                <button class="cf-program-rail__button cf-program-rail__button--prev" type="button" aria-label="이전 개봉 예정 영화" aria-controls="cf-next-track" data-program-direction="-1" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m7.5 3.5 6 6.5-6 6.5"/></svg></button>
+                <button class="cf-program-rail__button cf-program-rail__button--next" type="button" aria-label="다음 개봉 예정 영화" aria-controls="cf-next-track" data-program-direction="1" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m7.5 3.5 6 6.5-6 6.5"/></svg></button>
             </div>
             <p class="cf-empty" th:if="${#lists.isEmpty(comingSoonMovies)}">개봉 예정작을 준비 중이에요.</p>
         </section>

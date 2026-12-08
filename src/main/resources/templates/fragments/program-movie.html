@@ -18,8 +18,8 @@
             <span class="cf-program-card__countdown" th:if="${movie.comingSoon and movie.releaseDate != null}" th:hidden="${countdown == null}" th:attr="data-release-date=${#temporals.format(movie.releaseDate, 'uuuu-MM-dd')}"
                   th:text="${countdown}">D-8</span>
             <span class="cf-program-card__status" th:if="${movie.nowShowing}">
-                <span class="cf-program-card__score" th:if="${movie.liveMetadata and movie.score != null}"
-                      th:attr="aria-label=${'TMDB 평점 ' + movie.scoreText + '점'}">
+                <span class="cf-program-card__score" th:if="${movie.score != null and (movie.liveMetadata or movie.score > 0)}"
+                      th:attr="aria-label=${(movie.liveMetadata ? 'TMDB ' : '') + '평점 ' + movie.scoreText + '점'}">
                     <span aria-hidden="true">★</span> <span th:text="${movie.scoreText}">8.5</span>
                 </span>
                 <span>상영 중</span>
