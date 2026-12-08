@@ -8,9 +8,11 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 
 @Slf4j
 @Configuration
+@Profile("dev")
 @RequiredArgsConstructor
 public class AuthSeedInitializer {
 
@@ -30,7 +32,7 @@ public class AuthSeedInitializer {
     private String adminPhone;
 
     @Bean
-    @ConditionalOnProperty(prefix = "app.seed", name = "enabled", havingValue = "true")
+    @ConditionalOnProperty(prefix = "app.auth", name = "demo-admin-enabled", havingValue = "true")
     CommandLineRunner initAuthSeed(UserService userService) {
         return args -> {
             if (userService.findByLoginId(adminUsername).isEmpty()) {

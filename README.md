@@ -720,9 +720,9 @@ src/main/resources
 | Hibernate ddl-auto | `update` |
 | seed | `${APP_SEED_ENABLED:false}` |
 
-기본 실행에서는 샘플을 생성하지 않습니다. 영화·극장·상영 일정·좌석·예매 샘플과 테스트 관리자 계정은 데모가 필요한 경우에만 `--app.seed.enabled=true`를 전달해 생성합니다.
+`APP_SEED_ENABLED=true`는 별도의 구형 샘플 데이터(영화·극장·상영 일정·좌석·예매)를 만든다. 기본값은 `false`이며 개발용 지점과 시간표는 `APP_TIMETABLE_DEMO_ENABLED`가 별도로 관리한다.
 
-기본 관리자 계정은 다음과 같습니다.
+테스트 관리자만 필요하면 `dev` 프로필에서 `APP_DEMO_ADMIN_ENABLED=true`를 설정하고 서버를 시작하세요. 이 옵션은 기존 지점·상영관·시간표·예매를 변경하지 않습니다. 공개 환경에 기본 계정을 노출하지 않도록 `SERVER_ADDRESS=127.0.0.1`로 실행하세요.
 
 | 항목 | 값 |
 | --- | --- |
@@ -757,7 +757,7 @@ local profile에서 사용하는 환경 변수는 다음과 같습니다.
 
 ### 1. dev profile 실행
 
-H2 메모리 DB를 사용합니다. 실제 등록된 회차가 없으면 상영시간표는 빈 상태를 표시합니다. 데모가 필요하면 아래 명령의 `--args` 값에 `--app.seed.enabled=true`를 추가하세요.
+H2 메모리 DB를 사용합니다. 개발용 시간표는 기본으로 생성됩니다. 관리자 화면을 테스트할 때는 PowerShell에서 `$env:APP_DEMO_ADMIN_ENABLED = 'true'`와 `$env:SERVER_ADDRESS = '127.0.0.1'`을 설정한 뒤 아래 명령을 실행하세요. 구형 샘플 데이터는 켤 필요가 없습니다.
 
 Windows PowerShell:
 
