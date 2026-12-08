@@ -12,8 +12,9 @@
     <link rel="stylesheet" th:href="@{/css/cineflow-payment.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-complete.css}">
     <script defer th:src="@{/js/cineflow-ticket.js}"></script>
+    <link rel="stylesheet" th:href="@{/css/cineflow-unified.css}">
 </head>
-<body class="cf-editorial cf-payment-page cf-complete">
+<body class="cf-unified cf-editorial cf-payment-page cf-complete">
 <header th:replace="~{fragments/site-layout :: siteHeader('bookingHistory')}"></header>
 <main class="pay-stage" id="main-content" tabindex="-1"
       th:with="freshConfirmation=${successMessage != null and booking != null and upcomingAdmission}">

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="mypage-hero" th:fragment="hero(showCounts)" aria-labelledby="mypage-title">
+    <div class="mypage-hero-card">
+        <div class="mypage-greeting">
+            <span class="mypage-member-label">회원</span>
+            <h1 id="mypage-title">마이페이지</h1>
+            <p><strong th:text="${accountName}">회원</strong>님, 반가워요!</p>
+            <dl th:if="${showCounts}">
+                <div><dt>예정</dt><dd th:text="${currentBookingCount}">0</dd></div>
+                <div><dt>지난 예매</dt><dd th:text="${pastBookingCount}">0</dd></div>
+                <div><dt>취소</dt><dd th:text="${canceledBookingCount}">0</dd></div>
+            </dl>
+        </div>
+        <div class="mypage-shortcuts">
+            <h2>바로가기</h2>
+            <a th:href="@{/booking}">상영시간표 보기 <span aria-hidden="true">›</span></a>
+            <a th:href="@{/support#inquiry}">1:1 문의 <span aria-hidden="true">›</span></a>
+        </div>
+    </div>
+</section>
+<nav class="mypage-nav" th:fragment="tabs(active)" aria-label="마이페이지 메뉴">
+    <a th:href="@{/mypage}" th:attr="aria-current=${active == 'bookings' ? 'page' : null}">예매내역</a>
+    <a th:href="@{/mypage/profile}" th:attr="aria-current=${active == 'profile' ? 'page' : null}">내 정보</a>
+</nav>
+</body>
+</html>

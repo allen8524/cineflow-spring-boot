@@ -11,8 +11,9 @@
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-view.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-unified.css}">
 </head>
-<body class="cf-editorial cf-movie-profile">
+<body class="cf-unified cf-editorial cf-movie-profile">
 <header th:replace="~{fragments/site-layout :: siteHeader('movies')}"></header>
 
 <main class="cinema-page storefront-detail-page" th:with="hasShowtime=${movie.bookable and nextSchedule != null}"

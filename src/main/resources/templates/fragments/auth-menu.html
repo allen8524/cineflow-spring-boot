@@ -4,7 +4,7 @@
 <ul th:fragment="topbarLinks" class="topbar-links">
     <li sec:authorize="isAnonymous()"><a th:href="@{/login}">로그인</a></li>
     <li sec:authorize="isAnonymous()"><a th:href="@{/signup}">회원가입</a></li>
-    <li sec:authorize="isAuthenticated()"><a th:href="@{/mypage/bookings}">내 예매내역</a></li>
+    <li sec:authorize="isAuthenticated()"><a th:href="@{/mypage}">마이페이지</a></li>
     <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}">관리자 페이지</a></li>
     <li><a th:href="@{/support}">고객센터</a></li>
     <li sec:authorize="isAuthenticated()" class="auth-inline-item">
@@ -20,7 +20,7 @@
     <li sec:authorize="isAnonymous()"><a th:href="@{/booking/history}" class="menu-link menu-link--guest-lookup">비회원 예매조회</a></li>
     <li sec:authorize="isAnonymous()"><a th:href="@{/login}" class="menu-link">로그인</a></li>
     <li sec:authorize="isAnonymous()"><a th:href="@{/signup}" class="menu-link">회원가입</a></li>
-    <li sec:authorize="isAuthenticated()"><a th:href="@{/mypage/bookings}" class="menu-link">내 예매내역</a></li>
+    <li sec:authorize="isAuthenticated()"><a th:href="@{/mypage}" class="menu-link">마이페이지</a></li>
     <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}" class="menu-link">관리자</a></li>
     <li sec:authorize="isAuthenticated()" class="auth-header-item">
         <form th:action="@{/logout}" method="post" class="auth-inline-form auth-inline-form--header">

@@ -55,7 +55,7 @@ public class SecurityConfig {
                                 "/images/**",
                                 "/fonts/**"
                         ).permitAll()
-                        .requestMatchers("/mypage/**").authenticated()
+                        .requestMatchers("/mypage", "/mypage/**").authenticated()
                         .requestMatchers("/api/bookings/**").authenticated()
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                         .anyRequest().permitAll()

@@ -11,8 +11,9 @@
     <link rel="stylesheet" th:href="@{/css/cineflow-view.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-seat.css(v='theater-board')}">
     <script defer th:src="@{/js/booking-seat.js(v='theater-board')}"></script>
+    <link rel="stylesheet" th:href="@{/css/cineflow-unified.css}">
 </head>
-<body class="cf-editorial cf-checkout cf-seat-page">
+<body class="cf-unified cf-editorial cf-checkout cf-seat-page">
 <header th:replace="~{fragments/site-layout :: siteHeader('booking')}"></header>
 
 <main class="ticket-stage" id="main-content" tabindex="-1" th:with="peopleLimit=${maxBookingPeople ?: 8}">

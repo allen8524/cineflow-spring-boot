@@ -284,7 +284,7 @@ public class BookingController {
         return "redirect:/booking/history";
     }
 
-    @GetMapping("/mypage/bookings")
+    @GetMapping({"/mypage", "/mypage/bookings"})
     public String myBookings(
             @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
             Model model
@@ -293,6 +293,7 @@ public class BookingController {
         if (currentUser == null) {
             return "redirect:/login";
         }
+        model.addAttribute("accountName", currentUser.getName());
         return renderHistoryPage(currentUser, null, null, model, true);
     }
 
@@ -489,6 +490,7 @@ public class BookingController {
     }
 
     private String renderHistoryPage(User currentUser, String bookingCode, Booking guestBooking, Model model, boolean myPage) {
+        model.addAttribute("memberDashboard", myPage);
         List<Booking> currentBookings;
         List<Booking> pastBookings;
         List<Booking> canceledBookings;

@@ -89,4 +89,29 @@ class AuthSupportControllerPageTest {
                 .andExpect(view().name("auth/signup"))
                 .andExpect(model().attribute("signupRequest", instanceOf(SignupRequestDto.class)));
     }
+
+    @Test
+    void myPageRedirectsAnAnonymousVisitorToLogin() throws Exception {
+        authMockMvc.perform(get("/mypage/profile"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    @Test
+    void myPageRendersOnlyTheSignedInMembersProfile() throws Exception {
+        var account = com.cineflow.domain.User.builder().loginId("fixture")
+                .name("테스트 회원").email("fixture@example.test").phone("01000000000").build();
+        var auth = new org.springframework.security.authentication.TestingAuthenticationToken(
+                new com.cineflow.security.AuthenticatedUser(account), null, "ROLE_USER");
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(auth);
+        try {
+            authMockMvc.perform(get("/mypage/profile").param("loginId", "other"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("auth/mypage"))
+                    .andExpect(model().attribute("accountLoginId", "fixture"))
+                    .andExpect(model().attributeDoesNotExist("user", "password"));
+        } finally {
+            org.springframework.security.core.context.SecurityContextHolder.clearContext();
+        }
+    }
 }
