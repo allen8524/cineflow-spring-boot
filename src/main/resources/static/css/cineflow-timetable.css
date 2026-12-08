@@ -19,9 +19,6 @@
 .tt-pickers { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); align-items:stretch; min-height:calc(100% - 52px); }
 .tt-pickers nav { min-width:0; padding:8px 0; }
 .tt-pickers nav[aria-label="영화관"] { max-height:390px; overflow-y:auto; }
-.tt-pickers .tt-provider { background:#f2f2f4; color:#565660; font-size:12px; font-weight:700; }
-.tt-external a { padding:8px 12px; border-radius:4px; background:var(--tt-red); color:#fff; text-decoration:none; }
-.tt-external a:hover { background:#a9122b; }
 .tt-pickers nav:first-child { border-right:1px solid var(--tt-border); background:#f9f9fa; }
 .tt-pickers a,.tt-pickers p { color:#37373d; display:block; padding:11px 12px; margin:0; font-size:14px; line-height:1.35; overflow-wrap:anywhere; }
 .tt-pickers a:hover,.tt-calendar a:hover { background:#efeff2; }

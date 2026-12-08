@@ -57,7 +57,7 @@ public class BookingController {
     public String booking(
             @RequestParam(required = false) String view,
             @RequestParam(required = false) String region,
-            @RequestParam(required = false) String lotteBranch,
+            @RequestParam(required = false) String branch,
             @RequestParam(required = false) Long movieId,
             @RequestParam(required = false) Long theaterId,
             @RequestParam(required = false) Long scheduleId,
@@ -78,7 +78,7 @@ public class BookingController {
 
         List<MovieViewDto> movies = movieService.getBookableMovieViews();
         if ("cinema".equals(view) || (!"movie".equals(view) && movieId == null)) {
-            return renderCinemaTimetable(movies, theaterId, region, lotteBranch, date, model);
+            return renderCinemaTimetable(movies, theaterId, region, branch, date, model);
         }
 
         MovieViewDto selectedMovie = resolveSelectedMovie(movies, movieId);
@@ -94,7 +94,8 @@ public class BookingController {
         List<LocalDate> availableDates = selectedMovie != null
                 ? scheduleService.getAvailableDates(selectedMovie.getId(), selectedTheater != null ? selectedTheater.getId() : null)
                 : List.of();
-        LocalDate selectedDate = resolveSelectedDate(availableDates, date);
+        List<LocalDate> calendarDates = timetableCalendarDates(availableDates);
+        LocalDate selectedDate = resolveTimetableDate(availableDates, calendarDates, date);
 
         List<ScheduleViewDto> schedules = selectedMovie != null
                 ? scheduleService.getSchedulesForMovieAndTheaterAndDate(
@@ -114,6 +115,7 @@ public class BookingController {
         model.addAttribute("regions", theaters.stream().map(Theater::getRegion).distinct().toList());
         model.addAttribute("selectedTheater", selectedTheater);
         model.addAttribute("availableDates", availableDates);
+        model.addAttribute("calendarDates", calendarDates);
         model.addAttribute("selectedDate", selectedDate);
         model.addAttribute("schedules", schedules);
         model.addAttribute("selectedSchedule", selectedSchedule);
@@ -121,11 +123,11 @@ public class BookingController {
     }
 
     private String renderCinemaTimetable(List<MovieViewDto> movies, Long theaterId, String region,
-                                         String lotteBranch, LocalDate date, Model model) {
+                                         String branch, LocalDate date, Model model) {
         List<Theater> theaters = theaterService.getAllTheaters();
         Theater requestedTheater = resolveSelectedTheater(theaters, theaterId);
         List<String> regions = java.util.stream.Stream.concat(
-                LotteCinemaDirectory.REGIONS.stream().map(LotteCinemaDirectory.Region::name),
+                CinemaBranchDirectory.REGIONS.stream().map(CinemaBranchDirectory.Region::name),
                 theaters.stream().map(Theater::getRegion).filter(StringUtils::hasText)
         ).distinct().toList();
         String selectedRegion = requestedTheater != null ? requestedTheater.getRegion()
@@ -142,22 +144,23 @@ public class BookingController {
         String currentRegion = selectedRegion;
         List<Theater> regionalTheaters = theaters.stream()
                 .filter(theater -> currentRegion == null || Objects.equals(theater.getRegion(), currentRegion)).toList();
-        List<String> lotteBranches = LotteCinemaDirectory.REGIONS.stream()
+        List<String> directoryBranches = CinemaBranchDirectory.REGIONS.stream()
                 .filter(group -> group.name().equals(currentRegion))
-                .findFirst().map(LotteCinemaDirectory.Region::branches).orElse(List.of());
-        String selectedLotte = requestedTheater == null && lotteBranch != null && lotteBranches.contains(lotteBranch)
-                ? lotteBranch : null;
-        Theater selectedTheater = selectedLotte != null ? null : requestedTheater != null ? requestedTheater
+                .findFirst().map(CinemaBranchDirectory.Region::branches).orElse(List.of());
+        String selectedBranch = requestedTheater == null && branch != null && directoryBranches.contains(branch)
+                ? branch : null;
+        Theater selectedTheater = selectedBranch != null ? null : requestedTheater != null ? requestedTheater
                 : regionalTheaters.stream().filter(theater -> venuesWithShows.contains(theater.getId())).findFirst()
                 .orElse(regionalTheaters.isEmpty() ? null : regionalTheaters.get(0));
-        if (selectedLotte == null && selectedTheater == null && !lotteBranches.isEmpty()) {
-            selectedLotte = lotteBranches.get(0);
+        if (selectedBranch == null && selectedTheater == null && !directoryBranches.isEmpty()) {
+            selectedBranch = directoryBranches.get(0);
         }
         List<ScheduleViewDto> theaterShows = selectedTheater == null ? List.of()
                 : published.stream().filter(show -> selectedTheater.getId().equals(show.getTheaterId())).toList();
         List<LocalDate> dates = theaterShows.stream().map(ScheduleViewDto::getShowDate)
                 .filter(Objects::nonNull).distinct().sorted().toList();
-        LocalDate selectedDate = resolveSelectedDate(dates, date);
+        List<LocalDate> calendarDates = timetableCalendarDates(dates);
+        LocalDate selectedDate = resolveTimetableDate(dates, calendarDates, date);
         List<ScheduleViewDto> schedules = theaterShows.stream()
                 .filter(show -> Objects.equals(selectedDate, show.getShowDate())).toList();
 
@@ -167,13 +170,26 @@ public class BookingController {
         model.addAttribute("theaters", regionalTheaters);
         model.addAttribute("regions", regions);
         model.addAttribute("selectedRegion", selectedRegion);
-        model.addAttribute("lotteBranches", lotteBranches);
-        model.addAttribute("selectedLotte", selectedLotte);
-        model.addAttribute("lotteScheduleUrl", LotteCinemaDirectory.SCHEDULE_URL);
+        model.addAttribute("directoryBranches", directoryBranches);
+        model.addAttribute("selectedBranch", selectedBranch);
         model.addAttribute("selectedTheater", selectedTheater);
         model.addAttribute("availableDates", dates);
+        model.addAttribute("calendarDates", calendarDates);
         model.addAttribute("selectedDate", selectedDate);
         return "booking/quick";
+    }
+
+    private List<LocalDate> timetableCalendarDates(List<LocalDate> publishedDates) {
+        LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Seoul"));
+        return java.util.stream.Stream.concat(today.datesUntil(today.plusDays(14)), publishedDates.stream())
+                .distinct().sorted().toList();
+    }
+
+    private LocalDate resolveTimetableDate(List<LocalDate> publishedDates, List<LocalDate> calendarDates, LocalDate date) {
+        if (date != null && calendarDates.contains(date)) {
+            return date;
+        }
+        return publishedDates.isEmpty() ? calendarDates.get(0) : publishedDates.get(0);
     }
 
     private List<TimetableGroup> timetableGroups(List<ScheduleViewDto> schedules, boolean byCinema) {

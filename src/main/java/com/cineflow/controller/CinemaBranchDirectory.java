@@ -2,9 +2,8 @@ package com.cineflow.controller;
 
 import java.util.List;
 
-final class LotteCinemaDirectory {
+final class CinemaBranchDirectory {
 
-    static final String SCHEDULE_URL = "https://www.lottecinema.co.kr/NLCHS/Ticketing/Schedule";
     static final List<Region> REGIONS = List.of(
             region("서울",
                     "가산디지털", "가양", "강동", "건대입구", "김포공항", "노원",
@@ -40,7 +39,7 @@ final class LotteCinemaDirectory {
                     "서귀포", "제주연동")
     );
 
-    private LotteCinemaDirectory() {}
+    private CinemaBranchDirectory() {}
 
     private static Region region(String name, String... branches) {
         return new Region(name, List.of(branches));

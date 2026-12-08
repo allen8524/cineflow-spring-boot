@@ -167,21 +167,23 @@ class BookingControllerPageTest {
     }
 
     @Test
-    void lotteBranchIsListedWithoutCreatingLocalTheatersOrSeatInventory() throws Exception {
+    void directoryBranchIsListedWithoutCreatingLocalTheatersOrSeatInventory() throws Exception {
+        LocalDate tomorrow = LocalDate.now(java.time.ZoneId.of("Asia/Seoul")).plusDays(1);
         mockMvc.perform(get("/booking").param("view", "cinema")
-                        .param("region", "서울").param("lotteBranch", "노원"))
+                        .param("region", "서울").param("branch", "노원").param("date", tomorrow.toString()))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("selectedLotte", "노원"))
-                .andExpect(model().attribute("lotteBranches", org.hamcrest.Matchers.hasSize(22)))
+                .andExpect(model().attribute("selectedBranch", "노원"))
+                .andExpect(model().attribute("directoryBranches", org.hamcrest.Matchers.hasSize(22)))
+                .andExpect(model().attribute("calendarDates", org.hamcrest.Matchers.hasSize(14)))
+                .andExpect(model().attribute("selectedDate", tomorrow))
                 .andExpect(model().attribute("theaters", List.of()))
-                .andExpect(model().attribute("timetableGroups", List.of()))
-                .andExpect(model().attribute("lotteScheduleUrl", LotteCinemaDirectory.SCHEDULE_URL));
+                .andExpect(model().attribute("timetableGroups", List.of()));
 
         mockMvc.perform(get("/booking").param("view", "cinema")
-                        .param("region", "제주").param("lotteBranch", "노원"))
+                        .param("region", "제주").param("branch", "노원"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("selectedLotte", "서귀포"))
-                .andExpect(model().attribute("lotteBranches", List.of("서귀포", "제주연동")));
+                .andExpect(model().attribute("selectedBranch", "서귀포"))
+                .andExpect(model().attribute("directoryBranches", List.of("서귀포", "제주연동")));
     }
 
     @Test
