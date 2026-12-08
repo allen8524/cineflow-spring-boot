@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="format-detection" content="telephone=no">
-    <title>CineFlow | 페이지를 찾을 수 없음</title>
+    <th:block th:replace="~{fragments/site-layout :: tabIdentity('페이지를 찾을 수 없음')}"></th:block>
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-service-pages.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-unified.css}">
 </head>
-<body class="cf-editorial cf-service">
+<body class="cf-unified cf-editorial cf-service">
 <header th:replace="~{fragments/site-layout :: siteHeader('')}"></header>
 <main class="svc-shell svc-auth" id="main-content" tabindex="-1">
     <section class="svc-box svc-recovery" aria-labelledby="svc-not-found-title">
@@ -18,7 +19,7 @@
         <p>주소가 바뀌었거나 페이지가 없어졌을 수 있어요.</p>
         <div class="svc-recovery-actions">
             <a class="svc-button svc-button--primary" th:href="@{/}">홈으로 가기</a>
-            <a class="svc-button" th:href="@{/movies}">전체 영화</a>
+            <a class="svc-button" th:href="@{/#now-playing}">영화 보기</a>
             <a class="svc-button" th:href="@{/booking}">빠른예매</a>
         </div>
     </section>

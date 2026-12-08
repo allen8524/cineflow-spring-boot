@@ -85,6 +85,20 @@ public class AuthController {
         return "redirect:/login?registered";
     }
 
+    @GetMapping("/mypage/profile")
+    public String myPage(@AuthenticationPrincipal AuthenticatedUser authenticatedUser, Model model) {
+        if (authenticatedUser == null) {
+            return "redirect:/login";
+        }
+        var user = authenticatedUser.getUser();
+        model.addAttribute("accountName", user.getName());
+        model.addAttribute("accountLoginId", user.getLoginId());
+        model.addAttribute("accountEmail", user.getEmail());
+        model.addAttribute("accountPhone", user.getPhone());
+        return "auth/mypage";
+    }
+
+
     @GetMapping("/access-denied")
     public String accessDenied() {
         return "auth/access-denied";

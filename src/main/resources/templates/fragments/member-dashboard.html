@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="mypage-hero" th:fragment="hero(showCounts)" aria-labelledby="mypage-title">
+    <div class="mypage-hero-card">
+        <div class="mypage-greeting">
+            <h1 id="mypage-title"><strong th:text="${accountName}">회원</strong>님, 반가워요!</h1>
+            <dl th:if="${showCounts}">
+                <div><dt>예정</dt><dd th:text="${currentBookingCount}">0</dd></div>
+                <div><dt>지난 예매</dt><dd th:text="${pastBookingCount}">0</dd></div>
+                <div><dt>취소</dt><dd th:text="${canceledBookingCount}">0</dd></div>
+            </dl>
+        </div>
+    </div>
+</section>
+<nav class="mypage-nav" th:fragment="tabs(active)" aria-label="마이페이지 메뉴">
+    <a th:href="@{/mypage}" th:attr="aria-current=${active == 'bookings' ? 'page' : null}">예매내역</a>
+    <a th:href="@{/mypage/profile}" th:attr="aria-current=${active == 'profile' ? 'page' : null}">내 정보</a>
+</nav>
+</body>
+</html>

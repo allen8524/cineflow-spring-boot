@@ -20,6 +20,8 @@ public class TmdbMovieSummaryDto {
     private String title;
     private String originalTitle;
     private String overview;
+    private Double voteAverage;
+    private Integer voteCount;
     private LocalDate releaseDate;
     private String posterPath;
     private String backdropPath;

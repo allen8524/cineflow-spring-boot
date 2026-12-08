@@ -17,7 +17,7 @@ public class LegacyTemplateController {
             "/movielist_light.html"
     })
     public String redirectLegacyMovieListPages() {
-        return "redirect:/movies";
+        return "redirect:/#now-playing";
     }
 
     @GetMapping("/moviesingle_light.html")
@@ -25,7 +25,7 @@ public class LegacyTemplateController {
         if (id != null) {
             return "redirect:/movies/" + id;
         }
-        return "redirect:/movies";
+        return "redirect:/#now-playing";
     }
 
     @GetMapping({

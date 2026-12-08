@@ -10,6 +10,8 @@ import java.util.List;
 @Getter
 @Setter
 public class BookingRequestDto {
+    public static final int MAX_PEOPLE = 8;
+
 
     private Long scheduleId;
     private List<String> seatCodes = new ArrayList<>();
@@ -22,6 +24,10 @@ public class BookingRequestDto {
 
     public int getPeopleCount() {
         return safeCount(adultCount) + safeCount(teenCount) + safeCount(seniorCount);
+    }
+
+    public boolean exceedsPeopleLimit() {
+        return (long) safeCount(adultCount) + safeCount(teenCount) + safeCount(seniorCount) > MAX_PEOPLE;
     }
 
     private int safeCount(Integer count) {

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="format-detection" content="telephone=no">
+    <th:block th:replace="~{fragments/site-layout :: tabIdentity('마이페이지')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-service-pages.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-unified.css}">
+</head>
+<body class="cf-unified cf-editorial cf-service">
+<header th:replace="~{fragments/site-layout :: siteHeader('account')}"></header>
+<th:block th:replace="~{fragments/member-dashboard :: hero(false)}"></th:block>
+<main class="svc-shell svc-mypage" id="main-content" tabindex="-1">
+    <th:block th:replace="~{fragments/member-dashboard :: tabs('profile')}"></th:block>
+    <section class="mypage-member" aria-labelledby="mypage-account">
+        <h2 id="mypage-account">내 정보</h2>
+        <dl>
+            <div><dt>이름</dt><dd th:text="${accountName}">회원 이름</dd></div>
+            <div><dt>아이디</dt><dd th:text="${accountLoginId}">회원 아이디</dd></div>
+            <div><dt>이메일</dt><dd th:text="${accountEmail}">회원 이메일</dd></div>
+            <div><dt>휴대폰 번호</dt><dd th:text="${accountPhone}">회원 휴대폰 번호</dd></div>
+        </dl>
+    </section>
+    <div class="mypage-actions">
+        <a class="svc-button svc-button--primary" th:href="@{/mypage}">예매내역 보기</a>
+        <a class="svc-button" th:href="@{/support}">고객센터</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/site-layout :: siteFooter}"></footer>
+</body>
+</html>

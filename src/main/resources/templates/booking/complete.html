@@ -1,66 +1,93 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
-    <title>CineFlow | 예매 상세</title>
+    <th:block th:replace="~{fragments/site-layout :: tabIdentity('예매 상세')}"></th:block>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="format-detection" content="telephone=no">
+    <link rel="stylesheet" th:href="@{/css/plugins.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
-    <link rel="stylesheet" th:href="@{/css/cineflow-ticket.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-payment.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-complete.css}">
     <script defer th:src="@{/js/cineflow-ticket.js}"></script>
+    <link rel="stylesheet" th:href="@{/css/cineflow-unified.css}">
 </head>
-<body class="cf-editorial cf-ticket">
+<body class="cf-unified cf-editorial cf-payment-page cf-complete">
 <header th:replace="~{fragments/site-layout :: siteHeader('bookingHistory')}"></header>
-<main class="ct-main" id="main-content" tabindex="-1">
-    <header class="ct-heading">
-        <a th:href="@{${historyUrl}}">← 예매내역</a>
-        <h1 th:text="${booking == null ? '예매 상세' : (booking.canceled ? '취소된 예매' : (upcomingAdmission ? '모바일 티켓' : '예매 상세'))}">예매 상세</h1>
-    </header>
+<main class="pay-stage" id="main-content" tabindex="-1"
+      th:with="freshConfirmation=${successMessage != null and booking != null and upcomingAdmission}">
+    <p th:if="${errorMessage}" class="pay-error" role="alert" th:text="${errorMessage}"></p>
 
-    <p th:if="${successMessage}" class="ct-notice" role="status" th:text="${booking != null and booking.canceled ? '예매를 취소했어요.' : '예매가 완료됐어요.'}"></p>
-    <p th:if="${errorMessage}" class="ct-notice ct-notice--error" role="alert" th:text="${errorMessage}"></p>
-
-    <section th:if="${booking == null}" class="ct-card ct-empty" aria-labelledby="ct-empty-title">
-        <h2 id="ct-empty-title">표시할 예매 내역이 없어요.</h2>
+    <section th:if="${booking == null}" class="pay-empty" aria-labelledby="complete-empty-title">
+        <h1 id="complete-empty-title">표시할 예매 내역이 없어요.</h1>
         <p>예매번호를 다시 확인하거나 새 상영시간을 찾아보세요.</p>
-        <a class="ct-button ct-button--primary" th:href="@{${historyUrl}}">예매내역 확인</a>
-        <a class="ct-button" th:href="@{/booking}">상영시간표</a>
+        <div class="complete-actions">
+            <a class="complete-button complete-primary" th:href="@{${historyUrl}}" th:text="${#authorization.expression('isAnonymous()') ? '비회원 예매 조회' : '예매내역 확인'}">예매내역 확인</a>
+            <a class="complete-button" th:href="@{/booking}">상영시간표</a>
+        </div>
     </section>
 
-    <div class="ct-layout" th:if="${booking != null}">
-        <article class="ct-card ct-ticket" aria-labelledby="ct-movie">
-            <div class="ct-film">
-                <img th:src="@{${booking.posterImageUrl}}" alt="" width="84" height="120"
-                     th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
-                <div>
-                    <span class="ct-badge" th:classappend="${!upcomingAdmission} ? 'ct-badge--neutral'" th:text="${booking.stateLabel}">예매 완료</span>
-                    <h2 id="ct-movie" th:text="${booking.movieTitleText}">영화 제목</h2>
-                    <p th:text="${booking.venueDisplayText}">CineFlow 강남 · 1관</p>
-                </div>
-            </div>
-            <dl class="ct-facts">
-                <div><dt>상영시간</dt><dd th:text="${booking.showStartDateTimeWithDayText}">2026.04.04 (토) 19:40</dd></div>
-                <div><dt>종료 예정</dt><dd th:text="${booking.showEndTimeText}">21:38</dd></div>
-                <div><dt>좌석</dt><dd th:text="${booking.seatNamesText}">H10, H11</dd></div>
-                <div><dt>관람 인원</dt><dd th:text="${booking.peopleCountText}">2명</dd></div>
-                <div th:if="${booking.canceled}"><dt>취소 시각</dt><dd th:text="${booking.canceledAt != null ? #temporals.format(booking.canceledAt, 'yyyy.MM.dd HH:mm') : '-'}">2026.04.03 10:30</dd></div>
-                <div th:if="${booking.canceled}"><dt>취소 사유</dt><dd th:text="${booking.cancelReasonOrDefault}">사용자 요청</dd></div>
-            </dl>
-            <div class="ct-code">
-                <div><span>예매번호</span><strong id="ct-booking-code" th:text="${booking.bookingCode}">CF20260404-1940-T8M2</strong></div>
-                <button type="button" class="ct-button" data-copy-booking-code hidden>번호 복사</button>
-                <p class="ct-copy-status" data-copy-status role="status"></p>
-            </div>
-        </article>
+    <div class="pay-board complete-board" th:if="${booking != null}"
+         th:classappend="${!upcomingAdmission} ? 'complete-detail' : ''">
+        <nav class="pay-steps complete-steps" aria-label="예매 단계" th:if="${upcomingAdmission}">
+            <ol>
+                <li><span>01</span><strong>상영시간</strong></li>
+                <li><span>02</span><strong>인원/좌석</strong></li>
+                <li><span>03</span><strong>결제</strong></li>
+                <li aria-current="step"><span>04</span><strong>결제완료</strong></li>
+            </ol>
+        </nav>
 
-        <div class="ct-side">
-            <section class="ct-card ct-receipt" aria-labelledby="ct-receipt-title">
-                <h2 id="ct-receipt-title">결제 내역</h2>
-                <p th:if="${paymentResult == null}">확인할 수 있는 결제 내역이 없어요.</p>
-                <dl th:if="${paymentResult != null}" class="ct-receipt-items">
-                    <div><dt th:text="${refundCompleted ? '환불 금액' : (booking.canceled ? '기존 결제 금액' : '결제 금액')}">결제 금액</dt>
-                         <dd th:text="${paymentResult.amount != null ? #numbers.formatInteger(paymentResult.amount, 1, 'COMMA') + '원' : '-'}">45,000원</dd></div>
+        <div class="complete-title">
+            <h1 th:text="${freshConfirmation ? '결제완료' : (booking.canceled ? '취소된 예매' : (upcomingAdmission ? '모바일 티켓' : '예매 상세'))}">결제완료</h1>
+            <a th:href="@{${historyUrl}}" th:text="${#authorization.expression('isAnonymous()') ? '비회원 예매 조회' : '예매내역'}">예매내역</a>
+        </div>
+        <p th:if="${freshConfirmation or (successMessage != null and booking.canceled)}"
+           class="complete-notice" role="status" th:text="${booking.canceled ? '예매를 취소했어요.' : '예매가 완료됐어요.'}"></p>
+
+        <section class="pay-column complete-ticket" aria-labelledby="complete-ticket-title">
+            <h2 class="pay-bar" id="complete-ticket-title">예매정보</h2>
+            <div class="complete-ticket-inner">
+                <div class="complete-code">
+                    <div><span>예매번호</span><strong id="ct-booking-code" th:text="${booking.bookingCode}">CF20260404-1940-T8M2</strong></div>
+                    <button type="button" class="complete-button" data-copy-booking-code hidden>번호 복사</button>
+                    <p class="complete-copy-status" data-copy-status role="status"></p>
+                </div>
+                <div class="complete-film">
+                    <img class="complete-poster" th:src="@{${booking.posterImageUrl}}" alt="" width="105" height="150"
+                         th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
+                    <div class="complete-film-info">
+                        <span class="complete-state" th:classappend="${!upcomingAdmission} ? 'complete-state-neutral' : ''"
+                              th:text="${booking.stateLabel}">예매 완료</span>
+                        <h3>
+                            <th:block th:replace="~{fragments/movie-rating :: badge(${booking.ageBadgeText}, false)}"></th:block>
+                            <span th:text="${booking.movieTitleText}">영화 제목</span>
+                        </h3>
+                        <p th:text="${booking.venueDisplayText}">CineFlow 강남 · 1관</p>
+                    </div>
+                </div>
+                <dl class="complete-facts">
+                    <div><dt>상영시간</dt><dd th:text="${booking.showStartDateTimeWithDayText}">2026.04.04 (토) 19:40</dd></div>
+                    <div><dt>종료 예정</dt><dd th:text="${booking.showEndTimeText}">21:38</dd></div>
+                    <div class="complete-seats"><dt>좌석</dt><dd th:text="${booking.seatNamesText}">H10, H11</dd></div>
+                    <div><dt>관람 인원</dt><dd th:text="${booking.peopleCountText}">2명</dd></div>
+                    <div th:if="${booking.canceled}"><dt>취소 시각</dt><dd th:text="${booking.canceledAt != null ? #temporals.format(booking.canceledAt, 'yyyy.MM.dd HH:mm') : '-'}">2026.04.03 10:30</dd></div>
+                    <div th:if="${booking.canceled}"><dt>취소 사유</dt><dd th:text="${booking.cancelReasonOrDefault}">사용자 요청</dd></div>
+                </dl>
+            </div>
+        </section>
+
+        <div class="pay-column complete-side">
+            <section aria-labelledby="complete-receipt-title">
+                <h2 class="pay-bar" id="complete-receipt-title">결제내역</h2>
+                <p th:if="${paymentResult == null}" class="complete-no-receipt">확인할 수 있는 결제 내역이 없어요.</p>
+                <dl th:if="${paymentResult != null}" class="complete-receipt">
+                    <div class="complete-amount">
+                        <dt th:text="${refundCompleted ? '환불 금액' : (booking.canceled ? '기존 결제 금액' : '결제 금액')}">결제 금액</dt>
+                        <dd th:text="${paymentResult.amount != null ? #numbers.formatInteger(paymentResult.amount, 1, 'COMMA') + '원' : '-'}">45,000원</dd>
+                    </div>
                     <div><dt>결제수단</dt><dd th:text="${paymentResult.paymentMethodLabel}">카드</dd></div>
                     <div><dt>결제 상태</dt><dd th:text="${paymentResult.paymentStatusLabel}">결제 완료</dd></div>
                     <div th:if="${paymentResult.paidAt != null}"><dt>결제 시각</dt><dd th:text="${#temporals.format(paymentResult.paidAt, 'yyyy.MM.dd HH:mm')}">2026.04.03 09:58</dd></div>
@@ -69,16 +96,18 @@
                     <div th:if="${refundCompleted and paymentResult.cancelTransactionId != '-'}"><dt>취소 거래번호</dt><dd th:text="${paymentResult.cancelTransactionId}">CAN-EXAMPLE</dd></div>
                 </dl>
             </section>
-            <section class="ct-card ct-management" aria-labelledby="ct-management-title">
-                <h2 id="ct-management-title">예매 관리</h2>
-                <a class="ct-button ct-button--primary" th:href="@{${historyUrl}}">예매내역 보기</a>
-                <form th:if="${canCancel}" th:action="@{/booking/cancel}" method="post" data-confirm-cancellation>
-                    <input type="hidden" name="bookingCode" th:value="${booking.bookingCode}">
-                    <input type="hidden" name="cancelReason" value="사용자 요청">
-                    <button type="submit" class="ct-button">예매 취소</button>
-                </form>
-                <a class="ct-button" th:if="${!canCancel}" th:href="@{/booking}">다른 상영시간 보기</a>
-                <div class="ct-links">
+            <section class="complete-manage" aria-labelledby="complete-manage-title">
+                <h2 id="complete-manage-title">예매 관리</h2>
+                <div class="complete-actions">
+                    <a class="complete-button complete-primary" th:href="@{${historyUrl}}">예매내역 보기</a>
+                    <form th:if="${canCancel}" th:action="@{/booking/cancel}" method="post" data-confirm-cancellation>
+                        <input type="hidden" name="bookingCode" th:value="${booking.bookingCode}">
+                        <input type="hidden" name="cancelReason" value="사용자 요청">
+                        <button type="submit" class="complete-button">예매 취소</button>
+                    </form>
+                    <a class="complete-button" th:if="${!canCancel}" th:href="@{/booking}">다른 상영시간 보기</a>
+                </div>
+                <div class="complete-links">
                     <a th:href="@{/support#cancel-policy}">취소 · 환불 안내</a>
                     <a th:href="@{/support}">고객센터</a>
                     <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">관리자</a>

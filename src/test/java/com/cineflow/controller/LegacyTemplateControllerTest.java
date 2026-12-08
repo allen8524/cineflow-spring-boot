@@ -22,23 +22,23 @@ class LegacyTemplateControllerTest {
     void legacyMovieListPagesRedirectToMovies() throws Exception {
         mockMvc.perform(get("/moviegrid.html"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/movies"));
+                .andExpect(redirectedUrl("/#now-playing"));
 
         mockMvc.perform(get("/moviegrid_light.html"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/movies"));
+                .andExpect(redirectedUrl("/#now-playing"));
 
         mockMvc.perform(get("/moviegridfw.html"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/movies"));
+                .andExpect(redirectedUrl("/#now-playing"));
 
         mockMvc.perform(get("/moviegridfw_light.html"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/movies"));
+                .andExpect(redirectedUrl("/#now-playing"));
 
         mockMvc.perform(get("/movielist_light.html"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/movies"));
+                .andExpect(redirectedUrl("/#now-playing"));
     }
 
     @Test
@@ -52,7 +52,7 @@ class LegacyTemplateControllerTest {
     void legacyMovieDetailPageRedirectsToMoviesWhenIdMissing() throws Exception {
         mockMvc.perform(get("/moviesingle_light.html"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/movies"));
+                .andExpect(redirectedUrl("/#now-playing"));
     }
 
     @Test

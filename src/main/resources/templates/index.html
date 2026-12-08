@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="CineFlow에서 상영 중인 영화와 시간표를 확인하고 좌석을 예매하세요.">
-    <title>CineFlow | 영화와 예매</title>
+    <th:block th:replace="~{fragments/site-layout :: tabIdentity(null)}"></th:block>
     <link rel="stylesheet" th:href="@{/css/plugins.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
-    <link rel="stylesheet" th:href="@{/css/cineflow-view.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-view.css(v='korean-program')}">
 </head>
 <body class="cf-editorial cf-reel">
 <header th:replace="~{fragments/site-layout :: siteHeader('home')}"></header>
@@ -19,46 +19,41 @@
         <div class="cf-section-head">
             <div class="cf-program__title"><h2 id="cf-playing">지금 영화관에서</h2>
                 <div class="cf-segment" role="group" aria-label="상영 상태" hidden>
+                    <button type="button" aria-pressed="false" aria-controls="cf-all" data-program="cf-all">전체</button>
                     <button type="button" aria-pressed="true" aria-controls="cf-now" data-program="cf-now">상영 중</button>
                     <button type="button" aria-pressed="false" aria-controls="cf-next" data-program="cf-next">개봉 예정</button>
                 </div>
             </div>
-            <a class="cf-link" th:href="@{/movies}">전체 영화 <span aria-hidden="true">↗</span></a>
+        </div>
+        <div id="cf-all" class="cf-program__view" hidden>
+            <div class="cf-program-rail">
+                <div class="cf-film-grid cf-program-rail__track" id="cf-all-track" role="region" aria-label="전체 영화 목록">
+                    <th:block th:each="movie, stat : ${allProgramMovies}"><article th:replace="~{fragments/program-movie :: card(${movie}, ${stat.count}, ${programToday})}"></article></th:block>
+                </div>
+                <button class="cf-program-rail__button cf-program-rail__button--prev" type="button" aria-label="이전 영화" aria-controls="cf-all-track" data-program-direction="-1" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m7.5 3.5 6 6.5-6 6.5"/></svg></button>
+                <button class="cf-program-rail__button cf-program-rail__button--next" type="button" aria-label="다음 영화" aria-controls="cf-all-track" data-program-direction="1" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m7.5 3.5 6 6.5-6 6.5"/></svg></button>
+            </div>
+            <p class="cf-empty" hidden>영화 목록을 준비 중이에요.</p>
         </div>
         <div id="cf-now" class="cf-program__view">
         <h3 class="cf-sr">현재 상영작</h3>
-        <div class="cf-film-grid" th:if="${!#lists.isEmpty(nowShowingMovies)}">
-            <article class="cf-film" th:each="movie, stat : ${nowShowingMovies}">
-                <a class="cf-film__poster" th:href="@{/movies/{id}(id=${movie.detailRouteId})}"
-                   th:attr="aria-label=${movie.titleText + ' 상세 보기'}">
-                    <img th:src="@{${movie.posterImageUrl}}" alt="" width="360" height="540" loading="lazy"
-                         th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
-                </a>
-                <div class="cf-film__title">
-                    <span class="cf-film__rank" aria-hidden="true" th:text="${stat.count}">1</span>
-                    <h3><a th:href="@{/movies/{id}(id=${movie.detailRouteId})}" th:text="${movie.titleText}">영화</a></h3>
-                    <span class="cf-film__age" th:text="${movie.ageBadgeText}">12</span>
-                </div>
-                <p th:text="${movie.genreText + ' · ' + movie.runningTimeText}">장르 · 상영시간</p>
-                <a th:if="${movie.bookable}" class="cf-film__book" th:href="@{/booking(movieId=${movie.bookingMovieId})}"
-                   th:attr="aria-label=${movie.titleText + ' 예매'}">예매하기 <span aria-hidden="true">↗</span></a>
-                <span class="cf-film__pending" th:unless="${movie.bookable}">예매 준비 중</span>
-            </article>
+        <div class="cf-program-rail" th:if="${!#lists.isEmpty(nowShowingMovies)}">
+            <div class="cf-film-grid cf-program-rail__track" id="cf-now-track" role="region" aria-label="상영 중 영화 목록" tabindex="0">
+                <th:block th:each="movie, stat : ${nowShowingMovies}"><article th:replace="~{fragments/program-movie :: card(${movie}, ${stat.count}, ${programToday})}"></article></th:block>
+            </div>
+            <button class="cf-program-rail__button cf-program-rail__button--prev" type="button" aria-label="이전 상영 중 영화" aria-controls="cf-now-track" data-program-direction="-1" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m7.5 3.5 6 6.5-6 6.5"/></svg></button>
+            <button class="cf-program-rail__button cf-program-rail__button--next" type="button" aria-label="다음 상영 중 영화" aria-controls="cf-now-track" data-program-direction="1" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m7.5 3.5 6 6.5-6 6.5"/></svg></button>
         </div>
         <p class="cf-empty" th:if="${#lists.isEmpty(nowShowingMovies)}">현재 상영작을 준비 중이에요.</p>
         </div>
         <section class="cf-program__view" id="cf-next" aria-labelledby="cf-soon">
             <h3 class="cf-sr" id="cf-soon">개봉 예정</h3>
-            <div class="cf-film-grid" th:if="${!#lists.isEmpty(comingSoonMovies)}">
-                <article class="cf-film" th:each="movie : ${comingSoonMovies}">
-                    <a class="cf-film__poster" th:href="@{/movies/{id}(id=${movie.detailRouteId})}"
-                       th:attr="aria-label=${movie.titleText + ' 상세 보기'}">
-                        <img th:src="@{${movie.posterImageUrl}}" alt="" width="360" height="540" loading="lazy"
-                             th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
-                    </a>
-                    <div class="cf-film__title"><h3><a th:href="@{/movies/{id}(id=${movie.detailRouteId})}" th:text="${movie.titleText}">영화</a></h3></div>
-                    <p th:text="${movie.releaseDateText}">개봉일</p>
-                </article>
+            <div class="cf-program-rail" th:if="${!#lists.isEmpty(comingSoonMovies)}">
+                <div class="cf-film-grid cf-program-rail__track" id="cf-next-track" role="region" aria-label="개봉 예정 영화 목록" tabindex="0">
+                    <th:block th:each="movie, stat : ${comingSoonMovies}"><article th:replace="~{fragments/program-movie :: card(${movie}, ${stat.count}, ${programToday})}"></article></th:block>
+                </div>
+                <button class="cf-program-rail__button cf-program-rail__button--prev" type="button" aria-label="이전 개봉 예정 영화" aria-controls="cf-next-track" data-program-direction="-1" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m7.5 3.5 6 6.5-6 6.5"/></svg></button>
+                <button class="cf-program-rail__button cf-program-rail__button--next" type="button" aria-label="다음 개봉 예정 영화" aria-controls="cf-next-track" data-program-direction="1" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m7.5 3.5 6 6.5-6 6.5"/></svg></button>
             </div>
             <p class="cf-empty" th:if="${#lists.isEmpty(comingSoonMovies)}">개봉 예정작을 준비 중이에요.</p>
         </section>
@@ -88,32 +83,8 @@
         </div>
         <p class="cf-empty" th:if="${#lists.isEmpty(heroMovies)}">추천작을 준비 중이에요. 아래 영화 목록에서 다른 작품을 확인해 보세요.</p>
     </section>
-
-    <section class="cf-showtime" aria-labelledby="cf-showtime-title">
-        <div class="cf-shell cf-showtime__inner">
-            <div><h2 id="cf-showtime-title">오늘, 극장에서</h2>
-                <p>영화와 시간을 고르고 원하는 좌석을 예매하세요.</p></div>
-            <a class="cf-button cf-button--red" th:href="@{/booking}">상영시간표 보기 <span aria-hidden="true">↗</span></a>
-        </div>
-    </section>
-
-    <div class="cf-lineup cf-shell">
-        <section class="cf-popular" aria-labelledby="cf-popular-title">
-            <div class="cf-section-head"><div><h2 id="cf-popular-title">인기 영화</h2></div></div>
-            <ol th:if="${!#lists.isEmpty(boxOfficeMovies)}">
-                <li th:each="movie, stat : ${boxOfficeMovies}">
-                    <a th:href="@{/movies/{id}(id=${movie.detailRouteId})}">
-                        <span th:text="${#numbers.formatInteger(stat.count, 2)}">01</span>
-                        <strong th:text="${movie.titleText}">영화 제목</strong>
-                        <span aria-hidden="true">↗</span>
-                    </a>
-                </li>
-            </ol>
-            <p class="cf-empty" th:if="${#lists.isEmpty(boxOfficeMovies)}">인기 영화를 준비 중이에요.</p>
-        </section>
-    </div>
 </main>
 <footer th:replace="~{fragments/site-layout :: siteFooter}"></footer>
-<script defer th:src="@{/js/cineflow-program.js}"></script>
+<script defer th:src="@{/js/cineflow-program.js(v='daily-program-order')}"></script>
 </body>
 </html>

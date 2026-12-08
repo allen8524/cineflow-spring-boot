@@ -121,7 +121,7 @@
 .cf-home { background: var(--ed-paper); }
 .cf-program { padding-block: clamp(42px, 6vw, 85px); }
 .cf-section-head { display: flex; align-items: end; justify-content: space-between; gap: 10px 20px; margin-bottom: 22px; }
-.cf-section-head h2, .cf-showtime h2 { font-size: clamp(28px, 4vw, 49px); font-weight: 850; margin: 0; color: var(--ed-ink); line-height: 1.15; letter-spacing: -.07em; }
+.cf-section-head h2 { font-size: clamp(28px, 4vw, 49px); font-weight: 850; margin: 0; color: var(--ed-ink); line-height: 1.15; letter-spacing: -.07em; }
 .cf-editorial .cf-link { color: var(--ed-ink); border-bottom: 1px solid #756c62; padding: 8px 0; flex: 0 0 auto; font-weight: 750; font-size: 13px; text-decoration: none; }
 .cf-editorial .cf-link:hover { color: var(--ed-red); }
 .cf-film-grid { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 25px clamp(12px, 2vw, 26px); }
@@ -139,16 +139,6 @@
 .cf-editorial .cf-film__book:hover { color: var(--ed-ink); }
 .cf-editorial .cf-film__pending { color: var(--ed-muted); }
 .cf-empty { color: var(--ed-muted); border-top: 1px solid var(--ed-line); padding: 17px 0; }
-.cf-showtime { background: #f5f5f5; border-block: 1px solid #ededed; }
-.cf-showtime__inner { display: flex; align-items: center; justify-content: space-between; padding-block: clamp(22px,4vw,50px); gap: 14px 24px; }
-.cf-showtime h2 { font-size: clamp(24px, 3vw, 39px); }
-.cf-showtime p:last-child { color: #51473e; margin: 8px 0 0; }
-.cf-lineup { padding-block: 36px 55px; }
-.cf-popular ol { padding: 0; list-style: none; }
-.cf-popular li { border-top: 1px solid var(--ed-line); }
-.cf-editorial .cf-popular a { color: var(--ed-ink); display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; min-height: 46px; padding: 8px 3px; }
-.cf-popular a span { color: #9b2924; font: 700 12px/1.2 ui-monospace, monospace; }
-.cf-popular a:hover strong { color: var(--ed-red); }
 
 .cf-editorial .cf-footer { background: #f5f5f5; color: #474747; padding: 35px 0 18px; }
 .cf-footer__grid { display: grid; grid-template-columns: 2fr repeat(3,1fr); gap: 23px; }
@@ -173,7 +163,6 @@
     .cf-header .menu-right { flex-wrap: wrap; }
     .cf-film-grid { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 20px; }
     .cf-film__title h3 { font-size: 15px; }
-    .cf-showtime__inner { align-items: start; flex-direction: column; }
     .cf-footer__grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
     .cf-footer__grid > div:first-child { grid-column: 1 / -1; }
 }
@@ -191,7 +180,7 @@
 .cf-catalog__count { border-top: 1px solid var(--ed-line); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 0 19px; }
 .cf-catalog__count strong { color: var(--ed-ink); white-space: nowrap; }
 .cf-catalog__count span { color: var(--ed-muted); text-align: right; font-size: 12px; }
-.cf-catalog .cf-film-grid { grid-template-columns: repeat(5,minmax(0,1fr)); row-gap: 32px; }
+.cf-catalog .cf-film-grid { grid-template-columns: repeat(6,minmax(0,1fr)); row-gap: 32px; }
 .cf-film__title h2 { font-size: 17px; line-height: 1.35; font-weight: 800; margin: 0; color: var(--ed-ink); overflow-wrap: anywhere; }
 .cf-film__label { position: absolute; top: 8px; left: 8px; background: #191613ec; padding: 4px 7px; border-radius: 4px; color: #fff9f0; font-size: 11px; }
 
@@ -318,7 +307,7 @@
 .cf-rail-actions button:disabled { color: #777; border-color: #e5e5e5; }
 .cf-rail-actions button:not(:disabled):hover { background: #171717; border-color: #171717; color: #fff; }
 .cf-program { padding-block: clamp(31px,4vw,57px); }
-.cf-program .cf-section-head h2, .cf-popular .cf-section-head h2 { font-size: clamp(23px,3.5vw,34px); }
+.cf-program .cf-section-head h2 { font-size: clamp(23px,3.5vw,34px); }
 .cf-program__title { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 13px; }
 .cf-program__view + .cf-program__view { margin-top: 24px; }
 .cf-segment { display: inline-flex; align-items: center; padding: 2px; border-radius: 24px; gap: 2px; background: #ededed; }
@@ -334,7 +323,6 @@
 .cf-program .cf-film__age { color: #4c4c4c; border-color: #cfcfcf; }
 .cf-editorial .cf-film__book { color: #292929; text-decoration: none; }
 .cf-editorial .cf-film__book:hover { color: var(--ed-red); border-color: var(--ed-red); }
-.cf-popular ol { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0 20px; }
 
 .cf-editorial :is(.booking-page,.support-page,.auth-page,.movie-detail-page,.cinema-page) .hero-btn:is(a,button),
 .cf-editorial .booking-history-page .history-lookup-form button {
@@ -361,7 +349,6 @@
 
 @media (max-width: 959px) {
     .cf-feature-rail { grid-auto-columns: 46%; gap: 12px; }
-    .cf-popular ol { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 640px) {
     .cf-feature-strip { padding-top: 19px; }

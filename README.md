@@ -52,7 +52,7 @@ Spring Boot와 Thymeleaf로 구현한 영화 예매 및 영화관 운영 관리 
 
 | 환경 | DB | 특징 |
 | --- | --- | --- |
-| dev | H2 in-memory | 빠른 실행, H2 Console, seed 데이터 자동 생성 |
+| dev | H2 in-memory | 빠른 실행, H2 Console, 요청할 때만 샘플 생성 |
 | local | MySQL | 운영형 로컬 DB 검증, Flyway validate 사용 |
 
 ## 프로젝트 목적
@@ -696,7 +696,7 @@ src/main/resources
 | 파일 | 역할 |
 | --- | --- |
 | `application.yml` | 공통 설정, 기본 profile, port, JPA 공통 설정, Flyway, TMDB |
-| `application-dev.yml` | H2 개발 환경, H2 Console, seed 활성화 |
+| `application-dev.yml` | H2 개발 환경, H2 Console, seed 선택 활성화 |
 | `application-local.yml` | MySQL 로컬 환경, Flyway validate, seed 선택 활성화 |
 
 ### 공통 설정
@@ -718,16 +718,24 @@ src/main/resources
 | DB URL | `jdbc:h2:mem:cineflow;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE` |
 | H2 Console | `/h2-console` |
 | Hibernate ddl-auto | `update` |
-| seed | `app.seed.enabled=true` |
+| seed | `${APP_SEED_ENABLED:false}` |
 
-dev profile에서는 실행 시 영화, 극장, 상영관, 상영 일정, 좌석, 예매 샘플 데이터와 관리자 계정을 생성합니다.
+`APP_SEED_ENABLED=true`는 별도의 구형 샘플 데이터(영화·극장·상영 일정·좌석·예매)를 만든다. 기본값은 `false`이며 개발용 지점과 시간표는 `APP_TIMETABLE_DEMO_ENABLED`가 별도로 관리한다.
 
-기본 관리자 계정은 다음과 같습니다.
+테스트 관리자만 필요하면 `dev` 프로필에서 `APP_DEMO_ADMIN_ENABLED=true`를 설정하고 서버를 시작하세요. 이 옵션은 기존 지점·상영관·시간표·예매를 변경하지 않습니다. 공개 환경에 기본 계정을 노출하지 않도록 `SERVER_ADDRESS=127.0.0.1`로 실행하세요.
 
 | 항목 | 값 |
 | --- | --- |
 | ID | `admin` |
 | Password | `admin1234!` |
+
+일반 회원 테스트 계정은 같은 PowerShell 창에서 비밀번호를 지정한 뒤 기존 실행기로 서버를 다시 시작하면 생성됩니다. 로그인 ID는 `user`입니다. `dev` 프로필에서 `SERVER_ADDRESS`가 루프백 주소일 때만 적용되며, 관리자 계정 및 샘플 데이터 설정과 독립적입니다.
+
+```powershell
+$env:SERVER_ADDRESS = '127.0.0.1'
+$env:APP_DEMO_USER_PASSWORD = Read-Host '테스트 회원 비밀번호 (영문·숫자 기준 8~72자)'
+.\CineFlow-8080.cmd
+```
 
 ### local profile
 
@@ -757,7 +765,7 @@ local profile에서 사용하는 환경 변수는 다음과 같습니다.
 
 ### 1. dev profile 실행
 
-H2 메모리 DB와 seed 데이터를 사용해 바로 확인할 수 있습니다.
+H2 메모리 DB를 사용합니다. 개발용 시간표는 기본으로 생성됩니다. 관리자 화면을 테스트할 때는 PowerShell에서 `$env:APP_DEMO_ADMIN_ENABLED = 'true'`와 `$env:SERVER_ADDRESS = '127.0.0.1'`을 설정한 뒤 아래 명령을 실행하세요. 구형 샘플 데이터는 켤 필요가 없습니다.
 
 Windows PowerShell:
 
@@ -785,7 +793,9 @@ http://localhost:8080/h2-console
 
 ### 2. TMDB API 사용
 
-TMDB 연동은 선택 사항입니다. 토큰이 없으면 로컬 fallback 데이터로 화면을 렌더링합니다.
+TMDB 연동은 선택 사항이며 영화 정보만 제공합니다. CineFlow의 상영관·회차·잔여석은 예매 DB에서 조회합니다. TMDB 키를 입력해도 상영 회차가 생성되지는 않습니다.
+
+영화관별 시간표의 지역별 지점명은 [공식 지점 목록](https://www.lottecinema.co.kr/NLCHS/Ticketing/Schedule)(2026-12-08 기준)을 참고했습니다. dev 프로필에서는 지점명과 권역만 기존 영화관 테이블에 추가하며, 기존 영화관은 덮어쓰지 않습니다. 지점 등록 자체는 회차를 만들지 않습니다. 별도의 dev 시간표 초기화가 상영관이 없는 개발 지점에 14일치 예시 회차를 여러 상영관과 형식으로 추가합니다. 좌석 데이터는 회차의 좌석 선택 화면을 처음 열 때 초기화합니다. TMDB를 사용할 수 있으면 현재 상영 영화 정보를 우선 사용합니다. `APP_TIMETABLE_DEMO_ENABLED=false`로 끌 수 있고, 운영 프로필에는 적용하지 않습니다.
 
 Windows PowerShell:
 

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <th:block th:replace="~{fragments/site-layout :: tabIdentity(${notice.title})}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-support.css}">
+</head>
+<body class="cf-editorial cf-support">
+<header th:replace="~{fragments/site-layout :: siteHeader('support')}"></header>
+<main class="sc-shell" id="main-content" tabindex="-1">
+    <h1>고객센터</h1>
+    <nav class="sc-tabs" aria-label="고객센터 메뉴">
+        <a th:href="@{/support#faq}">FAQ</a>
+        <a th:href="@{/support#notices}" aria-current="page">공지사항</a>
+        <a th:href="@{/support#inquiry}">1:1 문의</a>
+        <a th:href="@{/support#group}">단체관람<span aria-hidden="true">/</span>대관 문의</a>
+        <a th:href="@{/support#lost}">분실물 문의</a>
+    </nav>
+    <article class="sc-notice-article" aria-labelledby="notice-heading">
+        <h2 id="notice-heading" th:text="${notice.title}">공지 제목</h2>
+        <dl class="sc-notice-meta">
+            <div><dt>구분</dt><dd th:text="${notice.scope()}">전체</dd></div>
+            <div><dt>등록일</dt><dd><time th:attr="datetime=${notice.publishedOn}" th:text="${notice.publishedOn}">2026-12-08</time></dd></div>
+        </dl>
+        <div class="sc-notice-body">
+            <p th:each="paragraph : ${notice.paragraphs}" th:text="${paragraph}">공지 본문</p>
+        </div>
+        <nav aria-label="다른 공지사항">
+            <dl class="sc-notice-neighbors">
+                <div>
+                    <dt>다음글 <span aria-hidden="true">⌃</span></dt>
+                    <dd th:if="${newerNotice != null}"><a th:href="@{/support/notices/{id}(id=${newerNotice.id})}" th:text="${newerNotice.title}">다음 공지</a></dd>
+                    <dd th:unless="${newerNotice != null}">다음글이 없습니다.</dd>
+                </div>
+                <div>
+                    <dt>이전글 <span aria-hidden="true">⌄</span></dt>
+                    <dd th:if="${olderNotice != null}"><a th:href="@{/support/notices/{id}(id=${olderNotice.id})}" th:text="${olderNotice.title}">이전 공지</a></dd>
+                    <dd th:unless="${olderNotice != null}">이전글이 없습니다.</dd>
+                </div>
+            </dl>
+        </nav>
+        <div class="sc-notice-back"><a class="sc-button" th:href="@{/support#notices}">목록</a></div>
+    </article>
+</main>
+<footer th:replace="~{fragments/site-layout :: siteFooter}"></footer>
+</body>
+</html>

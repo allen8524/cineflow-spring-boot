@@ -35,14 +35,14 @@ class TmdbClientTest {
         server.expect(requestTo("https://tmdb.example.invalid/3/search/movie?api_key=fixture-key&language=ko-KR&query=Test"))
                 .andExpect(headerDoesNotExist(HttpHeaders.AUTHORIZATION))
                 .andRespond(withSuccess("{\"results\":[]}", MediaType.APPLICATION_JSON));
-        server.expect(requestTo("https://tmdb.example.invalid/3/movie/now_playing?api_key=fixture-key&language=ko-KR&page=1"))
+        server.expect(requestTo("https://tmdb.example.invalid/3/movie/now_playing?api_key=fixture-key&language=ko-KR&page=1&region=KR"))
                 .andRespond(withSuccess("{\"results\":[]}", MediaType.APPLICATION_JSON));
-        server.expect(requestTo("https://tmdb.example.invalid/3/movie/123?api_key=fixture-key&language=ko-KR&append_to_response=images,videos,release_dates"))
+        server.expect(requestTo("https://tmdb.example.invalid/3/movie/123?api_key=fixture-key&language=ko-KR&append_to_response=release_dates"))
                 .andRespond(withSuccess("{\"id\":123}", MediaType.APPLICATION_JSON));
         assertThat(client.isConfigured()).isTrue();
         client.searchMovies("Test");
         client.getNowPlayingMovies();
-        assertThat(client.getMovieDetailWithMedia(123L).getId()).isEqualTo(123L);
+        assertThat(client.getMovieDetailWithReleaseDates(123L).getId()).isEqualTo(123L);
         server.verify();
     }
 
@@ -89,6 +89,20 @@ class TmdbClientTest {
                     assertThat(e.getCause()).isNull();
                     assertThat(e.getMessage()).doesNotContain("fixture-key");
                 });
+        server.verify();
+    }
+
+    @Test
+    void dailyTrendingRequestsTheDayWindowAndKeepsReturnedOrder() {
+        properties.setBearerToken("fixture-token");
+        server.expect(requestTo("https://tmdb.example.invalid/3/trending/movie/day?language=ko-KR"))
+                .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer fixture-token"))
+                .andRespond(withSuccess("""
+                        {"results":[{"id":3},{"id":1}]}
+                        """, MediaType.APPLICATION_JSON));
+        assertThat(client.getDailyTrendingMovies().getResults())
+                .extracting(com.cineflow.dto.TmdbMovieSummaryDto::getId)
+                .containsExactly(3L, 1L);
         server.verify();
     }
 }

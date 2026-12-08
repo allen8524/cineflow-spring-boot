@@ -1,61 +1,11 @@
 <!DOCTYPE html>
-<html lang="ko" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>CineFlow | 영화 탐색</title>
     <meta charset="UTF-8">
-    <meta name="description" content="TMDB 공개 영화 정보와 CineFlow 예매 데이터를 함께 안내하는 영화 탐색 화면">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="format-detection" content="telephone=no">
-    <link rel="stylesheet" th:href="@{/css/plugins.css}">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-    <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
-    <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
-    <link rel="stylesheet" th:href="@{/css/cineflow-view.css}">
+    <th:block th:replace="~{fragments/site-layout :: tabIdentity(null)}"></th:block>
+    <meta http-equiv="refresh" th:content="|0;url=@{/#now-playing}|">
 </head>
-<body class="cf-editorial cf-library">
-<header th:replace="~{fragments/site-layout :: siteHeader('movies')}"></header>
-
-<main class="cf-catalog" id="main-content" tabindex="-1">
-    <div class="cf-shell">
-        <nav class="cf-crumb" aria-label="현재 위치"><a th:href="@{/}">홈</a><span aria-current="page">영화</span></nav>
-        <h1 class="cf-sr">전체 영화</h1>
-        <form id="cf-catalog-filter" class="cf-catalog-filter" role="search" hidden>
-            <label for="cf-movie-search">영화 제목</label>
-            <input type="search" id="cf-movie-search" placeholder="예: 쥬라기 공원" autocomplete="off">
-            <label for="cf-movie-status">상영 상태</label>
-            <select id="cf-movie-status"><option value="">전체</option><option value="now-showing">상영 중</option><option value="upcoming">개봉 예정</option></select>
-            <button type="reset">초기화</button>
-        </form>
-        <div class="cf-catalog__count">
-            <strong id="cf-movie-count" aria-live="polite" th:text="|전체 ${#lists.size(movies)}편|">전체 0편</strong>
-            <span>상영시간표가 있는 영화만 예매할 수 있어요.</span>
-        </div>
-        <div class="cf-film-grid" th:if="${!#lists.isEmpty(movies)}">
-            <article class="cf-film" th:each="movie : ${movies}" th:attr="data-title=${movie.titleText},data-status=${movie.nowShowing ? 'now-showing' : 'upcoming'}">
-                <a class="cf-film__poster" th:href="@{/movies/{id}(id=${movie.detailRouteId})}"
-                   th:attr="aria-label=${movie.titleText + ' 상세 보기'}">
-                    <img th:src="@{${movie.posterImageUrl}}" alt="" width="360" height="540" loading="lazy"
-                         th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
-                    <span class="cf-film__label" th:text="${movie.statusLabel}">상영 중</span>
-                </a>
-                <div class="cf-film__title">
-                    <h2><a th:href="@{/movies/{id}(id=${movie.detailRouteId})}" th:text="${movie.titleText}">영화 제목</a></h2>
-                    <span class="cf-film__age" th:text="${movie.ageBadgeText}">12</span>
-                </div>
-                <p th:text="${movie.genreText + ' · ' + movie.runningTimeText}">장르 · 상영시간</p>
-                <p th:text="${movie.releaseDateText}">개봉일</p>
-                <a th:if="${movie.bookable}" class="cf-film__book" th:href="@{/booking(movieId=${movie.bookingMovieId})}"
-                   th:attr="aria-label=${movie.titleText + ' 예매'}">예매하기 <span aria-hidden="true">↗</span></a>
-                <span class="cf-film__pending" th:unless="${movie.bookable}" th:text="${movie.bookingOpenLabel}">예매 준비 중</span>
-            </article>
-        </div>
-        <p id="cf-no-results" class="cf-empty" hidden>검색 조건에 맞는 영화가 없어요.</p>
-        <p class="cf-empty" th:if="${#lists.isEmpty(movies)}">표시할 영화가 아직 없어요. 잠시 후 다시 확인해 주세요.</p>
-    </div>
-</main>
-
-<footer th:replace="~{fragments/site-layout :: siteFooter}"></footer>
-
-<script defer th:src="@{/js/cineflow-catalog-filter.js}"></script>
+<body>
+    <a th:href="@{/#now-playing}">홈에서 영화 보기</a>
 </body>
 </html>

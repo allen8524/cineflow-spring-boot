@@ -2,6 +2,7 @@ package com.cineflow.service;
 
 import com.cineflow.config.TmdbProperties;
 import com.cineflow.dto.TmdbMovieDetailDto;
+import com.cineflow.dto.TmdbMoviePresentationDto;
 import com.cineflow.dto.TmdbMovieSearchResponseDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +26,7 @@ public class TmdbClient {
     private static final String TMDB_SEARCH_FAILURE = "TMDB movie search request failed. Please try again later.";
     private static final String TMDB_DETAIL_FAILURE = "TMDB movie detail request failed. Please try again later.";
     private static final String TMDB_LIST_FAILURE = "TMDB movie list request failed. Please try again later.";
-    private static final String DETAIL_APPEND_TO_RESPONSE = "images,videos,release_dates";
+    private static final String DETAIL_APPEND_TO_RESPONSE = "release_dates";
     private static final int DEFAULT_LIST_PAGE = 1;
 
     private final RestClient tmdbRestClient;
@@ -67,18 +68,39 @@ public class TmdbClient {
     }
 
     public TmdbMovieSearchResponseDto getNowPlayingMovies() {
-        return getMovieCollection("/movie/now_playing");
+        return getMovieCollection(uri -> buildListUri(uri, "/movie/now_playing", "KR"));
     }
 
     public TmdbMovieSearchResponseDto getPopularMovies() {
         return getMovieCollection("/movie/popular");
     }
 
+    public TmdbMovieSearchResponseDto getDailyTrendingMovies() {
+        return getMovieCollection(uri -> withApiKey(uri)
+                .path("/trending/movie/day")
+                .queryParam("language", tmdbProperties.resolveLanguage())
+                .build());
+    }
+
     public TmdbMovieSearchResponseDto getUpcomingMovies() {
         return getMovieCollection("/movie/upcoming");
     }
 
-    public TmdbMovieDetailDto getMovieDetailWithMedia(Long movieId) {
+    public TmdbMovieSearchResponseDto getKoreanTheatricalReleases(java.time.LocalDate from) {
+        return getMovieCollection(uri -> withApiKey(uri)
+                .path("/discover/movie")
+                .queryParam("language", tmdbProperties.resolveLanguage())
+                .queryParam("region", "KR")
+                .queryParam("with_release_type", "3|2")
+                .queryParam("release_date.gte", from)
+                .queryParam("release_date.lte", from.plusDays(90))
+                .queryParam("include_adult", false)
+                .queryParam("sort_by", "popularity.desc")
+                .queryParam("page", DEFAULT_LIST_PAGE)
+                .build());
+    }
+
+    public TmdbMovieDetailDto getMovieDetailWithReleaseDates(Long movieId) {
         return getMovieDetail(movieId, true);
     }
 
@@ -111,6 +133,34 @@ public class TmdbClient {
         }
     }
 
+    public TmdbMoviePresentationDto getMoviePresentation(Long movieId) {
+        ensureApiConfigured();
+        try {
+            return tmdbRestClient.get()
+                    .uri(uri -> withApiKey(uri).path("/movie/{movieId}")
+                            .queryParam("language", tmdbProperties.resolveLanguage())
+                            .queryParam("include_image_language", "ko,null,en")
+                            .queryParam("include_video_language", "ko,en")
+                            .queryParam("append_to_response", "images,videos,credits")
+                            .build(movieId))
+                    .headers(this::applyAuthorization)
+                    .retrieve()
+                    .onStatus(HttpStatusCode::isError, (request, response) ->
+                            { throw upstreamFailure(TMDB_DETAIL_FAILURE, response.getStatusCode()); })
+                    .body(TmdbMoviePresentationDto.class);
+        } catch (RestClientException exception) {
+            throw TmdbClientException.network(TMDB_NETWORK_ERROR, null);
+        }
+    }
+
+    public String buildStillThumbUrl(String path) {
+        return buildImageUrl(path, "w300");
+    }
+
+    public String buildPersonImageUrl(String path) {
+        return buildImageUrl(path, "w185");
+    }
+
     public String buildPosterUrl(String posterPath) {
         return buildImageUrl(posterPath, DEFAULT_POSTER_SIZE);
     }
@@ -128,11 +178,15 @@ public class TmdbClient {
     }
 
     private TmdbMovieSearchResponseDto getMovieCollection(String path) {
+        return getMovieCollection(uri -> buildListUri(uri, path));
+    }
+
+    private TmdbMovieSearchResponseDto getMovieCollection(java.util.function.Function<UriBuilder, java.net.URI> uriFactory) {
         ensureApiConfigured();
 
         try {
             TmdbMovieSearchResponseDto response = tmdbRestClient.get()
-                    .uri(uriBuilder -> buildListUri(uriBuilder, path))
+                    .uri(uriFactory)
                     .headers(this::applyAuthorization)
                     .retrieve()
                     .onStatus(HttpStatusCode::isError, (request, clientResponse) -> {
@@ -150,11 +204,17 @@ public class TmdbClient {
     }
 
     private java.net.URI buildListUri(UriBuilder uriBuilder, String path) {
-        return withApiKey(uriBuilder)
-                .path(path)
+        return buildListUri(uriBuilder, path, null);
+    }
+
+    private java.net.URI buildListUri(UriBuilder uriBuilder, String path, String region) {
+        UriBuilder uri = withApiKey(uriBuilder).path(path)
                 .queryParam("language", tmdbProperties.resolveLanguage())
-                .queryParam("page", DEFAULT_LIST_PAGE)
-                .build();
+                .queryParam("page", DEFAULT_LIST_PAGE);
+        if (region != null) {
+            uri.queryParam("region", region);
+        }
+        return uri.build();
     }
 
     private java.net.URI buildDetailUri(UriBuilder uriBuilder, Long movieId, boolean includeRelatedMedia) {

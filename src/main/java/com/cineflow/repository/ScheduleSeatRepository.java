@@ -39,6 +39,8 @@ public interface ScheduleSeatRepository extends JpaRepository<ScheduleSeat, Long
             @Param("seatCodes") Collection<String> seatCodes
     );
 
+    boolean existsByScheduleId(Long scheduleId);
+
     long countByScheduleIdAndReservedFalse(Long scheduleId);
 
     long countByScheduleIdAndReservedTrue(Long scheduleId);

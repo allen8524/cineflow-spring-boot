@@ -9,17 +9,22 @@ spring:
     password:
   h2:
     console:
-      enabled: true
+      enabled: ${APP_SEED_ENABLED:false}
       path: /h2-console
   jpa:
     database-platform: org.hibernate.dialect.H2Dialect
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: ${APP_SHOW_SQL:false}
     properties:
       hibernate:
         format_sql: true
 
 app:
+  auth:
+    demo-admin-enabled: ${APP_DEMO_ADMIN_ENABLED:false}
+    demo-user-password: ${APP_DEMO_USER_PASSWORD:}
+  timetable:
+    demo-enabled: ${APP_TIMETABLE_DEMO_ENABLED:true}
   seed:
-    enabled: true
+    enabled: ${APP_SEED_ENABLED:false}

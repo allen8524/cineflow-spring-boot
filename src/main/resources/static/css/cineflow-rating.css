@@ -1,0 +1,20 @@
+img.cf-rating-icon {
+    display:inline-block;
+    width:26px;
+    height:26px;
+    max-width:none;
+    flex:none;
+    vertical-align:middle;
+    object-fit:contain;
+}
+.cf-program-card__rating {
+    position:absolute;
+    z-index:1;
+    inset:9px auto auto 9px;
+    pointer-events:none;
+}
+.cf-program-card__poster .cf-program-card__rating .cf-rating-icon {
+    width:28px;
+    height:28px;
+    object-fit:contain;
+}

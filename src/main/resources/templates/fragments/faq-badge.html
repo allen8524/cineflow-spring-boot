@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="faqBadge(answer)">
+    <span class="sc-badge" th:classappend="${answer ? 'sc-a' : 'sc-q'}" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path th:if="${answer}" transform="translate(0 .55)" d="M5.6 18.5 12 4.5 18.4 18.5 M7.8 13.6h8.4"/>
+            <path th:unless="${answer}" transform="translate(0 -.35)" d="M15.5 15.7 18.6 19.6 M17.8 11.6C17.8 16 15.5 18.7 11.6 18.7S5.4 16 5.4 11.6s2.3-7.2 6.2-7.2 6.2 2.8 6.2 7.2Z"/>
+        </svg>
+    </span>
+</th:block>
+</body>
+</html>

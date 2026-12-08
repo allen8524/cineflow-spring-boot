@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>CineFlow | 예매내역</title>
+    <th:block th:replace="~{fragments/site-layout :: tabIdentity(${memberDashboard ? '마이페이지' : '예매내역'})}"></th:block>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="format-detection" content="telephone=no">
@@ -11,17 +11,23 @@
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-history.css}">
     <script defer th:src="@{/js/cineflow-ticket.js}"></script>
+    <link rel="stylesheet" th:href="@{/css/cineflow-unified.css}">
 </head>
-<body class="cf-editorial cf-history">
+<body class="cf-unified cf-editorial cf-history">
 <header th:replace="~{fragments/site-layout :: siteHeader('bookingHistory')}"></header>
+<th:block th:if="${memberDashboard}" th:insert="~{fragments/member-dashboard :: hero(true)}"></th:block>
 
-<main id="main-content" class="bh-main" tabindex="-1">
-    <div class="bh-heading">
+<main id="main-content" class="bh-main" th:classappend="${memberDashboard} ? 'svc-mypage bh-mypage'" tabindex="-1">
+    <th:block th:if="${memberDashboard}" th:insert="~{fragments/member-dashboard :: tabs('bookings')}"></th:block>
+    <div class="bh-heading" th:unless="${memberDashboard}">
         <div>
             <h1 th:text="${guestLookupMode ? '비회원 예매 조회' : '내 예매내역'}">내 예매내역</h1>
             <p th:text="${guestLookupMode ? '로그인하지 않고 예매한 티켓을 찾을 수 있어요.' : '관람 일정과 지난 예매, 취소 내역을 확인하세요.'}"></p>
         </div>
-        <a class="bh-text-link" th:href="@{/booking}">새로 예매하기 <span aria-hidden="true">↗</span></a>
+        <div class="bh-heading-links">
+            <a class="bh-text-link" th:unless="${guestLookupMode}" th:href="@{/mypage}">마이페이지</a>
+            <a class="bh-text-link" th:href="@{/booking}">새로 예매하기 <span aria-hidden="true">↗</span></a>
+        </div>
     </div>
 
     <p th:if="${successMessage}" class="bh-message bh-message--success" role="status" th:text="${successMessage}">처리가 완료되었습니다.</p>
@@ -30,12 +36,12 @@
     <div class="bh-lookup-layout" th:if="${guestLookupMode}">
         <section class="bh-lookup" aria-labelledby="lookup-title">
             <h2 id="lookup-title">예매 정보 입력</h2>
-            <p>예매할 때 사용한 번호와 휴대폰 번호를 입력하세요.</p>
-            <form th:action="@{/booking/history}" method="get">
+            <p>예매번호와 예매할 때 입력한 휴대폰 번호를 입력하세요.</p>
+            <form th:action="@{/booking/history}" method="post">
                 <label for="bh-code">예매번호</label>
-                <input id="bh-code" type="text" name="bookingCode" required autocomplete="off" th:value="${lookupBookingCode}" placeholder="예: CF20260404-1940-T8M2">
+                <input id="bh-code" type="text" name="bookingCode" required maxlength="40" autocomplete="off" th:value="${lookupBookingCode}" placeholder="예: CF20260404-1940-T8M2">
                 <label for="bh-phone">휴대폰 번호</label>
-                <input id="bh-phone" type="tel" name="customerPhone" required autocomplete="tel" th:value="${lookupCustomerPhone}" placeholder="예: 01012345678">
+                <input id="bh-phone" type="tel" name="customerPhone" required maxlength="20" autocomplete="tel" inputmode="tel" placeholder="예: 01012345678">
                 <button type="submit" class="bh-btn bh-btn--primary">예매 조회</button>
             </form>
         </section>
@@ -48,17 +54,22 @@
     </div>
 
     <div class="bh-collection" th:if="${!guestLookupMode or previewBooking != null}">
-        <div class="bh-collection-heading">
+        <div class="bh-collection-heading" th:unless="${memberDashboard}">
             <h2 th:text="${guestLookupMode ? '조회 결과' : historyModeLabel}">내 예매내역</h2>
             <span th:if="${!guestLookupMode and todayBookingCount > 0}" th:text="${'오늘 관람 ' + todayBookingCount + '건'}">오늘 관람 1건</span>
         </div>
-        <nav th:if="${!guestLookupMode}" class="bh-status-nav" aria-label="예매 상태로 이동">
-            <a href="#scheduled-booking"><span>예정</span><strong th:text="${currentBookingCount + '건'}">0건</strong></a>
-            <a href="#past-booking"><span>지난 예매</span><strong th:text="${pastBookingCount + '건'}">0건</strong></a>
-            <a href="#canceled-booking"><span>취소</span><strong th:text="${canceledBookingCount + '건'}">0건</strong></a>
+        <nav th:if="${!guestLookupMode and (!memberDashboard or currentBookingCount + pastBookingCount + canceledBookingCount > 0)}" class="bh-status-nav" aria-label="예매 상태로 이동">
+            <a th:if="${!memberDashboard or currentBookingCount > 0}" href="#scheduled-booking"><span>예정</span><strong th:text="${currentBookingCount + '건'}">0건</strong></a>
+            <a th:if="${!memberDashboard or pastBookingCount > 0}" href="#past-booking"><span>지난 예매</span><strong th:text="${pastBookingCount + '건'}">0건</strong></a>
+            <a th:if="${!memberDashboard or canceledBookingCount > 0}" href="#canceled-booking"><span>취소</span><strong th:text="${canceledBookingCount + '건'}">0건</strong></a>
         </nav>
 
-        <section th:if="${!guestLookupMode or !#lists.isEmpty(currentBookings)}" id="scheduled-booking" class="bh-section" aria-labelledby="bh-scheduled" tabindex="-1">
+        <div class="mypage-empty" th:if="${memberDashboard and currentBookingCount == 0 and pastBookingCount == 0 and canceledBookingCount == 0}">
+            <span aria-hidden="true">!</span>
+            <p>예매 내역이 없어요.</p>
+            <a class="bh-btn" th:href="@{/booking}">상영시간표 보기</a>
+        </div>
+        <section th:if="${(!guestLookupMode and !memberDashboard) or !#lists.isEmpty(currentBookings)}" id="scheduled-booking" class="bh-section" aria-labelledby="bh-scheduled" tabindex="-1">
             <div class="bh-section-title"><h2 id="bh-scheduled">예정된 예매</h2></div>
             <div th:if="${#lists.isEmpty(currentBookings)}" class="bh-empty">
                 <p>예정된 관람이 없어요.</p>
@@ -87,7 +98,7 @@
                         <form th:if="${booking.cancelable}" th:action="@{/booking/cancel}" method="post" data-confirm-cancellation>
                             <input type="hidden" name="bookingCode" th:value="${booking.bookingCode}">
                             <input type="hidden" name="cancelReason" value="사용자 요청">
-                            <input th:if="${!guestLookupMode}" type="hidden" name="redirectTo" value="/mypage/bookings">
+                            <input type="hidden" name="redirectTo" th:value="${guestLookupMode ? '/booking/history' : '/mypage/bookings'}">
                             <button type="submit" class="bh-btn">예매 취소</button>
                         </form>
                         <span th:unless="${booking.cancelable}" class="bh-muted" th:text="${booking.cancelAvailabilityLabel}">취소 불가</span>
@@ -96,7 +107,7 @@
             </article>
         </section>
 
-        <section th:if="${!guestLookupMode or !#lists.isEmpty(pastBookings)}" id="past-booking" class="bh-section" aria-labelledby="bh-past" tabindex="-1">
+        <section th:if="${(!guestLookupMode and !memberDashboard) or !#lists.isEmpty(pastBookings)}" id="past-booking" class="bh-section" aria-labelledby="bh-past" tabindex="-1">
             <div class="bh-section-title"><h2 id="bh-past">지난 예매</h2></div>
             <div th:if="${#lists.isEmpty(pastBookings)}" class="bh-empty"><p>지난 예매가 없어요.</p></div>
             <article class="bh-ticket" th:each="booking : ${pastBookings}">
@@ -122,7 +133,7 @@
             </article>
         </section>
 
-        <section th:if="${!guestLookupMode or !#lists.isEmpty(canceledBookings)}" id="canceled-booking" class="bh-section" aria-labelledby="bh-canceled" tabindex="-1">
+        <section th:if="${(!guestLookupMode and !memberDashboard) or !#lists.isEmpty(canceledBookings)}" id="canceled-booking" class="bh-section" aria-labelledby="bh-canceled" tabindex="-1">
             <div class="bh-section-title"><h2 id="bh-canceled">취소된 예매</h2></div>
             <div th:if="${#lists.isEmpty(canceledBookings)}" class="bh-empty"><p>취소된 예매가 없어요.</p></div>
             <article class="bh-ticket" th:each="booking : ${canceledBookings}">

@@ -7,50 +7,36 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import java.util.Comparator;
 import java.util.List;
-import java.util.function.Supplier;
+import java.util.Map;
 
 @Controller
 @RequiredArgsConstructor
 public class HomeController {
 
+    private static final int HOME_PROGRAM_LIMIT = 12;
+
     private final PublicMovieMetadataService publicMovieMetadataService;
 
     @GetMapping({"/", "/index.html"})
     public String home(Model model) {
-        List<PublicMovieMetadataDto> heroMovies = withLocalFallback(
-                publicMovieMetadataService.getHeroMovies(3),
-                () -> publicMovieMetadataService.getLocalHeroMovies(3)
-        );
-        List<PublicMovieMetadataDto> boxOfficeMovies = withLocalFallback(
-                publicMovieMetadataService.getPopularMovies(8),
-                () -> publicMovieMetadataService.getLocalActiveMovies(8)
-        );
-        List<PublicMovieMetadataDto> nowShowingMovies = withLocalFallback(
-                publicMovieMetadataService.getNowShowingMovies(8),
-                () -> publicMovieMetadataService.getLocalNowShowingMovies(8)
-        );
-        List<PublicMovieMetadataDto> comingSoonMovies = withLocalFallback(
-                publicMovieMetadataService.getComingSoonMovies(8),
-                () -> publicMovieMetadataService.getLocalComingSoonMovies(8)
-        );
+        var program = publicMovieMetadataService.getKoreanProgram();
+        var ranks = program.nowShowing().isEmpty() && program.comingSoon().isEmpty()
+                ? Map.<Long, Integer>of() : publicMovieMetadataService.getDailyTrendRanks();
+        Comparator<PublicMovieMetadataDto> trendOrder = Comparator.comparingInt(movie ->
+                movie.getTmdbId() == null ? Integer.MAX_VALUE : ranks.getOrDefault(movie.getTmdbId(), Integer.MAX_VALUE));
+        List<PublicMovieMetadataDto> heroMovies = program.movies().stream().limit(3).toList();
+        List<PublicMovieMetadataDto> nowShowingMovies = program.nowShowing().stream().sorted(trendOrder).limit(HOME_PROGRAM_LIMIT).toList();
+        List<PublicMovieMetadataDto> comingSoonMovies = program.comingSoon().stream().sorted(trendOrder).limit(HOME_PROGRAM_LIMIT).toList();
 
+        model.addAttribute("programToday", publicMovieMetadataService.programDate());
         model.addAttribute("heroMovies", heroMovies);
         model.addAttribute("featuredMovie", heroMovies.stream().findFirst().orElse(null));
-        model.addAttribute("boxOfficeMovies", boxOfficeMovies);
+        model.addAttribute("allProgramMovies", java.util.stream.Stream.concat(nowShowingMovies.stream(), comingSoonMovies.stream())
+                .sorted(trendOrder).toList());
         model.addAttribute("nowShowingMovies", nowShowingMovies);
         model.addAttribute("comingSoonMovies", comingSoonMovies);
         return "index";
-    }
-
-    private List<PublicMovieMetadataDto> withLocalFallback(
-            List<PublicMovieMetadataDto> tmdbMovies,
-            Supplier<List<PublicMovieMetadataDto>> localFallbackMovies
-    ) {
-        if (tmdbMovies != null && !tmdbMovies.isEmpty()) {
-            return tmdbMovies;
-        }
-
-        return localFallbackMovies.get();
     }
 }

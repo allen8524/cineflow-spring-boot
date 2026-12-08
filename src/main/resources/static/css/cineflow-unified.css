@@ -1,0 +1,224 @@
+/* Shared customer-centre styling for the rest of CineFlow. */
+:where(.cf-unified) {
+    --ui-paper: #fff;
+    --ui-ink: #161616;
+    --ui-muted: #646464;
+    --ui-line: #e8e8e8;
+    --ui-border: #ccc;
+    --ui-wash: #f6f6f6;
+    --ui-control: #3e3e3e;
+    --ui-control-hover: #242424;
+    --ui-accent: #b72b35;
+    --ui-focus: #19558a;
+    --ui-radius: 5px;
+    --ui-width: min(980px, calc(100% - 48px));
+    --ui-space-top: clamp(42px, 5.55vw, 71px);
+}
+body.cf-unified { color: var(--ui-ink); background: var(--ui-paper); }
+.cf-unified :is(.cf-header,.cf-footer) .cf-shell { width: var(--ui-width); }
+.cf-unified.cf-editorial .cf-footer { background: var(--ui-paper); border-top: 1px solid #ddd; }
+.cf-unified :is(.cf-header,.cf-footer) { --ed-line: var(--ui-line); }
+.cf-unified .cf-skip-link { opacity: 0; pointer-events: none; transition: none; }
+.cf-unified .cf-skip-link:focus { opacity: 1; pointer-events: auto; }
+.cf-unified #main-content :focus-visible, .cf-unified .ops-sidebar :focus-visible {
+    outline: 2px solid var(--ui-focus); outline-offset: 3px;
+}
+.cf-unified :is(.ticket-stage,.pay-stage) { width: var(--ui-width); padding-block: var(--ui-space-top) 72px; }
+.cf-unified :is(.svc-intro h1,.svc-recovery h1,.bh-heading h1,.ticket-title h1,.pay-column h1.pay-bar,.complete-title h1,.pay-empty h1,.ops-heading h1) {
+    color: var(--ui-ink); font-size: 24px; font-weight: 400; line-height: 1.2; letter-spacing: -.035em;
+}
+.cf-unified :is(.bh-heading,.svc-intro,.ops-heading) {
+    padding: 0 0 15px; border: 0; border-bottom: 1px solid var(--ui-line); border-radius: 0; background: none;
+}
+.cf-unified :is(.svc-form-box,.svc-recovery,.bh-lookup,.bh-help,.bh-ticket,.bh-empty,.bh-status-nav,.ops-kpi,.ops-panel,.booking-panel,.empty-state-card) {
+    border-radius: var(--ui-radius); box-shadow: none;
+}
+.cf-unified :is(.svc-form-box,.bh-help,.bh-empty,.ops-kpi,.ops-management .admin-filter-form) { background: var(--ui-wash); }
+.cf-unified :is(.svc-shell .svc-button,.bh-main .bh-btn,.pay-stage .complete-button,.ops-button) {
+    min-height: 40px; border-radius: var(--ui-radius); font-weight: 550;
+}
+.cf-unified :is(.svc-shell .svc-button--primary,.bh-main .bh-btn--primary,.pay-stage .complete-primary,.ops-button,.pay-submit) {
+    border-color: var(--ui-control); background: var(--ui-control); color: #fff;
+}
+.cf-unified :is(.svc-shell .svc-button--primary,.bh-main .bh-btn--primary,.pay-stage .complete-primary,.ops-button,.pay-submit):hover {
+    border-color: var(--ui-control-hover); background: var(--ui-control-hover); color: #fff;
+}
+.cf-unified :is(.auth-field input,.bh-lookup input,.pay-fields input) {
+    background: #f8f8f8; border-color: var(--ui-border); border-radius: 4px;
+}
+
+/* Account and booking history */
+.cf-unified.cf-service { --svc-page: var(--ui-paper); --svc-line: var(--ui-line); --svc-text: var(--ui-ink); --svc-muted: var(--ui-muted); }
+.cf-unified .svc-shell, .cf-unified .bh-main { width: var(--ui-width); padding: var(--ui-space-top) 0 72px; }
+.cf-unified .svc-intro { margin-bottom: 19px; }
+.cf-unified .auth-field input.is-invalid { border-color: var(--ui-accent); }
+.cf-unified.cf-history { --bh-bg: var(--ui-paper); --bh-line: var(--ui-line); --bh-ink: var(--ui-ink); --bh-muted: var(--ui-muted); }
+.cf-unified .bh-heading { flex-wrap: wrap; }
+.cf-unified .bh-main h2 { font-size: 20px; font-weight: 400; }
+.cf-unified .bh-status-nav { border: 0; border-bottom: 1px solid var(--ui-border); border-radius: 0; }
+.cf-unified .bh-status-nav a { min-height: 48px; }
+.cf-unified .bh-status-nav a + a { border-inline-start: 0; }
+
+/* The same underlined navigation for checkout and administrator tabs. */
+.cf-unified :is(.ticket-steps,.pay-steps) { color: var(--ui-muted); background: var(--ui-paper); }
+.cf-unified :is(.ticket-steps,.pay-steps) ol {
+    grid-template: auto / repeat(4,minmax(0,1fr)); height: auto; min-height: 50px; border-bottom: 1px solid var(--ui-border);
+}
+.cf-unified :is(.ticket-steps,.pay-steps) li {
+    min-width: 0; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--ui-muted);
+}
+.cf-unified :is(.ticket-steps,.pay-steps) li + li { border-inline-start: 0; border-top: 0; }
+.cf-unified :is(.ticket-steps,.pay-steps) a { background: none; color: var(--ui-ink); }
+.cf-unified :is(.ticket-steps,.pay-steps) a:hover { background: var(--ui-wash); color: var(--ui-ink); }
+.cf-unified :is(.ticket-steps,.pay-steps) [aria-current="step"] {
+    border-bottom-color: var(--ui-ink); color: var(--ui-ink); background: var(--ui-paper);
+}
+
+/* Seat map: scroll only the seating area; retain all seat-state distinctions. */
+.cf-unified .ticket-board {
+    --ticket-red: var(--ui-accent); --ticket-ink: var(--ui-ink); --seat-normal: #fff; --seat-reserved: #626262; --seat-blocked: #343438;
+    grid-template: "steps" auto "title" auto "screening" auto "seats" auto "checkout" auto / minmax(0,1fr);
+    color: var(--ui-ink); background: var(--ui-paper);
+}
+.cf-unified .ticket-title { display: flex; justify-content: space-between; flex-wrap: wrap; padding-inline: 0; }
+.cf-unified .ticket-title p { color: var(--ui-muted); }
+.cf-unified .ticket-screening { background: var(--ui-wash); border: 1px solid var(--ui-line); border-radius: var(--ui-radius); }
+.cf-unified .ticket-auditorium { margin-top: 16px; background: var(--ui-paper); color: var(--ui-ink); border: 1px solid var(--ui-line); border-radius: var(--ui-radius); min-height: 340px; }
+.cf-unified .ticket-screen { border: 1px solid var(--ui-border); border-radius: var(--ui-radius); background: var(--ui-wash); color: var(--ui-ink); }
+.cf-unified :is(.ticket-instruction,.ticket-row-name,.ticket-map-empty,.ticket-key,.ticket-reset) { color: var(--ui-muted); }
+.cf-unified .ticket-row button.seat, .cf-unified .ticket-key i { border: 1px solid #a2a2a2; }
+.cf-unified .ticket-row button.seat:is(.reserved,.held,.disabled-seat,.selected) { border-color: transparent; }
+.cf-unified .ticket-validation { color: #972535; }
+.cf-unified .ticket-checkout {
+    margin-top: 16px; background: var(--ui-wash); color: var(--ui-ink); border-block: 1px solid var(--ui-line); align-items: center;
+}
+.cf-unified .ticket-total :is(strong,#selected-seat-names) { color: var(--ui-ink); }
+.cf-unified .ticket-checkout > button { margin: 5px 8px; border-radius: var(--ui-radius); background: var(--ui-control); }
+.cf-unified .ticket-checkout > button:hover:not(:disabled) { background: var(--ui-control-hover); }
+.cf-unified .ticket-checkout > button:disabled { background: #e0e0e0; color: #565656; }
+
+/* Checkout and receipt */
+.cf-unified .pay-board {
+    --pay-red: var(--ui-accent); --pay-ink: var(--ui-ink); --pay-line: var(--ui-line);
+    grid-template-columns: minmax(0,1fr) minmax(0,1.45fr) minmax(0,1.35fr);
+    min-height: 0;
+}
+.cf-unified .pay-board > .pay-steps { grid-column: 1/-1; }
+.cf-unified .pay-stage > .pay-board > .pay-column { border-top: 1px solid var(--ui-line); }
+.cf-unified .pay-board :is(.pay-order,.complete-ticket) { border-inline-start: 0; }
+.cf-unified .pay-column .pay-bar { background: var(--ui-paper); border-bottom: 1px solid var(--ui-border); color: var(--ui-ink); text-align: left; justify-items: start; padding-inline: clamp(12px, 2vw, 22px); }
+.cf-unified .pay-column h2.pay-bar { font-size: 18px; font-weight: 550; }
+.cf-unified :is(.pay-methods,.complete-side) { background: var(--ui-wash); }
+.cf-unified .pay-confirm .pay-totals, .cf-unified .complete-side .complete-receipt .complete-amount { background: var(--ui-wash); color: var(--ui-ink); }
+.cf-unified .pay-totals > div + div { border-top-color: var(--ui-border); }
+.cf-unified .complete-amount :is(dt,dd) { color: var(--ui-ink); }
+.cf-unified .pay-submit { min-height: 46px; border-radius: var(--ui-radius); font-size: 16px; font-weight: 550; }
+.cf-unified .pay-empty { background: var(--ui-wash); border: 1px solid var(--ui-line); border-radius: var(--ui-radius); }
+.cf-unified .pay-board.complete-board {
+    grid-template-columns: minmax(0,1.5fr) minmax(0,1fr);
+    grid-template-areas: "steps steps" "title title" "notice notice" "ticket receipt";
+    grid-template-rows: auto auto auto 1fr;
+}
+.cf-unified .pay-board.complete-detail { grid-template-areas: "title title" "notice notice" "ticket receipt"; grid-template-rows: auto auto 1fr; }
+.cf-unified .complete-title {
+    display: flex; justify-content: space-between; flex-wrap: wrap;
+    padding-inline: 0; background: var(--ui-paper); color: var(--ui-ink); border-bottom: 1px solid var(--ui-line);
+}
+.cf-unified .complete-title a { color: var(--ui-muted); }
+
+/* Film details keep their own poster and hierarchy within the shared canvas. */
+.cf-unified.cf-movie-profile { --ed-paper: var(--ui-paper); --ed-ink: var(--ui-ink); --ed-line: var(--ui-line); --ed-muted: var(--ui-muted); }
+.cf-unified .storefront-detail-page :is(.detail-path,.movie-detail-top,.detail-body) { background: var(--ui-paper); border-color: var(--ui-line); }
+.cf-unified .storefront-detail-page :is(.detail-path,.movie-detail-top,.detail-body) > .container {
+    width: var(--ui-width); max-width: none; padding-inline: 0;
+}
+.cf-unified.cf-movie-profile .detail-page--info-only .detail-path > .container { width: var(--ui-width); max-width: none; padding-inline: 0; }
+.cf-unified .storefront-detail-page .detail-copy-panel h1 { font-size: clamp(24px,3.2vw,36px); font-weight: 550; }
+.cf-unified .storefront-detail-page :is(.detail-poster-card,.detail-hero-booking,.detail-block,.recommend-card,.theater-link-card,.hero-btn) {
+    border-radius: var(--ui-radius); box-shadow: none;
+}
+.cf-unified .storefront-detail-page .detail-hero-booking { background: var(--ui-wash); }
+.cf-unified .storefront-detail-page .hero-btn.primary:is(a,button) { background: var(--ui-control); border-color: var(--ui-control); color: #fff; }
+.cf-unified .storefront-detail-page .hero-btn.primary:is(a,button):hover { background: var(--ui-control-hover); border-color: var(--ui-control-hover); }
+
+/* Administrator navigation uses the support tabs without compromising dense tables. */
+.cf-unified.ops-dashboard { --ink: var(--ui-ink); --muted: var(--ui-muted); --line: var(--ui-line); --page: var(--ui-paper); }
+.cf-unified .ops-frame { display: block; }
+.cf-unified .ops-sidebar {
+    position: static; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center;
+    width: var(--ui-width); margin-inline: auto; height: auto; overflow: visible;
+    gap: 10px; padding: 14px 0 0; border: 0;
+}
+.cf-unified .ops-sidebar .ops-nav-label, .cf-unified .ops-heading .ops-kicker { display: none; }
+.cf-unified .ops-nav {
+    grid-column: 1/-1; grid-row: 2; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 0;
+    border-bottom: 1px solid var(--ui-border);
+}
+.cf-unified .ops-nav a {
+    justify-content: center; text-align: center; color: var(--ui-muted); min-height: 50px; padding: 7px 3px;
+    border-radius: 0; border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
+.cf-unified .ops-nav a[aria-current="page"] {
+    color: var(--ui-ink); background: var(--ui-paper); border-bottom-color: var(--ui-ink); box-shadow: none;
+}
+.cf-unified .ops-nav a:hover, .cf-unified .ops-account :is(a,button):hover { background: var(--ui-wash); }
+.cf-unified .ops-account { display: flex; flex-wrap: wrap; padding: 0; margin: 0; border: 0; justify-content: flex-end; }
+.cf-unified .ops-main { width: var(--ui-width); padding: var(--ui-space-top) 0 72px; }
+.cf-unified .ops-heading { flex-wrap: wrap; }
+.cf-unified .ops-main h2 { font-size: 20px; font-weight: 400; }
+.cf-unified.ops-management .admin-table th { background: var(--ui-wash); }
+.cf-unified.ops-management :is(.hero-btn,.detail-link,.admin-filter-actions button) { border-radius: var(--ui-radius); }
+.cf-unified.ops-management :is(.hero-btn.primary,.admin-filter-actions button) { background: var(--ui-control); border-color: var(--ui-control); color: #fff; }
+.cf-unified.ops-management :is(.hero-btn.primary,.admin-filter-actions button):hover { background: var(--ui-control-hover); border-color: var(--ui-control-hover); }
+.cf-unified.ops-management :is(input:not([type=checkbox],[type=hidden]),select,textarea):not([aria-invalid="true"]) { border-color: var(--ui-border); border-radius: 4px; }
+
+@media (max-width: 780px) {
+    .cf-unified .pay-board, .cf-unified .pay-board.complete-board { grid-template-columns: minmax(0,1fr); }
+    .cf-unified .pay-board.complete-board { grid-template-areas: "steps" "title" "notice" "ticket" "receipt"; grid-template-rows: auto; }
+    .cf-unified .pay-board.complete-detail { grid-template-areas: "title" "notice" "ticket" "receipt"; }
+}
+@media (max-width: 580px) {
+    body.cf-unified { --ui-width: calc(100% - 28px); }
+    .cf-unified .ops-nav { grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 2px; }
+    .cf-unified .ops-account :is(a,button) { padding-inline: 5px; font-size: 12px; }
+    .cf-unified .pay-fields { grid-template-columns: minmax(0,1fr); }
+}
+
+.cf-unified .bh-heading-links { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.svc-mypage .mypage-nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-bottom: 1px solid var(--ui-border); }
+.cf-unified .svc-mypage .mypage-nav a {
+    display: grid; place-items: center; min-height: 50px; margin-bottom: -1px;
+    border-bottom: 3px solid transparent; color: var(--ui-muted);
+}
+.cf-unified .svc-mypage .mypage-nav a:is([aria-current="page"],:hover) { color: var(--ui-ink); }
+.svc-mypage .mypage-nav [aria-current="page"] { border-bottom-color: var(--ui-ink); }
+.svc-mypage .mypage-member { margin-block: 32px; }
+.cf-service .svc-mypage .mypage-member h2 { font-size: 20px; font-weight: 400; padding-bottom: 12px; border-bottom: 1px solid var(--ui-border); }
+.svc-mypage .mypage-member dl > div {
+    display: grid; grid-template-columns: minmax(90px,20%) minmax(0,1fr); gap: 12px;
+    padding: 13px 6px; border-bottom: 1px solid var(--ui-line);
+}
+.svc-mypage .mypage-member dd { overflow-wrap: anywhere; }
+.svc-mypage .mypage-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+
+.cf-unified :is(.bh-mypage,.svc-mypage) { padding-top: 28px; }
+.mypage-hero { background: linear-gradient(#e8dfd7 0 78%, transparent 78%); padding-top: 44px; }
+.mypage-hero-card {
+    width: var(--ui-width); margin-inline: auto;
+    background: var(--ui-paper); border: 1px solid var(--ui-line); border-radius: 10px;
+    box-shadow: 0 4px 12px rgb(0 0 0 / .075);
+}
+.mypage-greeting { padding: clamp(18px,3vw,30px); min-width: 0; }
+.cf-unified .mypage-greeting h1 { margin: 0; color: var(--ui-ink); font-size: clamp(19px, 2.5vw, 24px); font-weight: 400; overflow-wrap: anywhere; }
+.mypage-greeting dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 17px 0 0; padding-top: 13px; border-top: 1px solid var(--ui-line); }
+.mypage-greeting dl div { display: grid; gap: 3px; }
+.mypage-greeting dt { font-size: 13px; color: var(--ui-muted); }
+.mypage-greeting dd { margin: 0; font-size: 21px; font-weight: 650; }
+.cf-unified .bh-mypage .mypage-nav a { display: grid; place-items: center; min-height: 50px; border-bottom: 3px solid transparent; color: var(--ui-muted); }
+.cf-unified .bh-mypage .mypage-nav a[aria-current="page"] { border-bottom-color: var(--ui-ink); color: var(--ui-ink); }
+.mypage-empty { min-height: 300px; display: grid; align-content: center; justify-items: center; gap: 14px; text-align: center; }
+.mypage-empty span { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 14px; background: var(--ui-wash); font-size: 24px; }
+.cf-unified .mypage-empty p { color: var(--ui-ink); font-size: 19px; }
+@media (max-width: 580px) {
+    .mypage-hero { padding-top: 24px; }
+}

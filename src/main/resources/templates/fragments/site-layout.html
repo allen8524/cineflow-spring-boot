@@ -1,5 +1,12 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:fragment="tabIdentity(pageName)">
+        <title th:text="${pageName == null ? 'CineFlow' : pageName + ' - CineFlow'}">CineFlow</title>
+        <link rel="icon" type="image/svg+xml" th:href="@{/images/cineflow-favicon.svg}">
+        <link rel="stylesheet" th:href="@{/css/cineflow-rating.css}">
+    </th:block>
+</head>
 <body>
 <th:block th:fragment="brand">
     <a class="cf-brand" th:href="@{/}" aria-label="CineFlow 홈">
@@ -21,7 +28,6 @@
             </button>
             <div class="cf-header__navigation" id="cf-site-navigation">
                 <nav class="cf-nav" aria-label="주 메뉴">
-                    <a th:href="@{/movies}" th:attr="aria-current=${activeMenu == 'movies' ? 'page' : null}">영화</a>
                     <a th:href="@{/booking}" th:attr="aria-current=${activeMenu == 'booking' ? 'page' : null}">상영시간표</a>
                     <a th:href="@{/booking/history}" th:attr="aria-current=${activeMenu == 'bookingHistory' ? 'page' : null}">예매내역</a>
                     <a th:href="@{/support}" th:attr="aria-current=${activeMenu == 'support' ? 'page' : null}">고객센터</a>
@@ -42,7 +48,7 @@
                 </div>
                 <div>
                     <h2>예매</h2>
-                    <a th:href="@{/movies}">전체 영화</a>
+                    <a th:href="@{/#now-playing}">영화 보기</a>
                     <a th:href="@{/booking}">빠른예매</a>
                     <a th:href="@{/booking/history}">예매내역</a>
                 </div>
@@ -51,6 +57,7 @@
                     <a th:href="@{/support#faq}">자주 묻는 질문</a>
                     <a th:href="@{/support#cancel-policy}">취소 · 환불</a>
                     <a th:href="@{/support#inquiry}">1:1 문의</a>
+                    <a th:href="@{/support#service-info}">서비스 정보</a>
                 </div>
                 <div>
                     <h2>고객지원</h2>
@@ -61,7 +68,6 @@
             </div>
             <div class="cf-footer__end">
                 <small>© 2026 CineFlow</small>
-                <small>영화 정보 및 이미지: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a></small>
             </div>
         </div>
     </footer>
