@@ -10,38 +10,49 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
-    <link rel="stylesheet" th:href="@{/css/cineflow-view.css(v='card-preview')}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-view.css(v='catalog-toolbar')}">
 </head>
 <body class="cf-editorial cf-library">
 <header th:replace="~{fragments/site-layout :: siteHeader('movies')}"></header>
 
-<main class="cf-catalog" id="main-content" tabindex="-1">
+<main class="cf-catalog" id="main-content" tabindex="-1"
+      th:with="liveMovies=${movies.?[liveMetadata]}, catalogMovies=${#lists.isEmpty(liveMovies) ? movies : liveMovies}">
     <div class="cf-shell">
-        <nav class="cf-crumb" aria-label="현재 위치"><a th:href="@{/}">홈</a><span aria-current="page">영화</span></nav>
-        <h1 class="cf-sr">전체 영화</h1>
-        <form id="cf-catalog-filter" class="cf-catalog-filter" role="search" hidden>
-            <label for="cf-movie-search">영화 제목</label>
-            <input type="search" id="cf-movie-search" placeholder="예: 쥬라기 공원" autocomplete="off">
-            <label for="cf-movie-status">상영 상태</label>
-            <select id="cf-movie-status"><option value="">전체</option><option value="now-showing">상영 중</option><option value="upcoming">개봉 예정</option></select>
-            <button type="reset">초기화</button>
-        </form>
-        <div class="cf-catalog__count">
-            <strong id="cf-movie-count" aria-live="polite" th:text="|전체 ${#lists.size(movies)}편|">전체 0편</strong>
-            <span>상영시간표가 있는 영화만 예매할 수 있어요.</span>
+        <div class="cf-library__heading">
+            <h1>전체 영화</h1>
+            <span id="cf-movie-count" role="status" th:text="|전체 ${#lists.size(catalogMovies)}편|">전체 0편</span>
         </div>
+        <form id="cf-catalog-filter" class="cf-catalog-filter" role="search" aria-label="영화 검색 및 필터" hidden>
+            <fieldset class="cf-catalog-filter__states">
+                <legend class="cf-sr">상영 상태</legend>
+                <input type="radio" name="status" id="cf-status-all" value="" checked>
+                <label for="cf-status-all">전체</label>
+                <input type="radio" name="status" id="cf-status-now" value="now-showing">
+                <label for="cf-status-now">상영 중</label>
+                <input type="radio" name="status" id="cf-status-upcoming" value="upcoming">
+                <label for="cf-status-upcoming">개봉 예정</label>
+            </fieldset>
+            <div class="cf-catalog-filter__search">
+                <label class="cf-sr" for="cf-movie-search">영화 제목</label>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
+                <input type="search" id="cf-movie-search" placeholder="영화 제목 검색" autocomplete="off">
+                <button class="cf-catalog-filter__reset" type="reset" aria-label="검색 및 필터 초기화" title="검색 및 필터 초기화" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 7 10 10M17 7 7 17"/></svg>
+                </button>
+            </div>
+        </form>
         <h2 class="cf-sr">영화 목록</h2>
-        <div class="cf-film-grid" th:if="${!#lists.isEmpty(movies)}">
-            <th:block th:each="movie, stat : ${movies}"><article th:replace="~{fragments/program-movie :: card(${movie}, ${stat.count}, ${null})}"></article></th:block>
+        <div class="cf-film-grid" th:if="${!#lists.isEmpty(catalogMovies)}">
+            <th:block th:each="movie, stat : ${catalogMovies}"><article th:replace="~{fragments/program-movie :: card(${movie}, ${stat.count}, ${null})}"></article></th:block>
         </div>
         <p id="cf-no-results" class="cf-empty" hidden>검색 조건에 맞는 영화가 없어요.</p>
-        <p class="cf-empty" th:if="${#lists.isEmpty(movies)}">표시할 영화가 아직 없어요. 잠시 후 다시 확인해 주세요.</p>
+        <p class="cf-empty" th:if="${#lists.isEmpty(catalogMovies)}">표시할 영화가 아직 없어요. 잠시 후 다시 확인해 주세요.</p>
     </div>
 </main>
 
 <footer th:replace="~{fragments/site-layout :: siteFooter}"></footer>
 
-<script defer th:src="@{/js/cineflow-catalog-filter.js(v='shared-cards')}"></script>
+<script defer th:src="@{/js/cineflow-catalog-filter.js(v='catalog-toolbar')}"></script>
 <script defer th:src="@{/js/cineflow-program.js(v='shared-cards')}"></script>
 </body>
 </html>
