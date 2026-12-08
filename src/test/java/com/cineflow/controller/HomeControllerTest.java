@@ -69,4 +69,22 @@ class HomeControllerTest {
                 .andExpect(model().attribute("nowShowingMovies", List.of(heroMovie)))
                 .andExpect(model().attributeExists("comingSoonMovies"));
     }
+
+    @Test
+    void homeRanksEligibleMoviesByDailyTrendAndLeavesUnrankedOnesInOriginalOrder() throws Exception {
+        var one = PublicMovieMetadataDto.builder().localMovieId(10L).tmdbId(1L).build();
+        var two = PublicMovieMetadataDto.builder().localMovieId(5L).tmdbId(2L).build();
+        var unlinked = PublicMovieMetadataDto.builder().localMovieId(7L).build();
+        var upcoming = PublicMovieMetadataDto.builder().tmdbId(3L).build();
+        var upcomingUnranked = PublicMovieMetadataDto.builder().tmdbId(4L).build();
+
+        when(publicMovieMetadataService.getKoreanProgram()).thenReturn(
+                new PublicMovieMetadataService.KoreanProgram(List.of(one, unlinked, two), List.of(upcomingUnranked, upcoming)));
+        when(publicMovieMetadataService.getDailyTrendRanks()).thenReturn(java.util.Map.of(99L, 0, 3L, 1, 2L, 2));
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("nowShowingMovies", List.of(two, one, unlinked)))
+                .andExpect(model().attribute("comingSoonMovies", List.of(upcoming, upcomingUnranked)))
+                .andExpect(model().attribute("heroMovies", List.of(upcoming, two, one)));
+    }
 }

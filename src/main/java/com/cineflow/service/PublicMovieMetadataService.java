@@ -79,6 +79,7 @@ public class PublicMovieMetadataService {
     private final MovieRepository movieRepository;
     private Clock clock;
     private ProgramCache programCache;
+    private TrendCache trendCache;
     private final Map<String, MetadataCacheEntry> metadataCache = new ConcurrentHashMap<>();
 
     public PublicMovieMetadataService(TmdbClient tmdbClient, MovieRepository movieRepository) {
@@ -91,6 +92,7 @@ public class PublicMovieMetadataService {
     PublicMovieMetadataService useClock(Clock clock) {
         this.clock = Objects.requireNonNull(clock, "Clock is required.");
         this.programCache = null;
+        this.trendCache = null;
         return this;
     }
 
@@ -158,6 +160,35 @@ public class PublicMovieMetadataService {
             return java.util.stream.Stream.concat(nowShowing.stream(), comingSoon.stream()).toList();
         }
     }
+
+    public synchronized Map<Long, Integer> getDailyTrendRanks() {
+        if (!tmdbClient.isConfigured()) {
+            return Map.of();
+        }
+        Instant now = clock.instant();
+        if (trendCache != null && now.isBefore(trendCache.expiresAt())) {
+            return trendCache.ranks();
+        }
+        try {
+            var ranks = new LinkedHashMap<Long, Integer>();
+            var response = tmdbClient.getDailyTrendingMovies();
+            if (response != null && response.getResults() != null) {
+                for (var movie : response.getResults()) {
+                    if (movie != null && movie.getId() != null) {
+                        ranks.putIfAbsent(movie.getId(), ranks.size());
+                    }
+                }
+            }
+            Map<Long, Integer> result = Map.copyOf(ranks);
+            trendCache = new TrendCache(now.plus(result.isEmpty() ? FALLBACK_METADATA_CACHE_TTL : LIVE_METADATA_CACHE_TTL), result);
+        } catch (TmdbClientException exception) {
+            log.warn("TMDB daily trending unavailable; retaining the original program order.");
+            trendCache = new TrendCache(now.plus(FALLBACK_METADATA_CACHE_TTL), Map.of());
+        }
+        return trendCache.ranks();
+    }
+
+    private record TrendCache(Instant expiresAt, Map<Long, Integer> ranks) {}
 
     private record ProgramCache(LocalDate date, Instant expiresAt, KoreanProgram program) {}
 

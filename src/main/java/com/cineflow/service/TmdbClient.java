@@ -74,6 +74,13 @@ public class TmdbClient {
         return getMovieCollection("/movie/popular");
     }
 
+    public TmdbMovieSearchResponseDto getDailyTrendingMovies() {
+        return getMovieCollection(uri -> withApiKey(uri)
+                .path("/trending/movie/day")
+                .queryParam("language", tmdbProperties.resolveLanguage())
+                .build());
+    }
+
     public TmdbMovieSearchResponseDto getUpcomingMovies() {
         return getMovieCollection("/movie/upcoming");
     }

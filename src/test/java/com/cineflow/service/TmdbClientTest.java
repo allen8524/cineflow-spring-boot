@@ -91,4 +91,18 @@ class TmdbClientTest {
                 });
         server.verify();
     }
+
+    @Test
+    void dailyTrendingRequestsTheDayWindowAndKeepsReturnedOrder() {
+        properties.setBearerToken("fixture-token");
+        server.expect(requestTo("https://tmdb.example.invalid/3/trending/movie/day?language=ko-KR"))
+                .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer fixture-token"))
+                .andRespond(withSuccess("""
+                        {"results":[{"id":3},{"id":1}]}
+                        """, MediaType.APPLICATION_JSON));
+        assertThat(client.getDailyTrendingMovies().getResults())
+                .extracting(com.cineflow.dto.TmdbMovieSummaryDto::getId)
+                .containsExactly(3L, 1L);
+        server.verify();
+    }
 }

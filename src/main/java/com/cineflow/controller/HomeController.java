@@ -7,7 +7,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequiredArgsConstructor
@@ -20,9 +22,13 @@ public class HomeController {
     @GetMapping({"/", "/index.html"})
     public String home(Model model) {
         var program = publicMovieMetadataService.getKoreanProgram();
-        List<PublicMovieMetadataDto> heroMovies = program.movies().stream().limit(3).toList();
-        List<PublicMovieMetadataDto> nowShowingMovies = program.nowShowing().stream().limit(HOME_PROGRAM_LIMIT).toList();
-        List<PublicMovieMetadataDto> comingSoonMovies = program.comingSoon().stream().limit(HOME_PROGRAM_LIMIT).toList();
+        var ranks = program.nowShowing().isEmpty() && program.comingSoon().isEmpty()
+                ? Map.<Long, Integer>of() : publicMovieMetadataService.getDailyTrendRanks();
+        Comparator<PublicMovieMetadataDto> trendOrder = Comparator.comparingInt(movie ->
+                movie.getTmdbId() == null ? Integer.MAX_VALUE : ranks.getOrDefault(movie.getTmdbId(), Integer.MAX_VALUE));
+        List<PublicMovieMetadataDto> heroMovies = program.movies().stream().sorted(trendOrder).limit(3).toList();
+        List<PublicMovieMetadataDto> nowShowingMovies = program.nowShowing().stream().sorted(trendOrder).limit(HOME_PROGRAM_LIMIT).toList();
+        List<PublicMovieMetadataDto> comingSoonMovies = program.comingSoon().stream().sorted(trendOrder).limit(HOME_PROGRAM_LIMIT).toList();
 
         model.addAttribute("programToday", publicMovieMetadataService.programDate());
         model.addAttribute("heroMovies", heroMovies);
