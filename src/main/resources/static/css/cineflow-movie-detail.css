@@ -40,7 +40,7 @@
 .md-cast { display:grid; grid-auto-flow:column; grid-auto-columns:110px; gap:13px; overflow-x:auto; padding:3px 0 8px; }
 .md-cast img { display:block; width:64px;height:82px;object-fit:cover;border-radius:4px; margin-bottom:5px; }
 .md-cast strong,.md-cast span { display:block; }
-.md-cast span,.md-source { color:var(--ui-muted); font-size:13px; }
+.md-cast span { color:var(--ui-muted); font-size:13px; }
 .md-media { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(190px,calc((100% - 30px)/4)); gap:10px; overflow-x:auto; padding:12px 4px 10px; scroll-snap-type:x proximity; }
 .md-media li { min-width:0; scroll-snap-align:start; }
 .cf-unified a.md-media-link { display:block; color:var(--ui-ink); }
@@ -65,8 +65,6 @@
 }
 
 .md-intro { align-content: center; }
-.md-media-actions:has(a) { margin-block: 8px 16px; }
-.cf-unified .storefront-detail-page .md-media-actions .md-button { border-radius: 999px; border-color: #767676; }
 .cf-unified .storefront-detail-page .md-button--primary {
     min-height: 52px; width: min(100%,320px); border-radius: 999px; font-size: 17px;
     background: var(--ed-red); border-color: var(--ed-red);

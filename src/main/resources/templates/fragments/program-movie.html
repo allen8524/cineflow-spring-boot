@@ -30,7 +30,7 @@
                   th:text="${countdown}">D-8</span>
             <span class="cf-program-card__status" th:if="${movie.nowShowing}">
                 <span class="cf-program-card__score" th:if="${movie.score != null and (movie.liveMetadata or movie.score > 0)}"
-                      th:attr="aria-label=${(movie.liveMetadata ? 'TMDB ' : '') + '평점 ' + movie.scoreText + '점'}">
+                      th:attr="aria-label=${'평점 ' + movie.scoreText + '점'}">
                     <span aria-hidden="true">★</span> <span th:text="${movie.scoreText}">8.5</span>
                 </span>
                 <span>상영 중</span>

@@ -3,7 +3,7 @@
 <head>
     <th:block th:replace="~{fragments/site-layout :: tabIdentity('영화 상세')}"></th:block>
     <meta charset="UTF-8">
-    <meta name="description" content="TMDB 영화 상세 정보를 기준으로 보여주는 CineFlow 영화 상세 페이지">
+    <meta name="description" content="영화 줄거리, 출연진, 예고편과 상영 정보를 확인하세요.">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="format-detection" content="telephone=no">
     <link rel="stylesheet" th:href="@{/css/plugins.css}">
@@ -41,14 +41,8 @@
                     <li th:text="${movie.releaseDateValueText}">개봉일</li>
                     <li th:text="${movie.runningTimeText}">상영시간</li>
                     <li><th:block th:replace="~{fragments/movie-rating :: badge(${movie.ageBadgeText}, true)}"></th:block></li>
-                    <li th:if="${movie.liveMetadata and movie.score != null}" th:text="|TMDB ${movie.scoreText}/10|">TMDB 평점</li>
+                    <li th:if="${movie.liveMetadata and movie.score != null}" th:text="|평점 ${movie.scoreText}/10|">영화 평점</li>
                 </ul>
-                <div class="md-media-actions">
-                    <a class="md-button" th:if="${!#lists.isEmpty(presentation.trailers)}"
-                       th:href="${presentation.trailers[0].watchUrl}"
-                       th:data-embed="${presentation.trailers[0].embedUrl}"
-                       th:data-title="${presentation.trailers[0].name}" target="_blank" rel="noopener noreferrer">예고편 재생</a>
-                </div>
                 <div class="md-synopsis">
                     <h2>줄거리</h2>
                     <p th:text="${movie.descriptionText}">영화 줄거리</p>
@@ -120,7 +114,6 @@
                 </li>
             </ul>
         </section>
-        <p class="md-source" th:if="${movie.liveMetadata}">영화 정보 및 미디어: <a href="https://www.themoviedb.org/" rel="noopener noreferrer">TMDB</a></p>
     </div>
 
     <dialog class="md-dialog" aria-labelledby="md-dialog-heading">
