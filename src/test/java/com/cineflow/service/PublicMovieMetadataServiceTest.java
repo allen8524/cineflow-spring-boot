@@ -110,6 +110,32 @@ class PublicMovieMetadataServiceTest {
     }
 
     @Test
+    void showsOnlyActualTmdbVotes() {
+        TmdbMovieSummaryDto rated = new TmdbMovieSummaryDto();
+        rated.setId(770L);
+        rated.setTitle("Rated");
+        rated.setVoteAverage(8.47);
+        rated.setVoteCount(57);
+        TmdbMovieSummaryDto unrated = new TmdbMovieSummaryDto();
+        unrated.setId(771L);
+        unrated.setTitle("Unrated");
+        unrated.setVoteAverage(0.0);
+        unrated.setVoteCount(0);
+        TmdbMovieSearchResponseDto response = new TmdbMovieSearchResponseDto();
+        response.setResults(List.of(rated, unrated));
+        when(tmdbClient.isConfigured()).thenReturn(true);
+        when(tmdbClient.getNowPlayingMovies()).thenReturn(response);
+        TmdbMovieDetailDto detail = new TmdbMovieDetailDto();
+        detail.setId(770L);
+        detail.setTitle("Rated");
+        when(tmdbClient.getMovieDetailWithMedia(770L)).thenReturn(detail);
+
+        var cards = publicMovieMetadataService.getNowShowingMovies(2);
+        assertThat(cards.get(0).getScoreText()).isEqualTo("8.5");
+        assertThat(cards.get(1).getScore()).isNull();
+    }
+
+    @Test
     void resolveMetadataUsesTmdbDetailWithLocalDisplayMetadataFirst() {
         Movie movie = Movie.builder()
                 .id(1L)

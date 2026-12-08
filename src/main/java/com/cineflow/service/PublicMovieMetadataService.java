@@ -572,7 +572,7 @@ public class PublicMovieMetadataService {
                 .active(resolveActive(linkedMovie))
                 .status(resolveStatus(linkedMovie, statusHint, summary.getReleaseDate()))
                 .bookingRate(null)
-                .score(null)
+                .score(verifiedVoteAverage(summary.getVoteAverage(), summary.getVoteCount()))
                 .shortDescription(resolveShortDescription(overview))
                 .liveMetadata(true)
                 .build();
@@ -610,7 +610,8 @@ public class PublicMovieMetadataService {
                 .active(resolveActive(linkedMovie))
                 .status(resolveStatus(linkedMovie, statusHint, releaseDate))
                 .bookingRate(null)
-                .score(null)
+                .score(firstNonNull(verifiedVoteAverage(detail.getVoteAverage(), detail.getVoteCount()),
+                        fallback != null && fallback.isLiveMetadata() ? fallback.getScore() : null))
                 .shortDescription(resolveShortDescription(overview, fallback != null ? fallback.getShortDescription() : null))
                 .liveMetadata(true)
                 .build();
@@ -743,7 +744,7 @@ public class PublicMovieMetadataService {
                 .active(resolveActive(movie))
                 .status(resolveStatus(movie, cachedMetadata.getStatus(), cachedMetadata.getReleaseDate()))
                 .bookingRate(null)
-                .score(null)
+                .score(cachedMetadata.getScore())
                 .shortDescription(resolveShortDescription(cachedMetadata.getOverview(), cachedMetadata.getShortDescription()))
                 .liveMetadata(true)
                 .build();
@@ -931,6 +932,11 @@ public class PublicMovieMetadataService {
                 .filter(Objects::nonNull)
                 .findFirst()
                 .orElse(null);
+    }
+
+    private Double verifiedVoteAverage(Double average, Integer count) {
+        return count != null && count > 0 && average != null && Double.isFinite(average)
+                && average >= 0 && average <= 10 ? average : null;
     }
 
     private boolean resolveBookingOpen(Movie linkedMovie) {
