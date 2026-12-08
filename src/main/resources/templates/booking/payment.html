@@ -94,15 +94,29 @@
 
         <section class="pay-column pay-confirm" aria-labelledby="pay-confirm-title">
             <h1 class="pay-bar" id="pay-confirm-title">결제하기</h1>
-            <details class="pay-policy">
-                <summary>예매 취소 및 환불 안내</summary>
-                <p>온라인 취소는 상영 시작 전까지 가능해요. 상영이 시작됐다면 관람 지점이나 고객센터에 문의해 주세요.</p>
-                <a th:href="@{/support#cancel-policy}">취소·환불 기준 자세히 보기</a>
-            </details>
-            <label class="pay-agreement">
-                <input type="checkbox" required>
-                <span>예매 취소 및 환불 안내를 확인했어요.</span>
-            </label>
+            <div class="pay-refund">
+                <details class="pay-policy">
+                    <summary>
+                        <span>예매 취소 및 환불 안내</span>
+                        <svg class="pay-policy-chevron" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+                            <path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </summary>
+                    <div class="pay-policy-content">
+                        <p>온라인 취소는 상영 시작 전까지 가능해요. 상영이 시작됐다면 관람 지점이나 고객센터에 문의해 주세요.</p>
+                        <a th:href="@{/support#cancel-policy}">취소·환불 기준 자세히 보기</a>
+                    </div>
+                </details>
+                <label class="pay-agreement">
+                    <input type="checkbox" required>
+                    <span class="pay-agreement-mark" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" width="16" height="16" focusable="false">
+                            <path d="m3.5 8 3 3 6-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <span>위 안내를 확인했고 결제에 동의합니다.</span>
+                </label>
+            </div>
             <div class="pay-note">
                 <h2>결제 안내</h2>
                 <p>테스트 결제이며 실제로 청구되지 않아요. 완료 후 예매내역에서 예매번호를 확인할 수 있어요.</p>
