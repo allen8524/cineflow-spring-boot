@@ -17,7 +17,8 @@
         <div class="cf-program-card__text">
             <span class="cf-program-card__countdown" th:if="${movie.comingSoon and movie.releaseDate != null}" th:hidden="${countdown == null}" th:attr="data-release-date=${#temporals.format(movie.releaseDate, 'uuuu-MM-dd')}"
                   th:text="${countdown}">D-8</span>
-            <h3><a th:href="@{/movies/{id}(id=${movie.detailRouteId})}" th:text="${movie.titleText}">영화 제목</a></h3>
+            <span class="cf-program-card__status" th:if="${movie.nowShowing}">상영 중</span>
+            <h3><a th:href="@{/movies/{id}(id=${movie.detailRouteId})}" th:title="${movie.titleText}" th:text="${movie.titleText}">영화 제목</a></h3>
             <a class="cf-program-card__book" th:if="${movie.bookable}"
                th:href="@{/booking(movieId=${movie.bookingMovieId})}"
                th:attr="aria-label=${movie.titleText + ' 예매'}">예매하기 <span aria-hidden="true">↗</span></a>
