@@ -11,6 +11,7 @@ import com.cineflow.dto.SeatViewDto;
 import com.cineflow.repository.ScheduleSeatRepository;
 import com.cineflow.repository.SeatTemplateRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -38,6 +39,7 @@ public class SeatService {
 
     private final ScheduleSeatRepository scheduleSeatRepository;
     private final SeatTemplateRepository seatTemplateRepository;
+    private final JdbcTemplate jdbcTemplate;
 
     private final com.cineflow.repository.ScheduleRepository scheduleRepository;
     private final org.springframework.transaction.support.TransactionTemplate transactionTemplate;
@@ -115,7 +117,21 @@ public class SeatService {
             seatTemplateRepository.flush();
         }
 
-        seatTemplateRepository.saveAll(buildSeatTemplates(screen));
+        seatTemplateRepository.saveAll(buildSeatTemplates(screen, SEATS_PER_ROW));
+    }
+
+    public void insertDevelopmentSeatTemplates(Screen newScreen, int seatsPerRow) {
+        jdbcTemplate.batchUpdate("""
+                insert into seat_templates (screen_id, seat_row, seat_number, seat_code, seat_type, active)
+                values (?, ?, ?, ?, ?, ?)
+                """, buildSeatTemplates(newScreen, seatsPerRow), 250, (statement, seat) -> {
+            statement.setLong(1, newScreen.getId());
+            statement.setString(2, seat.getSeatRow());
+            statement.setInt(3, seat.getSeatNumber());
+            statement.setString(4, seat.getSeatCode());
+            statement.setString(5, seat.getSeatType().name());
+            statement.setBoolean(6, seat.isActive());
+        });
     }
 
     public void rebuildScheduleSeatsForSchedule(Schedule schedule) {
@@ -261,14 +277,14 @@ public class SeatService {
         };
     }
 
-    private List<SeatTemplate> buildSeatTemplates(Screen screen) {
+    private List<SeatTemplate> buildSeatTemplates(Screen screen, int seatsPerRow) {
         int totalSeats = screen.getTotalSeats() != null ? screen.getTotalSeats() : 0;
-        int totalRows = (int) Math.ceil(totalSeats / (double) SEATS_PER_ROW);
+        int totalRows = (int) Math.ceil(totalSeats / (double) seatsPerRow);
         int remainingSeats = totalSeats;
         List<SeatTemplate> seatTemplates = new ArrayList<>();
 
         for (int rowIndex = 0; rowIndex < totalRows; rowIndex++) {
-            int seatsInRow = Math.min(SEATS_PER_ROW, remainingSeats);
+            int seatsInRow = Math.min(seatsPerRow, remainingSeats);
             char rowChar = (char) ('A' + rowIndex);
 
             for (int seatNumber = 1; seatNumber <= seatsInRow; seatNumber++) {

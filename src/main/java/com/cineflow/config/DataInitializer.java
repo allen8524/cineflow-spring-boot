@@ -131,10 +131,17 @@ public class DataInitializer {
                     int variation = Math.floorMod(theater.getName().hashCode(), 4);
                     var branchSchedules = new ArrayList<Schedule>();
                     for (int hall = 0; hall < formats.size(); hall++) {
-                        int capacity = (hall == 2 ? 96 : hall == 3 ? 48 : 60) + 12 * ((variation + hall) % 3);
+                        int seatsPerRow = hall == 2 ? 20 : hall == 3 ? 16 : 18;
+                        int minimumRows = switch (hall) {
+                            case 0 -> 10;
+                            case 1 -> 11;
+                            case 2 -> 12;
+                            default -> 9;
+                        };
+                        int capacity = seatsPerRow * (minimumRows + (variation + hall) % 3);
                         Screen screen = screens.save(Screen.builder().theater(theater).name((hall + 1) + "관")
                                 .screenType(formats.get(hall)).totalSeats(capacity).build());
-                        seats.syncSeatTemplatesForScreen(screen);
+                        seats.insertDevelopmentSeatTemplates(screen, seatsPerRow);
                         for (int day = 0; day < 14; day++) {
                             LocalDateTime lastEnd = null;
                             for (int slot = 0; slot < startHours.size(); slot++) {

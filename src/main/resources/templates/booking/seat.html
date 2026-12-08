@@ -75,7 +75,7 @@
                     <div class="ticket-row" th:each="row : ${seatRows}">
                         <span class="ticket-row-name" th:text="${row.rowLabel}">A</span>
                         <th:block th:each="seat, seatStat : ${row.seats}">
-                            <span class="ticket-aisle" th:if="${seatStat.index == 4 or seatStat.index == 8}" aria-hidden="true"></span>
+                            <span class="ticket-aisle" th:if="${row.seats.size() >= 9 and (seatStat.index == 4 or seatStat.index == row.seats.size() - 4)}" aria-hidden="true"></span>
                             <button type="button" th:class="${seat.seatCssClass}"
                                     th:data-seat-code="${seat.seatCode}" th:data-seat-price="${seat.price}"
                                     th:title="|${seat.seatCode} · ${seat.seatTypeLabel} · ${#numbers.formatInteger(seat.price, 1, 'COMMA')}원|"
