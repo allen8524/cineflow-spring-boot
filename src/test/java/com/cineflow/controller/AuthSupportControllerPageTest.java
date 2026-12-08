@@ -1,6 +1,8 @@
 package com.cineflow.controller;
 
+import com.cineflow.domain.Theater;
 import com.cineflow.dto.SignupRequestDto;
+import com.cineflow.service.TheaterService;
 import com.cineflow.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,7 +13,10 @@ import org.springframework.security.web.method.annotation.AuthenticationPrincipa
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.util.List;
+
 import static org.hamcrest.Matchers.instanceOf;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -24,12 +29,15 @@ class AuthSupportControllerPageTest {
     @Mock
     private UserService userService;
 
+    @Mock
+    private TheaterService theaterService;
+
     private MockMvc supportMockMvc;
     private MockMvc authMockMvc;
 
     @BeforeEach
     void setUp() {
-        supportMockMvc = MockMvcBuilders.standaloneSetup(new SupportController()).build();
+        supportMockMvc = MockMvcBuilders.standaloneSetup(new SupportController(theaterService)).build();
         authMockMvc = MockMvcBuilders.standaloneSetup(new AuthController(userService))
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
                 .build();
@@ -37,9 +45,12 @@ class AuthSupportControllerPageTest {
 
     @Test
     void supportRendersSuccessfully() throws Exception {
+        var theaters = List.of(Theater.builder().name("가산디지털").region("서울").build());
+        when(theaterService.getAllTheaters()).thenReturn(theaters);
         supportMockMvc.perform(get("/support"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("support/index"));
+                .andExpect(view().name("support/index"))
+                .andExpect(model().attribute("supportTheaters", theaters));
     }
 
     @Test

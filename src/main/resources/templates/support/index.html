@@ -7,98 +7,144 @@
     <th:block th:replace="~{fragments/site-layout :: tabIdentity('고객센터')}"></th:block>
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
-    <link rel="stylesheet" th:href="@{/css/cineflow-service-pages.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-support.css}">
+    <script defer th:src="@{/js/cineflow-support.js}"></script>
 </head>
-<body class="cf-editorial cf-service">
+<body class="cf-editorial cf-support">
 <header th:replace="~{fragments/site-layout :: siteHeader('support')}"></header>
-<main class="svc-shell svc-support" id="main-content" tabindex="-1">
-    <div class="svc-intro">
-        <div>
-            <h1>고객센터</h1>
-            <p>예매를 확인하거나 취소·환불 기준을 찾아보세요.</p>
-        </div>
-        <a class="svc-button svc-button--primary" sec:authorize="isAuthenticated()" th:href="@{/mypage/bookings}">내 예매내역 <span aria-hidden="true">›</span></a>
-        <a class="svc-button svc-button--primary" sec:authorize="isAnonymous()" th:href="@{/booking/history}">비회원 예매 조회 <span aria-hidden="true">›</span></a>
-    </div>
-
-    <nav class="svc-topics" aria-label="고객센터 주제">
-        <a th:href="@{/support#faq}"><strong>자주 묻는 질문</strong><span>티켓 · 좌석 · 결제</span><b aria-hidden="true">↓</b></a>
-        <a th:href="@{/support#cancel-policy}"><strong>취소 · 환불</strong><span>온라인 취소 기준</span><b aria-hidden="true">↓</b></a>
-        <a th:href="@{/support#inquiry}"><strong>1:1 문의</strong><span>접수와 답변 안내</span><b aria-hidden="true">↓</b></a>
-        <a th:href="@{/support#group}"><strong>단체 · 대관</strong><span>단체 관람과 행사</span><b aria-hidden="true">↓</b></a>
-        <a th:href="@{/support#lost}"><strong>분실물</strong><span>관람 지점에 문의</span><b aria-hidden="true">↓</b></a>
+<main class="sc-shell" id="main-content" tabindex="-1">
+    <h1>고객센터</h1>
+    <nav class="sc-tabs" aria-label="고객센터 메뉴">
+        <a href="#faq" data-tab aria-current="page">FAQ</a>
+        <a href="#notices" data-tab>공지사항</a>
+        <a href="#inquiry" data-tab>1:1 문의</a>
+        <a href="#group" data-tab>단체관람<span aria-hidden="true">/</span>대관 문의</a>
+        <a href="#lost" data-tab>분실물 문의</a>
     </nav>
-
-    <div class="svc-support-grid">
-        <div class="svc-articles">
-            <section class="svc-box svc-qa" id="faq" aria-labelledby="svc-faq-title">
-                <div class="svc-section-heading"><h2 id="svc-faq-title">자주 묻는 질문</h2></div>
-                <details open>
-                    <summary>모바일 티켓은 어디에서 확인하나요?</summary>
-                    <p>예매 완료 후 예매내역이나 예매 상세 화면에서 확인하세요.</p>
-                </details>
-                <details>
-                    <summary>예매 후 좌석을 바꿀 수 있나요?</summary>
-                    <p>예매한 좌석을 온라인에서 바로 변경할 수는 없어요. 상영 시작 전이라면 남은 좌석을 먼저 확인한 뒤, 기존 예매를 취소하고 다시 예매할 수 있어요.</p>
-                </details>
-                <details>
-                    <summary>결제 전 예매 정보를 다시 볼 수 있나요?</summary>
-                    <p>결제 화면에서 영화, 회차, 좌석과 결제 금액을 다시 확인할 수 있어요.</p>
-                </details>
-            </section>
-
-            <section class="svc-box svc-policy" id="cancel-policy" aria-labelledby="svc-policy-title">
-                <h2 id="svc-policy-title">취소 · 환불 안내</h2>
-                <p class="svc-callout">온라인 취소는 상영 시작 전까지만 가능해요. 상영 시작 후에는 관람 지점이나 고객센터에 문의해 주세요.</p>
-                <p>좌석과 회차에 따라 취소 가능 시점이 다를 수 있어요. 예매내역에서 해당 예매의 상태를 확인하세요.</p>
-            </section>
-
-            <section class="svc-box svc-policy" id="inquiry" aria-labelledby="svc-inquiry-title">
-                <h2 id="svc-inquiry-title">1:1 문의</h2>
-                <p>예매번호, 결제 오류, 좌석 선택에 관한 문의는 고객센터로 연락해 주세요.</p>
-                <dl class="svc-facts">
-                    <div><dt>접수 시간</dt><dd>매일 09:00–18:00</dd></div>
-                    <div><dt>답변 방식</dt><dd>이메일 또는 전화</dd></div>
-                    <div><dt>답변 소요</dt><dd>영업일 기준 1~2일</dd></div>
-                </dl>
-            </section>
-
-            <section class="svc-box svc-policy" id="group" aria-labelledby="svc-group-title">
-                <h2 id="svc-group-title">단체 · 대관 문의</h2>
-                <p>20명 이상 단체 관람, 기업·학교 행사 또는 대관이 필요하면 일정과 좌석 배정을 문의해 주세요.</p>
-            </section>
-
-            <section class="svc-box svc-policy" id="lost" aria-labelledby="svc-lost-title">
-                <h2 id="svc-lost-title">분실물 문의</h2>
-                <p>먼저 관람한 극장에 문의해 주세요. 지점 담당자가 보관 여부를 확인해 안내합니다.</p>
-            </section>
-
-            <section class="svc-box svc-policy" id="service-info" aria-labelledby="svc-info-title">
-                <h2 id="svc-info-title">서비스 정보</h2>
-                <p><a href="https://www.themoviedb.org/"><img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_square_2-d537fb228cf3ded904ef09b136fe3fec72548ebc1fea3fbbd1ad9e36364db38b.svg" alt="TMDB" width="48" height="35" loading="lazy"></a></p>
-                <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
-                <p>관람등급 아이콘: <a href="https://kmrb.or.kr/main/cm/cntnts/cntntsView.do?cntntsId=1127&amp;mi=1303">영상물등급위원회</a></p>
-            </section>
+    <section class="sc-panel" id="faq" data-panel aria-label="자주 묻는 질문">
+        <div class="sc-categories" aria-label="FAQ 분류" data-js hidden>
+            <button type="button" data-category="all" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12h-8l-5 4v-4H4z"/><path d="M10 8a2 2 0 1 1 3 1.7c-.7.4-1 1-1 1.3m0 2h.01"/></svg><span>전체</span></button>
+            <button type="button" data-category="cinema" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8m-4-4v4"/></svg><span>영화관 이용</span></button>
+            <button type="button" data-category="ticket" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM15 7v10" /></svg><span>예매 · 좌석</span></button>
+            <button type="button" data-category="pay" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg><span>결제 · 취소</span></button>
+            <button type="button" data-category="person" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg><span>회원 · 비회원</span></button>
+            <button type="button" data-category="lost" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="5"/><path d="m14 14 6 6"/></svg><span>분실물</span></button>
         </div>
+        <div class="sc-search sc-search--faq">
+            <form class="sc-search-fields" data-filter="faq" data-js hidden role="search">
+                <label class="sc-sr" for="faq-query">FAQ 검색어</label>
+                <input id="faq-query" type="search" placeholder="검색어를 입력해 주세요." maxlength="100">
+                <button class="sc-button" type="submit">검색</button>
+            </form>
+            <div class="sc-quick"><p>더 궁금한 점이 있으신가요?</p><a href="#inquiry">1:1 문의 바로가기</a>
+                <a sec:authorize="isAnonymous()" th:href="@{/booking/history}">비회원 예매 조회</a>
+                <a sec:authorize="isAuthenticated()" th:href="@{/mypage/bookings}">내 예매내역</a>
+            </div>
+        </div>
+        <div class="sc-faq-head" aria-hidden="true"><span>구분</span><span>질문</span></div>
+        <div class="sc-faq-list">
+            <details class="sc-faq-row" data-faq="cinema"><summary><span class="sc-faq-category">영화관 이용</span><span class="sc-question"><span class="sc-q" aria-hidden="true">Q</span><span>상영시간표는 어디에서 확인하나요?</span></span><span class="sc-chevron" aria-hidden="true"></span></summary><div class="sc-answer"><p><a th:href="@{/booking}">상영시간표</a>에서 영화, 영화관 또는 날짜를 선택해 확인할 수 있어요.</p></div></details>
+            <details class="sc-faq-row" data-faq="ticket"><summary><span class="sc-faq-category">예매 · 좌석</span><span class="sc-question"><span class="sc-q" aria-hidden="true">Q</span><span>모바일 티켓은 어디에서 확인하나요?</span></span><span class="sc-chevron" aria-hidden="true"></span></summary><div class="sc-answer"><p>예매 완료 후 예매내역 또는 예매 상세에서 확인할 수 있어요.</p></div></details>
+            <details class="sc-faq-row" data-faq="ticket"><summary><span class="sc-faq-category">예매 · 좌석</span><span class="sc-question"><span class="sc-q" aria-hidden="true">Q</span><span>예매 후 좌석을 바꿀 수 있나요?</span></span><span class="sc-chevron" aria-hidden="true"></span></summary><div class="sc-answer"><p>기존 예매에서 바로 바꿀 수는 없어요. 상영 시작 전 남은 좌석을 확인하고 기존 예매를 취소한 뒤 다시 예매해 주세요.</p></div></details>
+            <details class="sc-faq-row" data-faq="pay"><summary><span class="sc-faq-category">결제 · 취소</span><span class="sc-question"><span class="sc-q" aria-hidden="true">Q</span><span>결제 전 예매 정보를 다시 볼 수 있나요?</span></span><span class="sc-chevron" aria-hidden="true"></span></summary><div class="sc-answer"><p>결제 화면에서 영화, 회차, 좌석과 결제 금액을 다시 확인할 수 있어요.</p></div></details>
+            <details class="sc-faq-row" data-faq="pay"><summary><span class="sc-faq-category">결제 · 취소</span><span class="sc-question"><span class="sc-q" aria-hidden="true">Q</span><span>온라인 예매는 언제까지 취소할 수 있나요?</span></span><span class="sc-chevron" aria-hidden="true"></span></summary><div class="sc-answer"><p>상영 시작 전까지 취소할 수 있어요. <a href="#cancel-policy">취소 · 환불 안내</a>에서 자세히 확인하세요.</p></div></details>
+            <details class="sc-faq-row" data-faq="person"><summary><span class="sc-faq-category">회원 · 비회원</span><span class="sc-question"><span class="sc-q" aria-hidden="true">Q</span><span>로그인하지 않고 예매할 수 있나요?</span></span><span class="sc-chevron" aria-hidden="true"></span></summary><div class="sc-answer"><p>비회원 예매도 가능해요. 결제 단계에서 예매자 정보를 입력해 주세요.</p></div></details>
+            <details class="sc-faq-row" data-faq="person"><summary><span class="sc-faq-category">회원 · 비회원</span><span class="sc-question"><span class="sc-q" aria-hidden="true">Q</span><span>비회원 예매는 어떻게 조회하나요?</span></span><span class="sc-chevron" aria-hidden="true"></span></summary><div class="sc-answer"><p><a th:href="@{/booking/history}">비회원 예매 조회</a>에서 예매번호와 예매 시 입력한 연락처로 확인할 수 있어요.</p></div></details>
+            <details class="sc-faq-row" data-faq="person"><summary><span class="sc-faq-category">회원 · 비회원</span><span class="sc-question"><span class="sc-q" aria-hidden="true">Q</span><span>로그인한 회원은 어디서 예매를 확인하나요?</span></span><span class="sc-chevron" aria-hidden="true"></span></summary><div class="sc-answer"><p><a th:href="@{/mypage/bookings}">내 예매내역</a>에서 확인할 수 있어요.</p></div></details>
+            <details class="sc-faq-row" data-faq="cinema"><summary><span class="sc-faq-category">영화관 이용</span><span class="sc-question"><span class="sc-q" aria-hidden="true">Q</span><span>선택한 날짜에 상영 회차가 없어요.</span></span><span class="sc-chevron" aria-hidden="true"></span></summary><div class="sc-answer"><p>같은 영화관의 다른 날짜 또는 다른 영화관의 상영시간표를 확인해 주세요.</p></div></details>
+            <details class="sc-faq-row" data-faq="lost"><summary><span class="sc-faq-category">분실물</span><span class="sc-question"><span class="sc-q" aria-hidden="true">Q</span><span>영화관에 놓고 온 물건이 있어요.</span></span><span class="sc-chevron" aria-hidden="true"></span></summary><div class="sc-answer"><p><a href="#lost">분실물 문의</a>에서 관람한 지점, 날짜 및 좌석 정보를 정리해 주세요.</p></div></details>
+        </div>
+        <p class="sc-empty" data-empty="faq" role="status" hidden>일치하는 질문이 없어요.</p>
+        <details class="sc-policy" id="cancel-policy">
+            <summary>취소 · 환불 안내</summary>
+            <p>온라인 취소는 상영 시작 전까지만 가능해요. 상영 시작 후에는 관람한 지점에 문의해 주세요.</p>
+        </details>
+    </section>
+    <section class="sc-panel" id="notices" data-panel aria-label="공지사항">
+        <div class="sc-notice-filters" data-js hidden aria-label="공지 구분">
+            <button type="button" data-notice-category="all" aria-pressed="true">전체 공지</button>
+            <button type="button" data-notice-category="cinema" aria-pressed="false">영화관 공지</button>
+        </div>
+        <div class="sc-search" data-js hidden>
+            <form class="sc-search-fields sc-search-fields--notice" data-filter="notices" role="search">
+                <label class="sc-sr" for="notice-field">공지사항 검색 범위</label>
+                <select id="notice-field"><option value="title">제목</option><option value="all">제목 + 내용</option></select>
+                <label class="sc-sr" for="notice-query">공지사항 검색어</label>
+                <input id="notice-query" type="search" placeholder="검색어를 입력해 주세요." maxlength="100">
+                <button class="sc-button" type="submit">검색</button>
+            </form>
+        </div>
+        <table class="sc-notices">
+            <caption class="sc-sr">CineFlow 공지사항</caption>
+            <thead><tr><th scope="col">번호</th><th scope="col">구분</th><th scope="col">제목</th><th scope="col">등록일</th></tr></thead>
+            <tbody>
+                <tr data-notice="general"><td>3</td><td>전체</td><td><details><summary>온라인 예매 취소 안내</summary><p>온라인 취소는 상영 시작 전까지만 가능해요. 예매내역에서 취소 가능 상태를 확인하세요.</p></details></td><td><time datetime="2026-12-08">2026-12-08</time></td></tr>
+                <tr data-notice="general"><td>2</td><td>전체</td><td><details><summary>비회원 예매 조회 안내</summary><p>예매번호와 예매할 때 입력한 연락처가 필요해요.</p></details></td><td><time datetime="2026-12-08">2026-12-08</time></td></tr>
+                <tr data-notice="cinema"><td>1</td><td>영화관</td><td><details><summary>영화관별 상영시간표 확인 안내</summary><p>상영시간표에서 지점과 날짜를 선택하면 해당 지점의 회차가 표시돼요.</p></details></td><td><time datetime="2026-12-08">2026-12-08</time></td></tr>
+            </tbody>
+        </table>
+        <p class="sc-empty" data-empty="notices" role="status" hidden>일치하는 공지가 없어요.</p>
+    </section>
 
-        <aside class="svc-support-aside" aria-label="고객센터 연락처 및 예매">
-            <section class="svc-box svc-contact">
-                <h2>고객센터 운영</h2>
-                <dl class="svc-facts">
-                    <div><dt>대표번호</dt><dd>1544-0000</dd></div>
-                    <div><dt>이메일</dt><dd>help@cineflow.co.kr</dd></div>
-                    <div><dt>운영시간</dt><dd>09:00–18:00</dd></div>
-                </dl>
-            </section>
-            <nav class="svc-box svc-quick" aria-label="예매 및 계정 바로가기">
-                <a th:href="@{/booking}">상영시간표 <span aria-hidden="true">›</span></a>
-                <a th:href="@{/#now-playing}">영화 보기 <span aria-hidden="true">›</span></a>
-                <a sec:authorize="isAnonymous()" th:href="@{/login}">로그인 <span aria-hidden="true">›</span></a>
-                <a sec:authorize="isAnonymous()" th:href="@{/signup}">회원가입 <span aria-hidden="true">›</span></a>
-                <a sec:authorize="isAuthenticated()" th:href="@{/mypage/bookings}">내 예매내역 <span aria-hidden="true">›</span></a>
-            </nav>
-        </aside>
-    </div>
+    <section class="sc-panel" id="inquiry" data-panel aria-label="1:1 문의">
+        <div class="sc-banner"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12h-8l-5 4v-4H4z"/><path d="M10 8a2 2 0 1 1 3 1.7c-.7.4-1 1-1 1.3m0 2h.01"/></svg><div><p>예매나 결제에 관해 궁금한 점이 있으면 문의 내용을 정리해 보세요.</p><a class="sc-button sc-button--light" href="#faq">FAQ 바로가기</a></div></div>
+        <form class="sc-draft" data-draft="1:1 문의">
+            <div class="sc-section-title"><h2>문의내용</h2><span><b>*</b> 필수 입력</span></div>
+            <div class="sc-row"><label for="inquiry-type">분류 <b>*</b></label><select id="inquiry-type" data-field="분류" required><option value="">선택해 주세요</option><option>예매 · 좌석</option><option>결제 · 취소</option><option>회원 · 비회원</option><option>기타</option></select></div><div class="sc-row"><label for="inquiry-title">제목 <b>*</b></label><div><input id="inquiry-title" data-field="제목" data-count maxlength="50" placeholder="제목을 입력해 주세요." required><span class="sc-count" aria-hidden="true">0 / 50자</span></div></div><div class="sc-row"><label for="inquiry-detail">내용 <b>*</b></label><div><textarea id="inquiry-detail" data-field="내용" data-count maxlength="2000" placeholder="문의할 내용을 입력해 주세요." required></textarea><span class="sc-count" aria-hidden="true">0 / 2,000자</span></div></div>
+            <div class="sc-section-title sc-section-title--spaced"><h2>고객정보</h2><span>선택 입력</span></div>
+
+            <div class="sc-row"><label for="inquiry-name">성명</label><input id="inquiry-name" data-field="성명" maxlength="40"></div>
+            <div class="sc-row"><label for="inquiry-tel">연락처</label><input id="inquiry-tel" data-field="연락처" type="tel" maxlength="20"></div>
+            <div class="sc-row"><label for="inquiry-email">이메일</label><input id="inquiry-email" data-field="이메일" type="email" maxlength="100"></div>
+            <div class="sc-section-title sc-section-title--spaced"><h2>개인정보 안내</h2></div>
+            <div class="sc-privacy"><p>입력 내용은 서버에 전송되거나 저장되지 않습니다. ‘문의 내용 복사’를 누르면 이 기기의 클립보드로 복사됩니다.</p><p>카드번호, 계좌번호, 주민등록번호 같은 민감한 정보는 입력하지 마세요.</p></div>
+            <div class="sc-actions" data-js hidden><a class="sc-button sc-button--light" href="#faq" data-reset-draft>취소</a><button class="sc-button" type="submit">문의 내용 복사</button></div>
+            <p class="sc-status" role="status"></p>
+            <label class="sc-copy-fallback" hidden>복사할 내용<textarea readonly></textarea></label>
+        </form>
+    </section>
+
+    <section class="sc-panel" id="group" data-panel aria-label="단체관람·대관 문의">
+        <div class="sc-banner"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8m-4-4v4"/></svg><div><p>단체 관람이나 대관을 원하는 영화관, 날짜, 예상 인원을 적어 주세요.</p></div></div>
+        <form class="sc-draft" data-draft="단체관람·대관 문의">
+            <div class="sc-section-title"><h2>문의내용</h2><span><b>*</b> 필수 입력</span></div>
+            <div class="sc-row"><label for="group-theater">영화관 <b>*</b></label><select id="group-theater" data-field="영화관" required><option value="">영화관 선택</option><option th:each="theater : ${supportTheaters}" th:value="${theater.name}" th:text="|${theater.region} · ${theater.name}|"></option><option value="기타 영화관">기타 영화관</option></select></div><div class="sc-row"><label for="group-type">분류 <b>*</b></label><select id="group-type" data-field="분류" required><option value="">선택해 주세요</option><option>단체 관람</option><option>대관</option></select></div><div class="sc-row"><label for="group-headcount">예상 인원 <b>*</b></label><input id="group-headcount" data-field="예상 인원" type="number" min="1" max="9999" placeholder="명" required></div><div class="sc-row"><label for="group-date">희망일 <b>*</b></label><input id="group-date" data-field="희망일" type="date" required></div><div class="sc-row"><label for="group-time">희망시간</label><input id="group-time" data-field="희망시간" type="time"></div><div class="sc-row"><label for="group-movie">영화명</label><input id="group-movie" data-field="영화명" maxlength="80" placeholder="희망하는 영화명"></div><div class="sc-row"><label for="group-title">제목 <b>*</b></label><div><input id="group-title" data-field="제목" data-count maxlength="50" placeholder="제목을 입력해 주세요." required><span class="sc-count" aria-hidden="true">0 / 50자</span></div></div><div class="sc-row"><label for="group-detail">내용 <b>*</b></label><div><textarea id="group-detail" data-field="내용" data-count maxlength="2000" placeholder="문의할 내용을 입력해 주세요." required></textarea><span class="sc-count" aria-hidden="true">0 / 2,000자</span></div></div>
+            <div class="sc-section-title sc-section-title--spaced"><h2>신청자 정보</h2><span>선택 입력</span></div>
+            <div class="sc-row"><label for="group-name">단체명</label><input id="group-name" data-field="단체명" maxlength="60"></div>
+            <div class="sc-row"><label for="group-name">성명</label><input id="group-name" data-field="성명" maxlength="40"></div>
+            <div class="sc-row"><label for="group-tel">연락처</label><input id="group-tel" data-field="연락처" type="tel" maxlength="20"></div>
+            <div class="sc-row"><label for="group-email">이메일</label><input id="group-email" data-field="이메일" type="email" maxlength="100"></div>
+            <div class="sc-section-title sc-section-title--spaced"><h2>개인정보 안내</h2></div>
+            <div class="sc-privacy"><p>입력 내용은 서버에 전송되거나 저장되지 않습니다. ‘문의 내용 복사’를 누르면 이 기기의 클립보드로 복사됩니다.</p><p>카드번호, 계좌번호, 주민등록번호 같은 민감한 정보는 입력하지 마세요.</p></div>
+            <div class="sc-actions" data-js hidden><a class="sc-button sc-button--light" href="#faq" data-reset-draft>취소</a><button class="sc-button" type="submit">문의 내용 복사</button></div>
+            <p class="sc-status" role="status"></p>
+            <label class="sc-copy-fallback" hidden>복사할 내용<textarea readonly></textarea></label>
+        </form>
+    </section>
+
+    <section class="sc-panel" id="lost" data-panel aria-label="분실물 문의">
+        <div class="sc-banner"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="5"/><path d="m14 14 6 6"/></svg><div><p>관람한 영화관과 분실 당시 상황을 적어 주세요. 상영관과 좌석을 알면 함께 적는 게 좋아요.</p></div></div>
+        <form class="sc-draft" data-draft="분실물 문의">
+            <div class="sc-section-title"><h2>문의내용</h2><span><b>*</b> 필수 입력</span></div>
+            <div class="sc-row"><label for="lost-theater">영화관 <b>*</b></label><select id="lost-theater" data-field="영화관" required><option value="">영화관 선택</option><option th:each="theater : ${supportTheaters}" th:value="${theater.name}" th:text="|${theater.region} · ${theater.name}|"></option><option value="기타 영화관">기타 영화관</option></select></div><div class="sc-row"><label for="lost-date">분실날짜 <b>*</b></label><input id="lost-date" data-field="분실날짜" type="date" required></div><div class="sc-row"><label for="lost-time">분실시간 <b>*</b></label><input id="lost-time" data-field="분실시간" type="time" required></div><div class="sc-row"><label for="lost-item">종류 <b>*</b></label><input id="lost-item" data-field="종류" maxlength="80" placeholder="예: 휴대폰" required></div><div class="sc-row"><label for="lost-place">장소 <b>*</b></label><input id="lost-place" data-field="장소" maxlength="100" placeholder="예: 5관 C열 15번" required></div><div class="sc-row"><label for="lost-detail">내용 <b>*</b></label><div><textarea id="lost-detail" data-field="내용" data-count maxlength="2000" placeholder="문의할 내용을 입력해 주세요." required></textarea><span class="sc-count" aria-hidden="true">0 / 2,000자</span></div></div>
+            <div class="sc-section-title sc-section-title--spaced"><h2>고객정보</h2><span>선택 입력</span></div>
+
+            <div class="sc-row"><label for="lost-name">성명</label><input id="lost-name" data-field="성명" maxlength="40"></div>
+            <div class="sc-row"><label for="lost-tel">연락처</label><input id="lost-tel" data-field="연락처" type="tel" maxlength="20"></div>
+            <div class="sc-row"><label for="lost-email">이메일</label><input id="lost-email" data-field="이메일" type="email" maxlength="100"></div>
+            <div class="sc-section-title sc-section-title--spaced"><h2>개인정보 안내</h2></div>
+            <div class="sc-privacy"><p>입력 내용은 서버에 전송되거나 저장되지 않습니다. ‘문의 내용 복사’를 누르면 이 기기의 클립보드로 복사됩니다.</p><p>카드번호, 계좌번호, 주민등록번호 같은 민감한 정보는 입력하지 마세요.</p></div>
+            <div class="sc-actions" data-js hidden><a class="sc-button sc-button--light" href="#faq" data-reset-draft>취소</a><button class="sc-button" type="submit">문의 내용 복사</button></div>
+            <p class="sc-status" role="status"></p>
+            <label class="sc-copy-fallback" hidden>복사할 내용<textarea readonly></textarea></label>
+        </form>
+    </section>
+    <details class="sc-attribution" id="service-info">
+        <summary>서비스 정보</summary>
+        <p><a href="https://www.themoviedb.org/"><img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_square_2-d537fb228cf3ded904ef09b136fe3fec72548ebc1fea3fbbd1ad9e36364db38b.svg" alt="TMDB" width="48" height="35" loading="lazy"></a></p>
+        <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+        <p>관람등급 아이콘: <a href="https://kmrb.or.kr/main/cm/cntnts/cntntsView.do?cntntsId=1127&amp;mi=1303">영상물등급위원회</a></p>
+    </details>
 </main>
 <footer th:replace="~{fragments/site-layout :: siteFooter}"></footer>
 </body>
