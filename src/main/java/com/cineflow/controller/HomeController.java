@@ -26,10 +26,6 @@ public class HomeController {
                 publicMovieMetadataService.getHeroMovies(3),
                 () -> publicMovieMetadataService.getLocalHeroMovies(3)
         );
-        List<PublicMovieMetadataDto> boxOfficeMovies = withLocalFallback(
-                publicMovieMetadataService.getPopularMovies(8),
-                () -> publicMovieMetadataService.getLocalActiveMovies(8)
-        );
         List<PublicMovieMetadataDto> nowShowingMovies = withLocalFallback(
                 publicMovieMetadataService.getNowShowingMovies(HOME_PROGRAM_LIMIT),
                 () -> publicMovieMetadataService.getLocalNowShowingMovies(HOME_PROGRAM_LIMIT)
@@ -42,7 +38,6 @@ public class HomeController {
         model.addAttribute("programToday", LocalDate.now(ZoneId.of("Asia/Seoul")));
         model.addAttribute("heroMovies", heroMovies);
         model.addAttribute("featuredMovie", heroMovies.stream().findFirst().orElse(null));
-        model.addAttribute("boxOfficeMovies", boxOfficeMovies);
         model.addAttribute("nowShowingMovies", nowShowingMovies);
         model.addAttribute("comingSoonMovies", comingSoonMovies);
         return "index";

@@ -82,22 +82,6 @@
         </div>
         <p class="cf-empty" th:if="${#lists.isEmpty(heroMovies)}">추천작을 준비 중이에요. 아래 영화 목록에서 다른 작품을 확인해 보세요.</p>
     </section>
-
-    <div class="cf-lineup cf-shell">
-        <section class="cf-popular" aria-labelledby="cf-popular-title">
-            <div class="cf-section-head"><div><h2 id="cf-popular-title">인기 영화</h2></div></div>
-            <ol th:if="${!#lists.isEmpty(boxOfficeMovies)}">
-                <li th:each="movie, stat : ${boxOfficeMovies}">
-                    <a th:href="@{/movies/{id}(id=${movie.detailRouteId})}">
-                        <span th:text="${#numbers.formatInteger(stat.count, 2)}">01</span>
-                        <strong th:text="${movie.titleText}">영화 제목</strong>
-                        <span aria-hidden="true">↗</span>
-                    </a>
-                </li>
-            </ol>
-            <p class="cf-empty" th:if="${#lists.isEmpty(boxOfficeMovies)}">인기 영화를 준비 중이에요.</p>
-        </section>
-    </div>
 </main>
 <footer th:replace="~{fragments/site-layout :: siteFooter}"></footer>
 <script defer th:src="@{/js/cineflow-program.js(v='program-all')}"></script>

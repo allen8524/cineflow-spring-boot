@@ -58,7 +58,6 @@ class HomeControllerTest {
                 .build();
 
         when(publicMovieMetadataService.getHeroMovies(3)).thenReturn(List.of(heroMovie));
-        when(publicMovieMetadataService.getPopularMovies(8)).thenReturn(List.of(heroMovie));
         when(publicMovieMetadataService.getNowShowingMovies(12)).thenReturn(List.of(heroMovie));
         when(publicMovieMetadataService.getHomeComingSoonMovies(12)).thenReturn(List.of());
 
@@ -67,7 +66,7 @@ class HomeControllerTest {
                 .andExpect(view().name("index"))
                 .andExpect(model().attributeExists("heroMovies"))
                 .andExpect(model().attributeExists("featuredMovie"))
-                .andExpect(model().attributeExists("boxOfficeMovies"))
+                .andExpect(model().attributeDoesNotExist("boxOfficeMovies"))
                 .andExpect(model().attribute("nowShowingMovies", List.of(heroMovie)))
                 .andExpect(model().attributeExists("comingSoonMovies"));
     }
