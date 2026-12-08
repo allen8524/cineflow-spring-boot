@@ -31,9 +31,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -46,6 +50,10 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @RequestMapping
 public class BookingController {
+
+    private static final String GUEST_ACCESS = BookingController.class.getName() + ".guestAccess";
+    private static final Duration GUEST_ACCESS_DURATION = Duration.ofMinutes(30);
+    private static final String GUEST_LOOKUP_ERROR = "예매번호와 휴대폰 번호를 다시 확인해 주세요.";
 
     private static final List<String> REGION_ORDER = List.of(
             "서울", "경기/인천", "충청/대전", "전라/광주", "경북/대구", "경남/부산/울산", "강원", "제주"
@@ -230,17 +238,50 @@ public class BookingController {
     @GetMapping("/booking/history")
     public String history(
             @RequestParam(required = false) String bookingCode,
-            @RequestParam(required = false) String customerPhone,
             @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+            HttpServletRequest request,
             Model model
     ) {
         User currentUser = extractUser(authenticatedUser);
-        return renderHistoryPage(currentUser, bookingCode, customerPhone, model, false);
+        String code = normalizeBookingCode(bookingCode);
+        Booking guestBooking = currentUser == null && hasGuestAccess(request, code)
+                ? bookingService.findGuestBookingByCode(code).orElse(null) : null;
+        Object prefilledCode = model.getAttribute("prefilledBookingCode");
+        return renderHistoryPage(currentUser, code != null ? code : (String) prefilledCode, guestBooking, model, false);
+    }
+
+    @PostMapping("/booking/history")
+    public String lookupGuestBooking(
+            @RequestParam(required = false) String bookingCode,
+            @RequestParam(required = false) String customerPhone,
+            @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes
+    ) {
+        if (extractUser(authenticatedUser) != null) {
+            return "redirect:/mypage/bookings";
+        }
+        String code = normalizeBookingCode(bookingCode);
+        Booking booking = bookingService.verifyGuestBooking(code, customerPhone).orElse(null);
+        if (booking == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", GUEST_LOOKUP_ERROR);
+            if (code != null) {
+                redirectAttributes.addFlashAttribute("prefilledBookingCode", code);
+            }
+            return "redirect:/booking/history";
+        }
+        grantGuestAccess(request, booking.getBookingCode());
+        redirectAttributes.addAttribute("bookingCode", booking.getBookingCode());
+        return "redirect:/booking/history";
     }
 
     @GetMapping("/booking-history.html")
-    public String legacyHistory(HttpServletRequest request) {
-        return redirectWithQuery("/booking/history", request);
+    public String legacyHistory(@RequestParam(required = false) String bookingCode, RedirectAttributes attributes) {
+        String code = normalizeBookingCode(bookingCode);
+        if (code != null) {
+            attributes.addAttribute("bookingCode", code);
+        }
+        return "redirect:/booking/history";
     }
 
     @GetMapping("/mypage/bookings")
@@ -344,12 +385,16 @@ public class BookingController {
     public String completePost(
             @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
             @ModelAttribute BookingRequestDto bookingRequest,
+            HttpServletRequest request,
             RedirectAttributes redirectAttributes
     ) {
         User currentUser = extractUser(authenticatedUser);
         applyCurrentUserDefaults(bookingRequest, currentUser);
         try {
             Booking booking = bookingService.completeBooking(bookingRequest, currentUser);
+            if (currentUser == null) {
+                grantGuestAccess(request, booking.getBookingCode());
+            }
             redirectAttributes.addFlashAttribute("successMessage", booking.getBookingCode() + " 예매가 완료되었습니다.");
             redirectAttributes.addAttribute("bookingCode", booking.getBookingCode());
             return "redirect:/booking/complete";
@@ -367,27 +412,36 @@ public class BookingController {
             @RequestParam(required = false) String bookingCode,
             @RequestParam(required = false) String cancelReason,
             @RequestParam(required = false) String redirectTo,
+            HttpServletRequest request,
             RedirectAttributes redirectAttributes
     ) {
         User currentUser = extractUser(authenticatedUser);
-        try {
-            Booking booking = bookingService.cancelBooking(bookingCode, cancelReason, currentUser);
-            redirectAttributes.addFlashAttribute("successMessage", booking.getBookingCode() + " 예매가 취소되었습니다.");
-            if (isSafeRedirectPath(redirectTo)) {
-                return "redirect:" + redirectTo;
+        bookingCode = normalizeBookingCode(bookingCode);
+        boolean guest = currentUser == null;
+        if (guest && !hasGuestAccess(request, bookingCode)) {
+            redirectAttributes.addFlashAttribute("errorMessage", "예매 취소 전에 비회원 예매를 먼저 조회해 주세요.");
+            if (bookingCode != null) {
+                redirectAttributes.addAttribute("bookingCode", bookingCode);
             }
-            redirectAttributes.addAttribute("bookingCode", booking.getBookingCode());
-            return "redirect:/booking/complete";
+            return "redirect:/booking/history";
+        }
+        String returnPage = guest && "/booking/history".equals(redirectTo) ? "/booking/history"
+                : !guest && "/mypage/bookings".equals(redirectTo) ? "/mypage/bookings" : "/booking/complete";
+        try {
+            Booking booking = guest ? bookingService.cancelVerifiedGuestBooking(bookingCode, cancelReason)
+                    : bookingService.cancelBooking(bookingCode, cancelReason, currentUser);
+            redirectAttributes.addFlashAttribute("successMessage", booking.getBookingCode() + " 예매가 취소되었습니다.");
+            if (!"/mypage/bookings".equals(returnPage)) {
+                redirectAttributes.addAttribute("bookingCode", booking.getBookingCode());
+            }
+            return "redirect:" + returnPage;
         } catch (IllegalArgumentException | IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
-            if (bookingCode != null && !bookingCode.isBlank()) {
+            if (bookingCode != null && !"/mypage/bookings".equals(returnPage)) {
                 redirectAttributes.addAttribute("bookingCode", bookingCode);
-                return "redirect:/booking/complete";
+                return "redirect:" + returnPage;
             }
-            if (isSafeRedirectPath(redirectTo)) {
-                return "redirect:" + redirectTo;
-            }
-            return currentUser != null ? "redirect:/mypage/bookings" : "redirect:/booking/history";
+            return guest ? "redirect:/booking/history" : "redirect:/mypage/bookings";
         }
     }
 
@@ -397,13 +451,19 @@ public class BookingController {
             @RequestParam(required = false) Long bookingId,
             @RequestParam(required = false) String bookingCode,
             @RequestParam(required = false) String reservationNumber,
+            HttpServletRequest request,
             Model model
     ) {
         User currentUser = extractUser(authenticatedUser);
-        String resolvedBookingCode = StringUtils.hasText(bookingCode) ? bookingCode : reservationNumber;
-        Booking booking = bookingId != null
-                ? bookingService.findAccessibleBookingById(bookingId, currentUser).orElse(null)
-                : bookingService.getAccessibleBookingByCodeOrLatest(resolvedBookingCode, currentUser);
+        String resolvedBookingCode = normalizeBookingCode(StringUtils.hasText(bookingCode) ? bookingCode : reservationNumber);
+        Booking booking;
+        if (currentUser == null) {
+            booking = bookingId == null && hasGuestAccess(request, resolvedBookingCode)
+                    ? bookingService.findGuestBookingByCode(resolvedBookingCode).orElse(null) : null;
+        } else {
+            booking = bookingId != null ? bookingService.findAccessibleBookingById(bookingId, currentUser).orElse(null)
+                    : bookingService.getAccessibleBookingByCodeOrLatest(resolvedBookingCode, currentUser);
+        }
         PaymentResultDto paymentResult = booking != null && booking.getPayment() != null
                 ? PaymentResultDto.from(booking, booking.getPayment())
                 : null;
@@ -419,7 +479,7 @@ public class BookingController {
         model.addAttribute("refundCompleted", booking != null && booking.isCanceled() && booking.getPayment() != null
                 && booking.getPayment().getPaymentStatus() == PaymentStatus.CANCELED);
         model.addAttribute("canCancel", bookingService.canCancel(booking));
-        model.addAttribute("historyUrl", resolveHistoryUrl(currentUser, booking));
+        model.addAttribute("historyUrl", resolveHistoryUrl(currentUser, booking, resolvedBookingCode));
         return "booking/complete";
     }
 
@@ -428,7 +488,7 @@ public class BookingController {
         return redirectWithQuery("/booking/complete", request);
     }
 
-    private String renderHistoryPage(User currentUser, String bookingCode, String customerPhone, Model model, boolean myPage) {
+    private String renderHistoryPage(User currentUser, String bookingCode, Booking guestBooking, Model model, boolean myPage) {
         List<Booking> currentBookings;
         List<Booking> pastBookings;
         List<Booking> canceledBookings;
@@ -445,23 +505,13 @@ public class BookingController {
                     : bookingService.getAccessibleBookingByCodeOrLatest(null, currentUser);
             historyModeLabel = currentUser.getName() + "님의 예매내역";
             model.addAttribute("guestLookupMode", false);
-        } else if (StringUtils.hasText(bookingCode) && StringUtils.hasText(customerPhone)) {
-            Booking guestBooking = bookingService.findAccessibleBookingByCode(bookingCode, null)
-                    .filter(booking -> matchesCustomerPhone(booking, customerPhone))
-                    .orElse(null);
-            currentBookings = new ArrayList<>();
-            pastBookings = new ArrayList<>();
-            canceledBookings = new ArrayList<>();
-
-            if (guestBooking == null) {
-                model.addAttribute("errorMessage", "예매번호에 해당하는 비회원 예매를 찾을 수 없습니다.");
-            } else if (guestBooking.getStatus() == com.cineflow.domain.BookingStatus.CANCELED) {
-                canceledBookings.add(guestBooking);
-            } else if (guestBooking.getStartTime() != null && guestBooking.getStartTime().isAfter(java.time.LocalDateTime.now())) {
-                currentBookings.add(guestBooking);
-            } else {
-                pastBookings.add(guestBooking);
-            }
+        } else if (guestBooking != null) {
+            boolean canceled = guestBooking.getStatus() == BookingStatus.CANCELED;
+            boolean upcoming = !canceled && guestBooking.getStatus() != BookingStatus.USED
+                    && guestBooking.getStartTime() != null && guestBooking.getStartTime().isAfter(LocalDateTime.now());
+            currentBookings = upcoming ? List.of(guestBooking) : List.of();
+            pastBookings = !canceled && !upcoming ? List.of(guestBooking) : List.of();
+            canceledBookings = canceled ? List.of(guestBooking) : List.of();
 
             previewBooking = guestBooking;
             historyModeLabel = "비회원 예매 조회";
@@ -490,7 +540,6 @@ public class BookingController {
         model.addAttribute("member", currentUser);
         model.addAttribute("historyModeLabel", historyModeLabel);
         model.addAttribute("lookupBookingCode", bookingCode);
-        model.addAttribute("lookupCustomerPhone", customerPhone);
         return "booking/history";
     }
 
@@ -502,12 +551,6 @@ public class BookingController {
         redirectAttributes.addAttribute("adultCount", bookingRequest.getAdultCount());
         redirectAttributes.addAttribute("teenCount", bookingRequest.getTeenCount());
         redirectAttributes.addAttribute("seniorCount", bookingRequest.getSeniorCount());
-        if (bookingRequest.getCustomerName() != null) {
-            redirectAttributes.addAttribute("customerName", bookingRequest.getCustomerName());
-        }
-        if (bookingRequest.getCustomerPhone() != null) {
-            redirectAttributes.addAttribute("customerPhone", bookingRequest.getCustomerPhone());
-        }
         if (bookingRequest.getPaymentMethod() != null) {
             redirectAttributes.addAttribute("paymentMethod", bookingRequest.getPaymentMethod());
         }
@@ -582,40 +625,34 @@ public class BookingController {
         }
     }
 
-    private String resolveHistoryUrl(User currentUser, Booking booking) {
+    private String resolveHistoryUrl(User currentUser, Booking booking, String bookingCode) {
         if (currentUser != null) {
             return "/mypage/bookings";
         }
-        if (booking != null) {
-            return "/booking/history?bookingCode=" + booking.getBookingCode();
-        }
-        return "/booking/history";
+        String code = booking != null ? booking.getBookingCode() : bookingCode;
+        return code != null ? "/booking/history?bookingCode=" + encodeQueryPart(code) : "/booking/history";
     }
 
-    private boolean matchesCustomerPhone(Booking booking, String customerPhone) {
-        if (!StringUtils.hasText(customerPhone)) {
-            return true;
+    private String normalizeBookingCode(String code) {
+        if (!StringUtils.hasText(code) || code.strip().length() > 40) {
+            return null;
         }
-        if (booking == null || !StringUtils.hasText(booking.getCustomerPhone())) {
-            return false;
-        }
-        return normalizePhone(booking.getCustomerPhone()).equals(normalizePhone(customerPhone));
+        return code.strip().toUpperCase(java.util.Locale.ROOT);
     }
 
-    private String normalizePhone(String phone) {
-        if (!StringUtils.hasText(phone)) {
-            return "";
-        }
-        return phone.replaceAll("[^0-9]", "");
+    private void grantGuestAccess(HttpServletRequest request, String bookingCode) {
+        request.getSession().setAttribute(GUEST_ACCESS,
+                new GuestAccess(bookingCode, Instant.now().plus(GUEST_ACCESS_DURATION)));
     }
 
-    private boolean isSafeRedirectPath(String redirectTo) {
-        return StringUtils.hasText(redirectTo)
-                && redirectTo.startsWith("/")
-                && !redirectTo.startsWith("//")
-                && !redirectTo.contains("\r")
-                && !redirectTo.contains("\n");
+    private boolean hasGuestAccess(HttpServletRequest request, String bookingCode) {
+        HttpSession session = request.getSession(false);
+        return bookingCode != null && session != null
+                && session.getAttribute(GUEST_ACCESS) instanceof GuestAccess access
+                && bookingCode.equals(access.bookingCode()) && Instant.now().isBefore(access.expiresAt());
     }
+
+    private record GuestAccess(String bookingCode, Instant expiresAt) implements java.io.Serializable {}
 
     private String redirectWithQuery(String path, HttpServletRequest request) {
         String queryString = resolveQueryString(request);

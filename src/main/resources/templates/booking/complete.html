@@ -23,7 +23,7 @@
         <h1 id="complete-empty-title">표시할 예매 내역이 없어요.</h1>
         <p>예매번호를 다시 확인하거나 새 상영시간을 찾아보세요.</p>
         <div class="complete-actions">
-            <a class="complete-button complete-primary" th:href="@{${historyUrl}}">예매내역 확인</a>
+            <a class="complete-button complete-primary" th:href="@{${historyUrl}}" th:text="${#authorization.expression('isAnonymous()') ? '비회원 예매 조회' : '예매내역 확인'}">예매내역 확인</a>
             <a class="complete-button" th:href="@{/booking}">상영시간표</a>
         </div>
     </section>
@@ -41,7 +41,7 @@
 
         <div class="complete-title">
             <h1 th:text="${freshConfirmation ? '결제완료' : (booking.canceled ? '취소된 예매' : (upcomingAdmission ? '모바일 티켓' : '예매 상세'))}">결제완료</h1>
-            <a th:href="@{${historyUrl}}">예매내역</a>
+            <a th:href="@{${historyUrl}}" th:text="${#authorization.expression('isAnonymous()') ? '비회원 예매 조회' : '예매내역'}">예매내역</a>
         </div>
         <p th:if="${freshConfirmation or (successMessage != null and booking.canceled)}"
            class="complete-notice" role="status" th:text="${booking.canceled ? '예매를 취소했어요.' : '예매가 완료됐어요.'}"></p>

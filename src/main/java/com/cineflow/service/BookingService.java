@@ -108,6 +108,19 @@ public class BookingService {
         return bookingRepository.findByBookingCode(bookingCode.trim());
     }
 
+    public Optional<Booking> findGuestBookingByCode(String bookingCode) {
+        return findBookingByCode(bookingCode).filter(booking -> booking.getUser() == null);
+    }
+
+    public Optional<Booking> verifyGuestBooking(String bookingCode, String customerPhone) {
+        String phone = normalizeGuestPhone(customerPhone);
+        if (phone == null) {
+            return Optional.empty();
+        }
+        return findGuestBookingByCode(bookingCode)
+                .filter(booking -> phone.equals(normalizeGuestPhone(booking.getCustomerPhone())));
+    }
+
     public Optional<Booking> findAccessibleBookingById(Long bookingId, User actor) {
         if (bookingId == null) {
             return Optional.empty();
@@ -193,6 +206,9 @@ public class BookingService {
         String customerPhone = resolveCustomerPhone(request, bookingUser);
 
         validateRequest(request, true, customerName, customerPhone);
+        if (bookingUser == null && normalizeGuestPhone(customerPhone) == null) {
+            throw new IllegalArgumentException("휴대폰 번호를 숫자 10~11자리로 입력해 주세요.");
+        }
 
         List<ScheduleSeat> lockedSeats = seatService.lockSeatsForReservation(
                 request.getScheduleId(),
@@ -254,16 +270,20 @@ public class BookingService {
     }
 
     @Transactional
-    public Booking cancelBooking(String bookingCode, String cancelReason) {
-        return cancelBooking(bookingCode, cancelReason, null);
+    public Booking cancelBooking(String bookingCode, String cancelReason, User actor) {
+        Booking booking = findAccessibleBookingByCode(bookingCode, actor)
+                .orElseThrow(() -> new IllegalArgumentException("예매를 찾을 수 없거나 취소 권한이 없습니다."));
+        return cancelBooking(booking, cancelReason);
     }
 
     @Transactional
-    public Booking cancelBooking(String bookingCode, String cancelReason, User actor) {
-        Booking booking = findBookingByCode(bookingCode)
-                .orElseThrow(() -> new IllegalArgumentException("예매번호에 해당하는 예매를 찾을 수 없습니다."));
+    public Booking cancelVerifiedGuestBooking(String bookingCode, String cancelReason) {
+        Booking booking = findGuestBookingByCode(bookingCode)
+                .orElseThrow(() -> new IllegalArgumentException("비회원 예매를 찾을 수 없습니다."));
+        return cancelBooking(booking, cancelReason);
+    }
 
-        validateCancellationAccess(booking, actor);
+    private Booking cancelBooking(Booking booking, String cancelReason) {
         validateCancelable(booking);
 
         Payment payment = paymentService.cancelPayment(booking);
@@ -294,7 +314,7 @@ public class BookingService {
             return true;
         }
         if (booking.getUser() == null) {
-            return actor == null;
+            return false;
         }
         return actor != null && actor.getId() != null && actor.getId().equals(booking.getUser().getId());
     }
@@ -302,15 +322,6 @@ public class BookingService {
     private void refreshScheduleAvailability(Schedule schedule) {
         schedule.setAvailableSeats((int) scheduleSeatRepository.countByScheduleIdAndReservedFalse(schedule.getId()));
         scheduleRepository.save(schedule);
-    }
-
-    private void validateCancellationAccess(Booking booking, User actor) {
-        if (booking.getUser() == null) {
-            return;
-        }
-        if (!canAccessBooking(booking, actor)) {
-            throw new IllegalStateException("본인 예매만 확인하거나 취소할 수 있습니다.");
-        }
     }
 
     private void validateCancelable(Booking booking) {
@@ -387,6 +398,14 @@ public class BookingService {
             return null;
         }
         return value.trim();
+    }
+
+    private String normalizeGuestPhone(String phone) {
+        if (phone == null || phone.length() > 20 || !phone.matches("[0-9 -]+")) {
+            return null;
+        }
+        String digits = phone.replaceAll("[ -]", "");
+        return digits.matches("[0-9]{10,11}") ? digits : null;
     }
 
     private String resolveCustomerName(BookingRequestDto request, User bookingUser) {

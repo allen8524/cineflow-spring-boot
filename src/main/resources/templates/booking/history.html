@@ -30,12 +30,12 @@
     <div class="bh-lookup-layout" th:if="${guestLookupMode}">
         <section class="bh-lookup" aria-labelledby="lookup-title">
             <h2 id="lookup-title">예매 정보 입력</h2>
-            <p>예매할 때 사용한 번호와 휴대폰 번호를 입력하세요.</p>
-            <form th:action="@{/booking/history}" method="get">
+            <p>예매번호와 예매할 때 입력한 휴대폰 번호를 입력하세요.</p>
+            <form th:action="@{/booking/history}" method="post">
                 <label for="bh-code">예매번호</label>
-                <input id="bh-code" type="text" name="bookingCode" required autocomplete="off" th:value="${lookupBookingCode}" placeholder="예: CF20260404-1940-T8M2">
+                <input id="bh-code" type="text" name="bookingCode" required maxlength="40" autocomplete="off" th:value="${lookupBookingCode}" placeholder="예: CF20260404-1940-T8M2">
                 <label for="bh-phone">휴대폰 번호</label>
-                <input id="bh-phone" type="tel" name="customerPhone" required autocomplete="tel" th:value="${lookupCustomerPhone}" placeholder="예: 01012345678">
+                <input id="bh-phone" type="tel" name="customerPhone" required maxlength="20" autocomplete="tel" inputmode="tel" placeholder="예: 01012345678">
                 <button type="submit" class="bh-btn bh-btn--primary">예매 조회</button>
             </form>
         </section>
@@ -87,7 +87,7 @@
                         <form th:if="${booking.cancelable}" th:action="@{/booking/cancel}" method="post" data-confirm-cancellation>
                             <input type="hidden" name="bookingCode" th:value="${booking.bookingCode}">
                             <input type="hidden" name="cancelReason" value="사용자 요청">
-                            <input th:if="${!guestLookupMode}" type="hidden" name="redirectTo" value="/mypage/bookings">
+                            <input type="hidden" name="redirectTo" th:value="${guestLookupMode ? '/booking/history' : '/mypage/bookings'}">
                             <button type="submit" class="bh-btn">예매 취소</button>
                         </form>
                         <span th:unless="${booking.cancelable}" class="bh-muted" th:text="${booking.cancelAvailabilityLabel}">취소 불가</span>
