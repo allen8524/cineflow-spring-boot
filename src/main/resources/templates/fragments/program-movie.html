@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<article class="cf-program-card" th:fragment="card(movie, rank, today)"
+         th:attr="data-title=${movie.titleText},data-status=${movie.nowShowing ? 'now-showing' : 'upcoming'}"
+         th:with="countdown=${today != null ? movie.releaseCountdown(today) : null}">
+    <a class="cf-program-card__poster" th:href="@{/movies/{id}(id=${movie.detailRouteId})}"
+       th:attr="aria-label=${movie.titleText + ' 상세 보기'}">
+        <img th:src="@{${movie.posterImageUrl}}" alt="" width="350" height="500" loading="lazy"
+             th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
+        <span class="cf-program-card__rating" th:if="${movie.ageBadgeText != '미정'}"
+              th:text="${movie.ageBadgeText}"
+              th:attr="data-rating=${movie.ageBadgeText},aria-label=${movie.ageRatingText}">12</span>
+    </a>
+    <div class="cf-program-card__caption">
+        <span class="cf-program-card__rank" aria-hidden="true" th:text="${rank}">1</span>
+        <div class="cf-program-card__text">
+            <span class="cf-program-card__countdown" th:if="${movie.comingSoon and movie.releaseDate != null}" th:hidden="${countdown == null}" th:attr="data-release-date=${#temporals.format(movie.releaseDate, 'uuuu-MM-dd')}"
+                  th:text="${countdown}">D-8</span>
+            <h3><a th:href="@{/movies/{id}(id=${movie.detailRouteId})}" th:text="${movie.titleText}">영화 제목</a></h3>
+            <a class="cf-program-card__book" th:if="${movie.bookable}"
+               th:href="@{/booking(movieId=${movie.bookingMovieId})}"
+               th:attr="aria-label=${movie.titleText + ' 예매'}">예매하기 <span aria-hidden="true">↗</span></a>
+        </div>
+    </div>
+</article>
+</body>
+</html>

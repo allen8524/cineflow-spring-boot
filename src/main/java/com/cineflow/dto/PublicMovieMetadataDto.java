@@ -13,7 +13,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Getter
-@Builder
+@Builder(toBuilder = true)
 @AllArgsConstructor
 public class PublicMovieMetadataDto {
 
@@ -145,6 +145,14 @@ public class PublicMovieMetadataDto {
                 .collect(Collectors.joining(" · "));
 
         return joinedGenres.isBlank() ? DEFAULT_GENRE_TEXT : joinedGenres;
+    }
+
+    public String releaseCountdown(LocalDate today) {
+        if (!isComingSoon() || releaseDate == null || releaseDate.isBefore(today)) {
+            return null;
+        }
+        long remaining = java.time.temporal.ChronoUnit.DAYS.between(today, releaseDate);
+        return remaining == 0 ? "D-DAY" : "D-" + remaining;
     }
 
     public String getReleaseDateText() {

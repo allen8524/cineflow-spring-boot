@@ -17,15 +17,18 @@
 
 <main class="cinema-page storefront-detail-page" th:with="hasShowtime=${movie.bookable and nextSchedule != null}"
       th:classappend="${!hasShowtime} ? 'detail-page--info-only' : ''" id="main-content" tabindex="-1">
+    <nav class="detail-path" aria-label="현재 위치">
+        <div class="container">
+            <ol>
+                <li><a th:href="@{/}">홈</a></li>
+                <li><a th:href="@{/movies}">영화</a></li>
+                <li aria-current="page">영화 상세</li>
+            </ol>
+        </div>
+    </nav>
     <section class="cinema-page-hero movie-detail-top"
              th:style="|background-image: linear-gradient(90deg, rgba(247, 247, 247, 0.97), rgba(255, 255, 255, 0.90)), url('${movie.backdropImageUrl}'); background-size: cover; background-position: center;|">
         <div class="container">
-            <ul class="cinema-breadcrumb">
-                <li><a th:href="@{/}">홈</a></li>
-                <li><a th:href="@{/movies}">영화</a></li>
-                <li>영화 상세</li>
-            </ul>
-
             <div class="detail-hero-shell" th:classappend="${!hasShowtime} ? 'detail-hero-shell--info-only' : ''">
                 <div class="detail-poster-col detail-poster-card">
                     <img th:src="@{${movie.posterImageUrl}}"

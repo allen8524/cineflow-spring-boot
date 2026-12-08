@@ -34,6 +34,19 @@ class HomeControllerTest {
     }
 
     @Test
+    void countdownUsesTheActualReleaseDate() {
+        var today = java.time.LocalDate.of(2026, 12, 8);
+        var future = PublicMovieMetadataDto.builder().status(MovieStatus.COMING_SOON).releaseDate(today.plusDays(8)).build();
+        var sameDay = PublicMovieMetadataDto.builder().status(MovieStatus.COMING_SOON).releaseDate(today).build();
+        var past = PublicMovieMetadataDto.builder().status(MovieStatus.COMING_SOON).releaseDate(today.minusDays(1)).build();
+        var undated = PublicMovieMetadataDto.builder().status(MovieStatus.COMING_SOON).build();
+        org.junit.jupiter.api.Assertions.assertEquals("D-8", future.releaseCountdown(today));
+        org.junit.jupiter.api.Assertions.assertEquals("D-DAY", sameDay.releaseCountdown(today));
+        org.junit.jupiter.api.Assertions.assertNull(past.releaseCountdown(today));
+        org.junit.jupiter.api.Assertions.assertNull(undated.releaseCountdown(today));
+    }
+
+    @Test
     void homeRendersSuccessfullyWithTmdbPublicLists() throws Exception {
         PublicMovieMetadataDto heroMovie = PublicMovieMetadataDto.builder()
                 .tmdbId(550L)
@@ -46,8 +59,8 @@ class HomeControllerTest {
 
         when(publicMovieMetadataService.getHeroMovies(3)).thenReturn(List.of(heroMovie));
         when(publicMovieMetadataService.getPopularMovies(8)).thenReturn(List.of(heroMovie));
-        when(publicMovieMetadataService.getNowShowingMovies(8)).thenReturn(List.of(heroMovie));
-        when(publicMovieMetadataService.getComingSoonMovies(8)).thenReturn(List.of());
+        when(publicMovieMetadataService.getNowShowingMovies(12)).thenReturn(List.of(heroMovie));
+        when(publicMovieMetadataService.getHomeComingSoonMovies(12)).thenReturn(List.of());
 
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
@@ -55,7 +68,7 @@ class HomeControllerTest {
                 .andExpect(model().attributeExists("heroMovies"))
                 .andExpect(model().attributeExists("featuredMovie"))
                 .andExpect(model().attributeExists("boxOfficeMovies"))
-                .andExpect(model().attributeExists("nowShowingMovies"))
+                .andExpect(model().attribute("nowShowingMovies", List.of(heroMovie)))
                 .andExpect(model().attributeExists("comingSoonMovies"));
     }
 }

@@ -52,6 +52,64 @@ class PublicMovieMetadataServiceTest {
     }
 
     @Test
+    void homeUpcomingUsesKoreanDateAndRejectsPastOrUnknownDates() {
+        LocalDate today = LocalDate.of(2026, 4, 5);
+        TmdbMovieSummaryDto old = new TmdbMovieSummaryDto();
+        old.setId(1L);
+        old.setReleaseDate(today.minusDays(1));
+        TmdbMovieSummaryDto unknown = new TmdbMovieSummaryDto();
+        unknown.setId(2L);
+        TmdbMovieSummaryDto regional = new TmdbMovieSummaryDto();
+        regional.setId(3L);
+        regional.setTitle("Korean release");
+        regional.setReleaseDate(today.plusDays(8));
+        TmdbMovieSearchResponseDto releases = new TmdbMovieSearchResponseDto();
+        releases.setResults(List.of(old, unknown, regional));
+        TmdbMovieDetailDto detail = new TmdbMovieDetailDto();
+        detail.setId(3L);
+        detail.setTitle("Korean release");
+        detail.setReleaseDate(today.minusYears(2));
+
+        when(tmdbClient.isConfigured()).thenReturn(true);
+        when(tmdbClient.getKoreanTheatricalReleases(today)).thenReturn(releases);
+        when(tmdbClient.getMovieDetailWithMedia(3L)).thenReturn(detail);
+
+        assertThat(publicMovieMetadataService.getHomeComingSoonMovies(12)).singleElement()
+                .satisfies(movie -> {
+                    assertThat(movie.getTmdbId()).isEqualTo(3L);
+                    assertThat(movie.getReleaseDate()).isEqualTo(today.plusDays(8));
+                    assertThat(movie.releaseCountdown(today)).isEqualTo("D-8");
+                });
+        verify(tmdbClient, never()).getMovieDetailWithMedia(1L);
+        verify(tmdbClient, never()).getMovieDetailWithMedia(2L);
+    }
+
+    @Test
+    void programSectionsReturnTwelveDistinctMoviesWithoutExpandingPopular() {
+        List<TmdbMovieSummaryDto> summaries = new java.util.ArrayList<>();
+        for (long id = 1; id <= 14; id++) {
+            TmdbMovieSummaryDto movie = new TmdbMovieSummaryDto();
+            movie.setId(id);
+            movie.setTitle("Fixture " + id);
+            summaries.add(movie);
+        }
+        summaries.add(1, summaries.get(0));
+        TmdbMovieSearchResponseDto response = new TmdbMovieSearchResponseDto();
+        response.setResults(summaries);
+        when(tmdbClient.isConfigured()).thenReturn(true);
+        when(tmdbClient.getNowPlayingMovies()).thenReturn(response);
+        when(tmdbClient.getUpcomingMovies()).thenReturn(response);
+        when(tmdbClient.getPopularMovies()).thenReturn(response);
+
+        var expectedIds = java.util.stream.LongStream.rangeClosed(1, 12).boxed().toList();
+        assertThat(publicMovieMetadataService.getNowShowingMovies(12))
+                .extracting(PublicMovieMetadataDto::getTmdbId).containsExactlyElementsOf(expectedIds);
+        assertThat(publicMovieMetadataService.getComingSoonMovies(12))
+                .extracting(PublicMovieMetadataDto::getTmdbId).containsExactlyElementsOf(expectedIds);
+        assertThat(publicMovieMetadataService.getPopularMovies(12)).hasSize(8);
+    }
+
+    @Test
     void resolveMetadataUsesTmdbDetailWithLocalDisplayMetadataFirst() {
         Movie movie = Movie.builder()
                 .id(1L)

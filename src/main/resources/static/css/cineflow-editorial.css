@@ -191,7 +191,7 @@
 .cf-catalog__count { border-top: 1px solid var(--ed-line); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 0 19px; }
 .cf-catalog__count strong { color: var(--ed-ink); white-space: nowrap; }
 .cf-catalog__count span { color: var(--ed-muted); text-align: right; font-size: 12px; }
-.cf-catalog .cf-film-grid { grid-template-columns: repeat(5,minmax(0,1fr)); row-gap: 32px; }
+.cf-catalog .cf-film-grid { grid-template-columns: repeat(6,minmax(0,1fr)); row-gap: 32px; }
 .cf-film__title h2 { font-size: 17px; line-height: 1.35; font-weight: 800; margin: 0; color: var(--ed-ink); overflow-wrap: anywhere; }
 .cf-film__label { position: absolute; top: 8px; left: 8px; background: #191613ec; padding: 4px 7px; border-radius: 4px; color: #fff9f0; font-size: 11px; }
 

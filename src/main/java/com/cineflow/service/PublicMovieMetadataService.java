@@ -47,6 +47,7 @@ public class PublicMovieMetadataService {
     private static final int SHORT_DESCRIPTION_LIMIT = 120;
     private static final int HERO_DETAIL_ENRICHMENT_LIMIT = 3;
     private static final int SECTION_DETAIL_ENRICHMENT_LIMIT = 8;
+    private static final int PROGRAM_DETAIL_ENRICHMENT_LIMIT = 12;
     private static final Duration LIVE_METADATA_CACHE_TTL = Duration.ofMinutes(5);
     private static final Duration FALLBACK_METADATA_CACHE_TTL = Duration.ofSeconds(30);
     private static final Map<Integer, String> TMDB_GENRE_NAMES = Map.ofEntries(
@@ -97,11 +98,17 @@ public class PublicMovieMetadataService {
     }
 
     public List<PublicMovieMetadataDto> getNowShowingMovies(int limit) {
-        return getSectionMovies(tmdbClient::getNowPlayingMovies, Math.min(limit, SECTION_DETAIL_ENRICHMENT_LIMIT), MovieStatus.NOW_SHOWING);
+        return getSectionMovies(tmdbClient::getNowPlayingMovies, Math.min(limit, PROGRAM_DETAIL_ENRICHMENT_LIMIT), MovieStatus.NOW_SHOWING);
     }
 
     public List<PublicMovieMetadataDto> getComingSoonMovies(int limit) {
-        return getSectionMovies(tmdbClient::getUpcomingMovies, Math.min(limit, SECTION_DETAIL_ENRICHMENT_LIMIT), MovieStatus.COMING_SOON);
+        return getSectionMovies(tmdbClient::getUpcomingMovies, Math.min(limit, PROGRAM_DETAIL_ENRICHMENT_LIMIT), MovieStatus.COMING_SOON);
+    }
+
+    public List<PublicMovieMetadataDto> getHomeComingSoonMovies(int limit) {
+        LocalDate today = LocalDate.ofInstant(clock.instant(), java.time.ZoneId.of("Asia/Seoul"));
+        return getSectionMovies(() -> tmdbClient.getKoreanTheatricalReleases(today),
+                Math.min(limit, PROGRAM_DETAIL_ENRICHMENT_LIMIT), MovieStatus.COMING_SOON, today);
     }
 
     public List<PublicMovieMetadataDto> getLocalHeroMovies(int limit) {
@@ -119,7 +126,12 @@ public class PublicMovieMetadataService {
     }
 
     public List<PublicMovieMetadataDto> getLocalComingSoonMovies(int limit) {
-        return resolveLocalMetadata(localMoviesByPreferredStatus(MovieStatus.COMING_SOON, limit));
+        LocalDate today = LocalDate.ofInstant(clock.instant(), java.time.ZoneId.of("Asia/Seoul"));
+        return resolveLocalMetadata(localActiveMovies().stream()
+                .filter(movie -> movie.getStatus() == MovieStatus.COMING_SOON)
+                .filter(movie -> movie.getReleaseDate() != null && !movie.getReleaseDate().isBefore(today))
+                .limit(Math.max(limit, 0))
+                .toList());
     }
 
     public List<PublicMovieMetadataDto> getLocalActiveMovies(int limit) {
@@ -138,9 +150,9 @@ public class PublicMovieMetadataService {
         }
 
         LinkedHashMap<Long, PublicMovieMetadataDto> mergedMovies = new LinkedHashMap<>();
-        appendDistinctByTmdbId(mergedMovies, getNowShowingMovies(limit));
+        appendDistinctByTmdbId(mergedMovies, getNowShowingMovies(Math.min(limit, SECTION_DETAIL_ENRICHMENT_LIMIT)));
         appendDistinctByTmdbId(mergedMovies, getPopularMovies(limit));
-        appendDistinctByTmdbId(mergedMovies, getComingSoonMovies(limit));
+        appendDistinctByTmdbId(mergedMovies, getComingSoonMovies(Math.min(limit, SECTION_DETAIL_ENRICHMENT_LIMIT)));
         appendDistinctByTmdbId(mergedMovies, getLocalActiveMovies(limit));
 
         return mergedMovies.values().stream()
@@ -274,6 +286,12 @@ public class PublicMovieMetadataService {
             int limit,
             MovieStatus statusHint
     ) {
+        return getSectionMovies(fetcher, limit, statusHint, null);
+    }
+
+    private List<PublicMovieMetadataDto> getSectionMovies(
+            Supplier<TmdbMovieSearchResponseDto> fetcher, int limit, MovieStatus statusHint, LocalDate koreanReleaseFrom
+    ) {
         if (limit <= 0 || !tmdbClient.isConfigured()) {
             return List.of();
         }
@@ -298,11 +316,21 @@ public class PublicMovieMetadataService {
                 continue;
             }
 
-            PublicMovieMetadataDto summaryMetadata = toSummaryMetadata(summary, linkedMoviesByTmdbId.get(summary.getId()), statusHint);
-            publicMovies.putIfAbsent(
-                    summary.getId(),
-                    enrichSummaryMetadata(summaryMetadata, linkedMoviesByTmdbId.get(summary.getId()))
-            );
+            if (publicMovies.containsKey(summary.getId())) {
+                continue;
+            }
+            if (koreanReleaseFrom != null && (summary.getReleaseDate() == null
+                    || summary.getReleaseDate().isBefore(koreanReleaseFrom)
+                    || summary.getReleaseDate().isAfter(koreanReleaseFrom.plusDays(90)))) {
+                continue;
+            }
+            Movie linkedMovie = linkedMoviesByTmdbId.get(summary.getId());
+            PublicMovieMetadataDto summaryMetadata = toSummaryMetadata(summary, linkedMovie, statusHint);
+            PublicMovieMetadataDto card = enrichSummaryMetadata(summaryMetadata, linkedMovie);
+            if (koreanReleaseFrom != null) {
+                card = card.toBuilder().releaseDate(summary.getReleaseDate()).status(MovieStatus.COMING_SOON).build();
+            }
+            publicMovies.put(summary.getId(), card);
 
             if (publicMovies.size() >= limit) {
                 break;

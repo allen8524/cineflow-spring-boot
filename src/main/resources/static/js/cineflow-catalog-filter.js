@@ -5,7 +5,7 @@
     const status = document.querySelector('#cf-movie-status');
     const count = document.querySelector('#cf-movie-count');
     const empty = document.querySelector('#cf-no-results');
-    const cards = Array.from(document.querySelectorAll('.cf-catalog .cf-film[data-title]'));
+    const cards = Array.from(document.querySelectorAll('.cf-catalog .cf-program-card[data-title]'));
     if (!cards.length) return;
 
     const normalize = value => value.normalize('NFKC').toLocaleLowerCase('ko-KR').trim();
@@ -15,7 +15,7 @@
         cards.forEach(card => {
             card.hidden = !normalize(card.dataset.title).includes(needle)
                 || Boolean(status.value && status.value !== card.dataset.status);
-            if (!card.hidden) visible += 1;
+            if (!card.hidden) card.querySelector('.cf-program-card__rank').textContent = String(++visible);
         });
         count.textContent = (needle || status.value ? '검색 결과 ' : '전체 ') + visible + '편';
         empty.hidden = visible !== 0;

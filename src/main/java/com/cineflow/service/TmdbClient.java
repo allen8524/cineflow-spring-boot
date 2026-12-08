@@ -78,6 +78,20 @@ public class TmdbClient {
         return getMovieCollection("/movie/upcoming");
     }
 
+    public TmdbMovieSearchResponseDto getKoreanTheatricalReleases(java.time.LocalDate from) {
+        return getMovieCollection(uri -> withApiKey(uri)
+                .path("/discover/movie")
+                .queryParam("language", tmdbProperties.resolveLanguage())
+                .queryParam("region", "KR")
+                .queryParam("with_release_type", "2|3")
+                .queryParam("release_date.gte", from)
+                .queryParam("release_date.lte", from.plusDays(90))
+                .queryParam("include_adult", false)
+                .queryParam("sort_by", "popularity.desc")
+                .queryParam("page", DEFAULT_LIST_PAGE)
+                .build());
+    }
+
     public TmdbMovieDetailDto getMovieDetailWithMedia(Long movieId) {
         return getMovieDetail(movieId, true);
     }
@@ -128,11 +142,15 @@ public class TmdbClient {
     }
 
     private TmdbMovieSearchResponseDto getMovieCollection(String path) {
+        return getMovieCollection(uri -> buildListUri(uri, path));
+    }
+
+    private TmdbMovieSearchResponseDto getMovieCollection(java.util.function.Function<UriBuilder, java.net.URI> uriFactory) {
         ensureApiConfigured();
 
         try {
             TmdbMovieSearchResponseDto response = tmdbRestClient.get()
-                    .uri(uriBuilder -> buildListUri(uriBuilder, path))
+                    .uri(uriFactory)
                     .headers(this::applyAuthorization)
                     .retrieve()
                     .onStatus(HttpStatusCode::isError, (request, clientResponse) -> {
