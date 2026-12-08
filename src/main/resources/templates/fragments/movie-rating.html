@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="badge(rating, showUnknown)" th:switch="${rating}">
+    <img th:case="'ALL'" class="cf-rating-icon" th:src="@{/images/kmrb/all.png}" alt="전체관람가" width="26" height="26">
+    <img th:case="'12'" class="cf-rating-icon" th:src="@{/images/kmrb/12.png}" alt="12세 이상 관람가" width="26" height="26">
+    <img th:case="'15'" class="cf-rating-icon" th:src="@{/images/kmrb/15.png}" alt="15세 이상 관람가" width="26" height="26">
+    <img th:case="'19'" class="cf-rating-icon" th:src="@{/images/kmrb/19.png}" alt="청소년 관람불가" width="26" height="26">
+    <th:block th:case="*"><span th:if="${showUnknown}">등급 미정</span></th:block>
+</th:block>
+</body>
+</html>

@@ -28,15 +28,6 @@
 }
 .cf-reel .cf-program-card__poster-link { display:block;height:100%; }
 .cf-reel .cf-program-card__poster img { display:block;width:100%;height:100%;object-fit:cover; }
-.cf-reel .cf-program-card__rating {
-    position:absolute;top:10px;left:10px;min-width:22px;min-height:22px;
-    display:grid;place-items:center;padding:1px 4px;border-radius:4px;
-    color:#fff;background:#3d3d3d;font-size:12px;line-height:1.1;font-weight:850;
-}
-.cf-reel .cf-program-card__rating[data-rating="12"] { background:#f3b632;color:#2a1d02; }
-.cf-reel .cf-program-card__rating[data-rating="15"] { background:#a24b11; }
-.cf-reel .cf-program-card__rating[data-rating="19"] { background:#a82434; }
-.cf-reel .cf-program-card__rating[data-rating="ALL"] { background:#277252; }
 .cf-reel .cf-program-card__caption {
     display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;
     gap:clamp(5px,3.4cqi,9px);padding:10px 0 3px;

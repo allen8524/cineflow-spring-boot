@@ -68,8 +68,7 @@
                         <div class="summary-movie-group">
                             <strong th:text="${selectedSchedule.movieTitleText}">영화 제목</strong>
                             <div class="meta-line">
-                                <em th:class="${selectedSchedule.ageBadgeCssClass}"
-                                    th:text="${selectedSchedule.ageBadgeText}">12</em>
+                                <th:block th:replace="~{fragments/movie-rating :: badge(${selectedSchedule.ageBadgeText}, false)}"></th:block>
                                 <span th:text="${selectedSchedule.theaterName + ' | ' + selectedSchedule.screenNameText}">CineFlow 강남 | 1관</span>
                             </div>
                         </div>

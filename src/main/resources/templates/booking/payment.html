@@ -66,8 +66,7 @@
                         <div class="summary-movie-group">
                             <strong th:text="${bookingSummary.movieTitleText}">영화 제목</strong>
                             <div class="meta-line">
-                                <em th:class="${bookingSummary.ageBadgeCssClass}"
-                                    th:text="${bookingSummary.ageBadgeText}">12</em>
+                                <th:block th:replace="~{fragments/movie-rating :: badge(${bookingSummary.ageBadgeText}, false)}"></th:block>
                                 <span th:text="${bookingSummary.theaterName + ' | ' + bookingSummary.screenNameText}">CineFlow 강남 | 1관</span>
                             </div>
                         </div>

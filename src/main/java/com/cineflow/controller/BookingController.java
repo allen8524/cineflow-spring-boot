@@ -98,7 +98,8 @@ public class BookingController {
         List<LocalDate> availableDates = selectedMovie != null
                 ? scheduleService.getAvailableDates(selectedMovie.getId(), selectedTheater != null ? selectedTheater.getId() : null)
                 : List.of();
-        List<LocalDate> calendarDates = timetableCalendarDates(availableDates);
+        LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Seoul"));
+        List<LocalDate> calendarDates = timetableCalendarDates(availableDates, today);
         LocalDate selectedDate = resolveTimetableDate(availableDates, calendarDates, date);
 
         List<ScheduleViewDto> schedules = selectedMovie != null
@@ -120,6 +121,8 @@ public class BookingController {
         model.addAttribute("selectedTheater", selectedTheater);
         model.addAttribute("availableDates", availableDates);
         model.addAttribute("calendarDates", calendarDates);
+        model.addAttribute("calendarToday", today);
+        model.addAttribute("calendarLocale", java.util.Locale.KOREAN);
         model.addAttribute("selectedDate", selectedDate);
         model.addAttribute("schedules", schedules);
         model.addAttribute("selectedSchedule", selectedSchedule);
@@ -165,7 +168,8 @@ public class BookingController {
                 : published.stream().filter(show -> selectedTheater.getId().equals(show.getTheaterId())).toList();
         List<LocalDate> dates = theaterShows.stream().map(ScheduleViewDto::getShowDate)
                 .filter(Objects::nonNull).distinct().sorted().toList();
-        List<LocalDate> calendarDates = timetableCalendarDates(dates);
+        LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Seoul"));
+        List<LocalDate> calendarDates = timetableCalendarDates(dates, today);
         LocalDate selectedDate = resolveTimetableDate(dates, calendarDates, date);
         List<ScheduleViewDto> schedules = theaterShows.stream()
                 .filter(show -> Objects.equals(selectedDate, show.getShowDate())).toList();
@@ -180,12 +184,13 @@ public class BookingController {
         model.addAttribute("selectedTheater", selectedTheater);
         model.addAttribute("availableDates", dates);
         model.addAttribute("calendarDates", calendarDates);
+        model.addAttribute("calendarToday", today);
+        model.addAttribute("calendarLocale", java.util.Locale.KOREAN);
         model.addAttribute("selectedDate", selectedDate);
         return "booking/quick";
     }
 
-    private List<LocalDate> timetableCalendarDates(List<LocalDate> publishedDates) {
-        LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Seoul"));
+    private List<LocalDate> timetableCalendarDates(List<LocalDate> publishedDates, LocalDate today) {
         return java.util.stream.Stream.concat(today.datesUntil(today.plusDays(14)), publishedDates.stream())
                 .distinct().sorted().toList();
     }

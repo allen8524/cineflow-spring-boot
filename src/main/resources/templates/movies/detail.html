@@ -68,7 +68,7 @@
                         </li>
                         <li>
                             <strong>관람등급</strong>
-                            <span th:text="${movie.ageRatingText}">등급 미정</span>
+                            <th:block th:replace="~{fragments/movie-rating :: badge(${movie.ageBadgeText}, true)}"></th:block>
                         </li>
                     </ul>
 

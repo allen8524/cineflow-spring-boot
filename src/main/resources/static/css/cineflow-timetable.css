@@ -14,30 +14,41 @@
 .tt-tabs a[aria-current="page"] { background:var(--tt-red); }
 .tt-layout { display:grid; grid-template-columns:minmax(250px,29%) minmax(0,1fr); min-height:440px; }
 .tt-choices { border-right:1px solid var(--tt-border); }
-.tt-choices h2,.tt-schedule h2 { margin:0; min-height:52px; display:flex; align-items:center; gap:12px; padding:10px 18px; border-bottom:1px solid var(--tt-border); background:#f4f4f6; color:#222; font-size:16px; line-height:1.4; font-weight:720; }
-.tt-schedule h2 small { margin-left:auto; color:#606068; flex-shrink:0; font-size:13px; font-weight:500; }
+.tt-choices h2 { margin:0; min-height:52px; display:flex; align-items:center; gap:12px; padding:10px 18px; border-bottom:1px solid var(--tt-border); background:#f4f4f6; color:#222; font-size:16px; line-height:1.4; font-weight:720; }
 .tt-pickers { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); align-items:stretch; min-height:calc(100% - 52px); }
 .tt-pickers nav { min-width:0; padding:8px 0; }
 .tt-pickers nav[aria-label="영화관"] { max-height:390px; overflow-y:auto; }
 .tt-pickers nav:first-child { border-right:1px solid var(--tt-border); background:#f9f9fa; }
 .tt-pickers a,.tt-pickers p { color:#37373d; display:block; padding:11px 12px; margin:0; font-size:14px; line-height:1.35; overflow-wrap:anywhere; }
-.tt-pickers a:hover,.tt-calendar a:hover { background:#efeff2; }
+.tt-pickers a:hover { background:#efeff2; }
 .tt-pickers a[aria-current] { box-shadow:inset 3px 0 var(--tt-red); background:#fff0f2; color:#aa1630; font-weight:700; }
-.tt-calendar { border-bottom:1px solid var(--tt-border); padding:8px 14px; }
-.tt-calendar ul,.tt-format ul { display:flex; gap:8px; }
-.tt-calendar ul { overflow-x:auto; padding-bottom:3px; }
-.tt-calendar li { flex:none; }
-.tt-calendar a { display:grid; min-width:51px; min-height:53px; gap:1px; place-content:center; padding:3px 8px; border-radius:5px; text-align:center; line-height:1.2; }
-.tt-calendar a small { color:#616168; font-size:11px; }
-.tt-calendar a strong { font-size:20px; }
-.tt-calendar a[aria-current] { background:#242429; color:white; }
-.tt-calendar a[aria-current] small { color:#dedee2; }
+.tt-format ul { display:flex; gap:8px; }
+.tt-calendar { display:flex; align-items:center; border-bottom:1px solid var(--tt-border); padding:8px 4px; }
+.tt-calendar ul { display:flex; flex:1; min-width:0; overflow-x:auto; scrollbar-width:thin; }
+.tt-calendar.is-enhanced ul { scrollbar-width:none; }
+.tt-calendar.is-enhanced ul::-webkit-scrollbar { display:none; }
+.tt-calendar li { flex:1 0 50px; }
+.tt-calendar a { display:grid; justify-items:center; align-content:center; min-height:65px; gap:6px; border-radius:6px; text-align:center; color:#202024; }
+.tt-calendar a:hover { background:#f3f3f5; }
+.tt-calendar a strong { display:grid; place-items:center; width:36px; height:36px; margin:0; padding:0; border-radius:50%; font:700 18px/1 system-ui,sans-serif; font-variant-numeric:tabular-nums; }
+.tt-calendar a strong span { display:block; transform:translateY(-1px); }
+.tt-calendar a small { color:inherit; font-size:12px; line-height:1; }
+.tt-calendar .tt-sat a { color:#243c9f; }
+.tt-calendar .tt-sun a { color:#b41635; }
+.tt-calendar a[aria-current] strong { background:#16161a; color:#fff; }
+.tt-calendar-arrow:not([hidden]) { display:grid; flex:0 0 30px; min-height:44px; place-items:center; padding:0; border:0; border-radius:4px; background:transparent; color:#55555b; cursor:pointer; }
+.tt-calendar-arrow[aria-disabled="true"] { color:#a0a0a5; cursor:default; }
+.tt-calendar-arrow:not([aria-disabled="true"]):hover { background:#f3f3f5; }
+.tt-calendar-arrow:focus-visible { outline:2px solid #0074c0; outline-offset:-2px; }
+@media(max-width:760px) {
+    .tt-calendar li { flex-basis:44px; }
+    .tt-calendar-arrow:not([hidden]) { flex-basis:27px; }
+}
 .tt-results { padding:0 18px; }
 .tt-group { padding:17px 0; }
 .tt-group + .tt-group { border-top:1px solid var(--tt-border); }
 .tt-group h3 { display:flex; align-items:center; gap:8px; margin:0 0 12px; color:#222; font-size:17px; line-height:1.4; font-weight:720; }
-.tt-group h3 a:hover,.tt-schedule h2 a:hover { text-decoration:underline; text-underline-offset:3px; }
-.tt-group h3 .age-badge { flex:none; display:grid; place-items:center; min-width:23px; height:23px; margin:0; padding:2px; font-size:10px; line-height:1; }
+.tt-group h3 a:hover { text-decoration:underline; text-underline-offset:3px; }
 .tt-format + .tt-format { margin-top:12px; }
 .tt-format h4 { margin:0 0 6px; color:#5b5b62; font-size:12px; line-height:1.3; font-weight:650; }
 .tt-format ul { flex-wrap:wrap; }
@@ -56,7 +67,7 @@
     .tt-layout { grid-template-columns: minmax(0,1fr); }
     .tt-choices { border-right:0; border-bottom:1px solid var(--tt-border); }
     .tt-pickers nav,.tt-pickers nav[aria-label="영화관"] { max-height:172px; overflow-y:auto; }
-    .tt-choices h2,.tt-schedule h2 { min-height:44px; padding-inline:12px; }
+    .tt-choices h2 { min-height:44px; padding-inline:12px; }
     .tt-results { padding-inline:12px; }
 }
 @media(max-width:380px) {
@@ -69,7 +80,6 @@ body.cf-showtimes { background:#3c3c3c; }
 .tt-pickers.tt-film-picker { grid-template-columns:minmax(0,1fr); }
 .tt-film-picker nav:first-child { border-right:0; }
 .tt-film-picker a { display:flex; align-items:center; gap:8px; }
-.tt-film-picker .age-badge { display:grid; place-items:center; flex:none; min-width:24px; height:24px; margin:0; padding:2px; font-size:10px; line-height:1; }
 .tt-check { flex:none; display:grid; place-items:center; width:18px; height:18px; margin-left:auto; border-radius:4px; border:1px solid #a4a4aa; font-size:12px; }
 .tt-film-picker [aria-current] .tt-check { background:var(--tt-red); border-color:var(--tt-red); color:white; }
 .tt-venues { padding:9px 14px; border-bottom:1px solid var(--tt-border); }
@@ -78,19 +88,11 @@ body.cf-showtimes { background:#3c3c3c; }
 .tt-venues a { display:block; padding:7px 9px; border:1px solid var(--tt-border); border-radius:4px; font-size:13px; line-height:1.3; }
 .tt-venues a[aria-current], .tt-venues a:hover { border-color:var(--tt-red); color:#aa1630; background:#fff0f2; }
 
-.tt-choices h2,.tt-schedule h2 { justify-content:center; text-align:center; background:#e8e8ea; }
+.tt-choices h2 { justify-content:center; text-align:center; background:#e8e8ea; }
 .tt-choices h2 a:hover { text-decoration:underline; text-underline-offset:3px; }
-.tt-calendar a { justify-items:center; min-height:64px; }
-.tt-calendar a strong { display:grid; place-items:center; width:31px; height:31px; margin:0; padding:0; border-radius:50%; font:700 20px/1 system-ui,sans-serif; font-variant-numeric:tabular-nums; }
-.tt-calendar a strong span { display:block; transform:translateY(-1px); }
 .tt-pickers .tt-region-link { display:flex; align-items:center; justify-content:space-between; gap:5px; min-height:44px; }
 .tt-region-link small { color:#616168; font-size:11px; vertical-align:baseline; }
 .tt-region-check { width:16px; height:16px; flex:none; color:var(--tt-red); }
-.tt-calendar a[aria-current] { background:transparent; color:#222; }
-.tt-calendar a[aria-current] strong { background:#202024; color:#fff; }
-.tt-calendar a[aria-current] small { color:#34343a; }
-.tt-calendar .tt-sat a:not([aria-current]) { color:#243c9f; }
-.tt-calendar .tt-sun a:not([aria-current]) { color:#aa1630; }
 .tt-tile { width:114px; min-height:62px; padding:6px 8px; }
 .tt-tile-meta { display:flex; justify-content:space-between; gap:4px; align-items:baseline; }
 .tt-tile .tt-seats { color:#646470; white-space:nowrap; }

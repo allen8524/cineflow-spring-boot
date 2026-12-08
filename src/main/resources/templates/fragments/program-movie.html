@@ -9,9 +9,9 @@
            th:attr="aria-label=${movie.titleText + ' 상세 보기'}">
             <img th:src="@{${movie.posterImageUrl}}" alt="" width="350" height="500" loading="lazy"
                  th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
-            <span class="cf-program-card__rating" th:if="${movie.ageBadgeText != '미정'}"
-                  th:text="${movie.ageBadgeText}"
-                  th:attr="data-rating=${movie.ageBadgeText},aria-label=${movie.ageRatingText}">12</span>
+            <div class="cf-program-card__rating" th:if="${movie.ageBadgeText != '미정'}">
+                <th:block th:replace="~{fragments/movie-rating :: badge(${movie.ageBadgeText}, false)}"></th:block>
+            </div>
         </a>
         <div class="cf-program-card__preview">
             <p class="cf-program-card__synopsis" th:text="${movie.liveMetadata ? movie.descriptionText : movie.shortDescriptionText}"></p>
