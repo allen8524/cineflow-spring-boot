@@ -1,200 +1,121 @@
 <!DOCTYPE html>
-<html lang="ko" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <th:block th:replace="~{fragments/site-layout :: tabIdentity('결제')}"></th:block>
     <meta charset="UTF-8">
-    <meta name="description" content="CineFlow 결제">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="format-detection" content="telephone-no">
     <link rel="stylesheet" th:href="@{/css/plugins.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/home-cinema.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-view.css}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-payment.css}">
 </head>
-<body class="cf-editorial cf-checkout">
+<body class="cf-editorial cf-checkout cf-payment-page">
 <header th:replace="~{fragments/site-layout :: siteHeader('booking')}"></header>
 
-<main class="cinema-page booking-page booking-payment-page" id="main-content" tabindex="-1"
+<main class="pay-stage" id="main-content" tabindex="-1"
       th:with="seatEditUrl=${bookingRequest.scheduleId != null} ? @{/booking/seat(scheduleId=${bookingRequest.scheduleId},adultCount=${bookingRequest.adultCount},teenCount=${bookingRequest.teenCount},seniorCount=${bookingRequest.seniorCount},seatCodes=${#strings.listJoin(bookingRequest.seatCodes, ',')})} : @{/booking}">
-    <section class="cinema-page-hero booking-hero payment-hero">
-        <div class="container">
-            <ul class="cinema-breadcrumb">
-                <li><a th:href="@{/}">홈</a></li>
-                <li><a th:href="@{/booking}">빠른예매</a></li>
-                <li><a th:href="${seatEditUrl}">좌석 선택</a></li>
-                <li>결제</li>
-            </ul>
+    <p th:if="${errorMessage}" class="pay-error" role="alert" th:text="${errorMessage}">결제 정보를 다시 확인해 주세요.</p>
+    <section th:if="${bookingSummary == null}" class="pay-empty">
+        <h1>결제</h1>
+        <p>결제할 예매 정보가 없어요. 회차와 좌석을 먼저 선택해 주세요.</p>
+        <a th:href="${seatEditUrl}" th:text="${bookingRequest.scheduleId != null ? '좌석 선택으로 돌아가기' : '상영시간표 보기'}">상영시간표 보기</a>
+    </section>
 
-            <div class="booking-hero__intro">
-                <div>
-                    <h1>결제</h1>
-                    <p>예매 정보와 결제 금액을 확인하고 결제수단을 선택하세요.</p>
-                </div>
-            </div>
+    <form th:if="${bookingSummary != null}" id="payment-form" class="pay-board" th:action="@{/booking/complete}" method="post"
+          th:with="baseTotal=${bookingSummary.basePrice * bookingSummary.peopleCount}, extraAmount=${bookingSummary.totalPrice - (bookingSummary.basePrice * bookingSummary.peopleCount)}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <input type="hidden" name="scheduleId" th:value="${bookingSummary.scheduleId}">
+        <input type="hidden" name="adultCount" th:value="${bookingRequest.adultCount}">
+        <input type="hidden" name="teenCount" th:value="${bookingRequest.teenCount}">
+        <input type="hidden" name="seniorCount" th:value="${bookingRequest.seniorCount}">
+        <input type="hidden" name="seatCodes" th:each="seatCode : ${bookingSummary.seatCodes}" th:value="${seatCode}">
 
-            <ol class="booking-stepper" aria-label="예매 진행">
-                <li><span>1</span><strong>상영 선택</strong></li>
-                <li><span>2</span><strong>좌석 선택</strong></li>
-                <li class="is-active" aria-current="step"><span>3</span><strong>결제</strong></li>
-                <li><span>4</span><strong>완료</strong></li>
+        <nav class="pay-steps" aria-label="예매 단계">
+            <ol>
+                <li><a th:href="@{/booking(view='cinema',theaterId=${bookingSummary.theaterId},date=${bookingSummary.showDate})}"><span>01</span><strong>상영시간</strong></a></li>
+                <li><a th:href="${seatEditUrl}"><span>02</span><strong>인원/좌석</strong></a></li>
+                <li aria-current="step"><span>03</span><strong>결제</strong></li>
+                <li><span>04</span><strong>결제완료</strong></li>
             </ol>
-        </div>
-    </section>
+        </nav>
 
-    <section class="cinema-page-body booking-body">
-        <div class="container">
-            <div th:if="${errorMessage}" class="booking-feedback-banner" role="alert">
-                <strong>결제 정보를 다시 확인해주세요.</strong>
-                <span th:text="${errorMessage}">이미 다른 고객이 먼저 예매한 좌석입니다.</span>
+        <section class="pay-column pay-order" aria-labelledby="pay-order-title">
+            <h2 class="pay-bar" id="pay-order-title">예매정보</h2>
+            <div class="pay-order-main">
+                <img class="pay-poster" th:src="@{${bookingSummary.posterImageUrl}}" alt="" width="150" height="216"
+                     th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
+                <h3 class="pay-movie">
+                    <th:block th:replace="~{fragments/movie-rating :: badge(${bookingSummary.ageBadgeText}, false)}"></th:block>
+                    <span th:text="|${bookingSummary.movieTitleText} (${bookingSummary.screenTypeText})|">영화 제목 (2D)</span>
+                </h3>
+                <dl class="pay-meta">
+                    <div><dt>일시</dt><dd th:text="|${#temporals.format(bookingSummary.startTime, 'yyyy.MM.dd (E) HH:mm')} ~ ${#temporals.format(bookingSummary.endTime, 'HH:mm')}|">2026.12.16 (수) 13:50 ~ 16:30</dd></div>
+                    <div><dt>영화관</dt><dd th:text="|${bookingSummary.theaterName} · ${bookingSummary.screenNameText}|">가산디지털 · 1관</dd></div>
+                    <div><dt>인원</dt><dd th:text="${bookingSummary.peopleLabel}">성인 1명</dd></div>
+                </dl>
             </div>
+            <dl class="pay-meta pay-order-seats"><div><dt>좌석</dt><dd th:text="${bookingSummary.seatNames}">E7, E8</dd></div></dl>
+        </section>
 
-            <div th:if="${bookingSummary == null}" class="empty-state-card">
-                <p>결제할 예매 정보가 없어요. 회차와 좌석을 먼저 선택해 주세요.</p>
-                <a th:href="${seatEditUrl}" th:text="${bookingRequest.scheduleId != null ? '좌석 선택으로 돌아가기' : '상영시간표 보기'}">상영시간표 보기</a>
-            </div>
-
-            <div th:if="${bookingSummary != null}" th:with="baseTotal=${bookingSummary.basePrice * bookingSummary.peopleCount}, extraAmount=${bookingSummary.totalPrice - (bookingSummary.basePrice * bookingSummary.peopleCount)}">
-                <article class="booking-panel screening-summary-bar payment-summary-bar booking-stage-summary">
-                    <div class="screening-summary-title">
-                        <div>
-                            <h2>예매 정보 최종 확인</h2>
-                        </div>
-
+        <section class="pay-column pay-methods" aria-labelledby="pay-method-title">
+            <h2 class="pay-bar" id="pay-method-title">결제수단</h2>
+            <div class="pay-block">
+                <h3>예매자 정보</h3>
+                <div class="pay-fields">
+                    <div>
+                        <label for="payment-name">예매자 이름</label>
+                        <input id="payment-name" type="text" name="customerName" autocomplete="name" required
+                               th:value="${bookingRequest.customerName}" placeholder="이름" maxlength="20">
                     </div>
-                    <div class="screening-summary-grid payment-summary-grid">
-                        <div class="summary-movie-group">
-                            <strong th:text="${bookingSummary.movieTitleText}">영화 제목</strong>
-                            <div class="meta-line">
-                                <th:block th:replace="~{fragments/movie-rating :: badge(${bookingSummary.ageBadgeText}, false)}"></th:block>
-                                <span th:text="${bookingSummary.theaterName + ' | ' + bookingSummary.screenNameText}">CineFlow 강남 | 1관</span>
-                            </div>
-                        </div>
-                        <div class="summary-info-block">
-                            <span>상영일시</span>
-                            <strong th:text="${#temporals.format(bookingSummary.startTime, 'yyyy.MM.dd (E) HH:mm')}">2026.04.03 (금) 10:20</strong>
-                        </div>
-                        <div class="summary-info-block">
-                            <span>종료예정</span>
-                            <strong th:text="${#temporals.format(bookingSummary.endTime, 'HH:mm')}">12:32</strong>
-                        </div>
-                        <div class="summary-info-block">
-                            <span>선택 좌석</span>
-                            <strong th:text="${bookingSummary.seatNames}">E7, E8</strong>
-                        </div>
-                        <div class="summary-info-block">
-                            <span>관람 인원</span>
-                            <strong th:text="${bookingSummary.peopleLabel}">성인 2명 / 청소년 0명 / 우대 0명</strong>
-                        </div>
+                    <div>
+                        <label for="payment-phone">연락처</label>
+                        <input id="payment-phone" type="tel" name="customerPhone" autocomplete="tel" required
+                               th:value="${bookingRequest.customerPhone}" placeholder="01012345678" maxlength="20">
                     </div>
-                </article>
-
-                <div class="booking-payment-layout booking-payment-layout--refined">
-                    <section class="booking-payment-main">
-                        <form id="payment-form" th:action="@{/booking/complete}" method="post">
-                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                            <input type="hidden" name="scheduleId" th:value="${bookingSummary.scheduleId}">
-                            <input type="hidden" name="adultCount" th:value="${bookingRequest.adultCount}">
-                            <input type="hidden" name="teenCount" th:value="${bookingRequest.teenCount}">
-                            <input type="hidden" name="seniorCount" th:value="${bookingRequest.seniorCount}">
-                            <input type="hidden" name="seatCodes" th:each="seatCode : ${bookingSummary.seatCodes}" th:value="${seatCode}">
-
-                            <article class="booking-panel payment-block">
-                                <div class="panel-head">
-                                    <div>
-                                        <h2>예매자 정보</h2>
-                                    </div>
-                                    <span class="input-help">결제 완료 후 예매내역과 예매번호 확인에 사용됩니다.</span>
-                                </div>
-                                <div class="payment-input-grid">
-                                    <div class="payment-input-card">
-                                        <h3><label for="payment-name">예매자 이름</label></h3>
-                                        <div class="inline-field">
-                                            <input id="payment-name" type="text" name="customerName" autocomplete="name" required th:value="${bookingRequest.customerName}" placeholder="이름을 입력해주세요" maxlength="20">
-                                        </div>
-                                    </div>
-                                    <div class="payment-input-card">
-                                        <h3><label for="payment-phone">연락처</label></h3>
-                                        <div class="inline-field">
-                                            <input id="payment-phone" type="tel" name="customerPhone" autocomplete="tel" required th:value="${bookingRequest.customerPhone}" placeholder="예: 01012345678" maxlength="20">
-                                        </div>
-                                    </div>
-                                </div>
-                            </article>
-
-                            <article class="booking-panel payment-block">
-                                <div class="panel-head">
-                                    <div>
-                                        <h2>결제수단</h2>
-                                    </div>
-                                    <span class="input-help">테스트 결제이며 실제로 청구되지 않습니다.</span>
-                                </div>
-                                <div class="payment-method-grid" role="group" aria-label="결제수단">
-                                    <label class="method-card-option" th:each="method : ${paymentMethods}">
-                                        <input type="radio"
-                                               name="paymentMethod"
-                                               th:value="${method}"
-                                               th:checked="${bookingRequest.paymentMethod == method or (bookingRequest.paymentMethod == null and method.name() == 'CARD')}">
-                                        <span class="method-card" th:text="${method.label}">카드</span>
-                                    </label>
-                                </div>
-                            </article>
-                        </form>
-                    </section>
-
-                    <aside class="booking-summary booking-panel payment-summary-panel booking-summary--sticky">
-                        <div class="panel-head">
-                            <div>
-                                <h2>주문 요약</h2>
-                            </div>
-                        </div>
-                        <div class="summary-card payment-summary-card">
-                            <img th:src="@{${bookingSummary.posterImageUrl}}"
-                                 th:alt="${bookingSummary.posterAltText}"
-                                 th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
-                            <div class="summary-text">
-                                <p class="summary-movie" th:text="${bookingSummary.movieTitleText}">영화 제목</p>
-                                <ul>
-                                    <li><span>극장 / 상영관</span><strong th:text="${bookingSummary.theaterName + ' | ' + bookingSummary.screenNameText + '(' + bookingSummary.screenTypeText + ')'}">CineFlow 강남 | 1관(IMAX)</strong></li>
-                                    <li><span>상영시간</span><strong th:text="${#temporals.format(bookingSummary.startTime, 'yyyy.MM.dd (E) HH:mm')}">2026.04.03 (금) 10:20</strong></li>
-                                    <li><span>좌석</span><strong th:text="${bookingSummary.seatNames}">E7, E8</strong></li>
-                                    <li><span>관람 인원</span><strong th:text="${bookingSummary.peopleLabel}">성인 2명 / 청소년 0명 / 우대 0명</strong></li>
-                                </ul>
-                            </div>
-                        </div>
-                        <div class="amount-breakdown">
-                            <h3>금액 안내</h3>
-                            <ul>
-                                <li><span>기본 예매 금액</span><strong th:text="${#numbers.formatInteger(baseTotal, 3, 'COMMA') + '원'}">44,000원</strong></li>
-                                <li><span>좌석 추가 금액</span><strong th:text="${(extraAmount > 0 ? '+' : '') + #numbers.formatInteger(extraAmount, 1, 'COMMA') + '원'}">+3,000원</strong></li>
-                            </ul>
-                            <div class="amount-total">
-                                <span>최종 결제 금액</span>
-                                <strong th:text="${#numbers.formatInteger(bookingSummary.totalPrice, 3, 'COMMA') + '원'}">47,000원</strong>
-                            </div>
-                        </div>
-                        <div class="summary-cta payment-cta">
-                            <button type="submit" form="payment-form" class="hero-btn primary">결제하기</button>
-                            <a th:href="${seatEditUrl}" class="hero-btn secondary">좌석 다시 선택</a>
-                        </div>
-                        <div class="seat-summary-links payment-links">
-                            <a th:href="@{/booking(movieId=${bookingSummary.movieId}, theaterId=${bookingSummary.theaterId}, date=${bookingSummary.showDate}, scheduleId=${bookingSummary.scheduleId})}">상영시간표로 돌아가기</a>
-                            <a th:href="@{/booking/history}">예매내역 보기</a>
-                        </div>
-                        <p class="summary-note">결제 전에 좌석을 한 번 더 확인해요. 완료되면 예매내역에서 예매번호를 볼 수 있어요.</p>
-                    </aside>
                 </div>
-
             </div>
-        </div>
-    </section>
+            <fieldset class="pay-block pay-options">
+                <legend>최종 결제수단</legend>
+                <div class="pay-method-grid">
+                    <label class="pay-option" th:each="method : ${paymentMethods}">
+                        <input type="radio" name="paymentMethod" th:value="${method}"
+                               th:checked="${bookingRequest.paymentMethod == method or (bookingRequest.paymentMethod == null and method.name() == 'CARD')}">
+                        <span class="pay-method-face">
+                            <svg th:if="${method.name() == 'CARD'}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M6 15h5"/></svg>
+                            <svg th:unless="${method.name() == 'CARD'}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M10 17.5h4M10 11l1.5 1.5L15 9"/></svg>
+                            <span th:text="${method.label}">카드</span>
+                        </span>
+                    </label>
+                </div>
+            </fieldset>
+        </section>
+
+        <section class="pay-column pay-confirm" aria-labelledby="pay-confirm-title">
+            <h1 class="pay-bar" id="pay-confirm-title">결제하기</h1>
+            <details class="pay-policy">
+                <summary>예매 취소 및 환불 안내</summary>
+                <p>온라인 취소는 상영 시작 전까지 가능해요. 상영이 시작됐다면 관람 지점이나 고객센터에 문의해 주세요.</p>
+                <a th:href="@{/support#cancel-policy}">취소·환불 기준 자세히 보기</a>
+            </details>
+            <label class="pay-agreement">
+                <input type="checkbox" required>
+                <span>예매 취소 및 환불 안내를 확인했어요.</span>
+            </label>
+            <div class="pay-note">
+                <h2>결제 안내</h2>
+                <p>테스트 결제이며 실제로 청구되지 않아요. 완료 후 예매내역에서 예매번호를 확인할 수 있어요.</p>
+            </div>
+            <dl class="pay-totals">
+                <div><dt>기본 예매 금액</dt><dd th:text="|${#numbers.formatInteger(baseTotal, 1, 'COMMA')}원|">44,000원</dd></div>
+                <div><dt>좌석 추가 금액</dt><dd th:text="${(extraAmount > 0 ? '+' : '') + #numbers.formatInteger(extraAmount, 1, 'COMMA') + '원'}">+3,000원</dd></div>
+                <div><dt>최종 결제 금액</dt><dd th:text="|${#numbers.formatInteger(bookingSummary.totalPrice, 1, 'COMMA')}원|">47,000원</dd></div>
+            </dl>
+            <button class="pay-submit" type="submit">결제하기</button>
+        </section>
+    </form>
 </main>
-
 <footer th:replace="~{fragments/site-layout :: siteFooter}"></footer>
-
-<script th:src="@{/js/jquery.js}"></script>
-<script th:src="@{/js/plugins.js}"></script>
-<script th:src="@{/js/plugins2.js}"></script>
-<script th:src="@{/js/custom.js}"></script>
 </body>
 </html>
