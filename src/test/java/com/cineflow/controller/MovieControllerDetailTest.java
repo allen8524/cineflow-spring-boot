@@ -7,7 +7,6 @@ import com.cineflow.service.MovieService;
 import com.cineflow.service.MoviePresentationService;
 import com.cineflow.service.PublicMovieMetadataService;
 import com.cineflow.service.ScheduleService;
-import com.cineflow.service.TheaterService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,8 +31,6 @@ class MovieControllerDetailTest {
     @Mock
     private PublicMovieMetadataService publicMovieMetadataService;
 
-    @Mock
-    private TheaterService theaterService;
 
     @Mock
     private ScheduleService scheduleService;
@@ -45,7 +42,7 @@ class MovieControllerDetailTest {
 
     @BeforeEach
     void setUp() {
-        movieController = new MovieController(movieService, publicMovieMetadataService, theaterService, scheduleService, moviePresentationService);
+        movieController = new MovieController(movieService, publicMovieMetadataService, scheduleService, moviePresentationService);
     }
 
     @Test
@@ -79,8 +76,6 @@ class MovieControllerDetailTest {
         when(publicMovieMetadataService.getRelatedMovies(700L, 4)).thenReturn(List.of(relatedMovieMetadata));
         when(movieService.findActiveMovie(1L)).thenReturn(Optional.of(linkedMovie));
         when(scheduleService.getSchedulesForMovie(1L)).thenReturn(List.of());
-        when(scheduleService.getTheaterScheduleGroupsByMovie(1L)).thenReturn(List.of());
-        when(theaterService.getTheatersForMovie(1L)).thenReturn(List.of());
 
         Model model = new ExtendedModelMap();
         String viewName = movieController.detail(1L, model);
@@ -88,7 +83,7 @@ class MovieControllerDetailTest {
         assertThat(viewName).isEqualTo("movies/detail");
         assertThat(model.getAttribute("movie")).isSameAs(movieMetadata);
         assertThat(model.getAttribute("relatedMovies")).isEqualTo(List.of(relatedMovieMetadata));
-        assertThat(model.getAttribute("schedules")).isEqualTo(List.of());
+        assertThat(model.containsAttribute("schedules")).isFalse();
         verify(publicMovieMetadataService).getProgramMovieDetail(1L);
         verify(publicMovieMetadataService).getRelatedMovies(700L, 4);
     }

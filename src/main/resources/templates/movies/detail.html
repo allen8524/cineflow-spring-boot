@@ -18,7 +18,7 @@
 <body class="cf-unified cf-editorial cf-movie-profile">
 <header th:replace="~{fragments/site-layout :: siteHeader('movies')}"></header>
 
-<main class="cinema-page storefront-detail-page" th:with="hasShowtime=${movie.bookable and nextSchedule != null}"
+<main class="cinema-page storefront-detail-page"
       th:classappend="${!hasShowtime} ? 'detail-page--info-only' : ''" id="main-content" tabindex="-1">
     <nav class="detail-path" aria-label="현재 위치">
         <div class="container">
@@ -62,7 +62,6 @@
             <a href="#md-information">상세정보</a>
             <a href="#md-trailers" th:if="${!#lists.isEmpty(presentation.trailers)}">예고편</a>
             <a href="#md-stills" th:if="${!#lists.isEmpty(presentation.stills)}">스틸컷</a>
-            <a href="#md-showings" th:if="${hasShowtime or !#lists.isEmpty(theaters) or !#lists.isEmpty(theaterScheduleGroups)}">상영시간</a>
         </nav>
         <section class="md-section" aria-labelledby="md-information-heading">
             <h2 id="md-information-heading">영화정보</h2>
@@ -130,67 +129,8 @@
     </dialog>
 
 
-    <section class="cinema-page-body detail-body" id="md-showings">
+    <section class="cinema-page-body detail-body" th:if="${!#lists.isEmpty(relatedMovies)}">
         <div class="container">
-            <div class="detail-content-layout" th:if="${hasShowtime or !#lists.isEmpty(theaters) or !#lists.isEmpty(theaterScheduleGroups)}">
-                <div class="detail-main-sections">
-
-                    <article class="detail-block detail-block--theaters" th:if="${!#lists.isEmpty(theaters)}">
-                        <div class="section-header-inline detail-section-header">
-                            <h2>상영 극장</h2>
-                        </div>
-
-                        <div class="theater-link-grid" th:if="${!#lists.isEmpty(theaters)}">
-                            <a class="theater-link-card"
-                               th:each="theater : ${theaters}"
-                               th:href="@{/booking(movieId=${movie.bookingMovieId}, theaterId=${theater.id})}">
-                                <strong th:text="${theater.name}">CineFlow 강남</strong>
-                                <span th:text="${theater.location}">서울 강남구</span>
-                            </a>
-                        </div>
-
-                    </article>
-
-                    <article class="detail-block detail-block--schedule" th:if="${!#lists.isEmpty(theaterScheduleGroups)}">
-                        <div class="section-header-inline detail-section-header">
-                            <h2>상영시간표</h2>
-                            <a th:if="${movie.hasBookingLink()}"
-                               th:href="@{/booking(movieId=${movie.bookingMovieId})}"
-                               class="detail-link">빠른예매</a>
-                        </div>
-
-                        <div class="detail-schedule-board" th:if="${!#lists.isEmpty(theaterScheduleGroups)}">
-                            <section class="detail-schedule-group" th:each="group : ${theaterScheduleGroups}">
-                                <div class="detail-schedule-group-head">
-                                    <div>
-                                        <h3 th:text="${group.theaterName}">CineFlow 강남</h3>
-                                        <p th:text="${group.theaterLocation}">서울 강남구</p>
-                                    </div>
-                                    <a th:href="@{/booking(movieId=${movie.bookingMovieId}, theaterId=${group.theaterId})}" class="detail-link">이 극장 예매</a>
-                                </div>
-
-                                <ul class="detail-schedule-list">
-                                    <li th:each="schedule : ${group.schedules}">
-                                        <div class="detail-schedule-main">
-                                            <strong th:text="${#temporals.format(schedule.startTime, 'HH:mm') + ' · ' + schedule.screenDisplayName}">10:20 · 1관(IMAX)</strong>
-                                            <div class="detail-schedule-sub">
-                                                <span th:text="${#temporals.format(schedule.startTime, 'yyyy.MM.dd (E)')}">2026.04.04 (금)</span>
-                                                <span th:text="${'종료 ' + #temporals.format(schedule.endTime, 'HH:mm')}">종료 12:32</span>
-                                                <span th:text="${schedule.runningTime + '분'}">132분</span>
-                                                <span th:text="${'잔여 좌석 ' + schedule.availableSeats + '/' + schedule.totalSeats}">잔여 좌석 58/220</span>
-                                            </div>
-                                        </div>
-                                        <a class="hero-btn secondary"
-                                           th:href="@{/booking(movieId=${movie.bookingMovieId}, theaterId=${schedule.theaterId}, date=${schedule.showDate}, scheduleId=${schedule.scheduleId})}">예매하기</a>
-                                    </li>
-                                </ul>
-                            </section>
-                        </div>
-
-                    </article>
-                </div>
-            </div>
-
             <section class="detail-recommend-section" th:if="${!#lists.isEmpty(relatedMovies)}">
                 <div class="section-header-inline">
                     <h2>함께 보면 좋은 영화</h2>

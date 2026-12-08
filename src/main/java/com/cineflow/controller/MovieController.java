@@ -2,12 +2,10 @@ package com.cineflow.controller;
 
 import com.cineflow.domain.Movie;
 import com.cineflow.dto.PublicMovieMetadataDto;
-import com.cineflow.dto.ScheduleViewDto;
 import com.cineflow.service.MovieService;
 import com.cineflow.service.MoviePresentationService;
 import com.cineflow.service.PublicMovieMetadataService;
 import com.cineflow.service.ScheduleService;
-import com.cineflow.service.TheaterService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,7 +14,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
@@ -25,7 +22,6 @@ public class MovieController {
 
     private final MovieService movieService;
     private final PublicMovieMetadataService publicMovieMetadataService;
-    private final TheaterService theaterService;
     private final ScheduleService scheduleService;
     private final MoviePresentationService moviePresentationService;
 
@@ -50,19 +46,13 @@ public class MovieController {
     private String renderDetail(PublicMovieMetadataDto movie, Model model) {
         Movie linkedLocalMovie = resolveLinkedLocalMovie(movie);
         Long linkedMovieId = linkedLocalMovie != null ? linkedLocalMovie.getId() : null;
-        List<ScheduleViewDto> schedules = linkedMovieId != null
-                ? scheduleService.getSchedulesForMovie(linkedMovieId)
-                : List.of();
+        boolean hasShowtime = movie.isBookable() && linkedMovieId != null
+                && !scheduleService.getSchedulesForMovie(linkedMovieId).isEmpty();
 
         model.addAttribute("movie", movie);
         model.addAttribute("presentation", moviePresentationService.get(movie.getTmdbId()));
         model.addAttribute("relatedMovies", publicMovieMetadataService.getRelatedMovies(movie.getTmdbId(), 4));
-        model.addAttribute("theaters", linkedMovieId != null ? theaterService.getTheatersForMovie(linkedMovieId) : List.of());
-        model.addAttribute("schedules", schedules);
-        model.addAttribute("theaterScheduleGroups", linkedMovieId != null
-                ? scheduleService.getTheaterScheduleGroupsByMovie(linkedMovieId)
-                : List.of());
-        model.addAttribute("nextSchedule", schedules.stream().findFirst().orElse(null));
+        model.addAttribute("hasShowtime", hasShowtime);
         return "movies/detail";
     }
 

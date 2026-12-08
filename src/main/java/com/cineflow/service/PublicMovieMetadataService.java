@@ -192,6 +192,10 @@ public class PublicMovieMetadataService {
 
     private record ProgramCache(LocalDate date, Instant expiresAt, KoreanProgram program) {}
 
+    public synchronized void invalidateKoreanProgram() {
+        programCache = null;
+    }
+
     public synchronized KoreanProgram getKoreanProgram() {
         LocalDate today = programDate();
         Instant now = clock.instant();

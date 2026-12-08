@@ -3,10 +3,12 @@
 <body>
 <article class="cf-program-card" th:fragment="card(movie, rank, today)"
          th:attr="data-title=${movie.titleText},data-status=${movie.nowShowing ? 'now-showing' : 'upcoming'}"
-         th:with="countdown=${today != null ? movie.releaseCountdown(today) : null}">
+         th:with="countdown=${today != null ? movie.releaseCountdown(today) : null},
+                  target=(${movie.nowShowing} ? (${movie.bookable} ? @{/booking(view='movie',movieId=${movie.bookingMovieId})} : @{/booking(view='movie',unavailableMovie=true)}) : @{/movies/{id}(id=${movie.detailRouteId})}),
+                  action=${movie.nowShowing ? '예매하기' : '상세 보기'}">
     <div class="cf-program-card__poster">
-        <a class="cf-program-card__poster-link" th:href="@{/movies/{id}(id=${movie.detailRouteId})}"
-           th:attr="aria-label=${movie.titleText + ' 상세 보기'}">
+        <a class="cf-program-card__poster-link" th:href="${target}"
+           th:attr="aria-label=${movie.titleText + ' ' + action}">
             <img th:src="@{${movie.posterImageUrl}}" alt="" width="350" height="500" loading="lazy"
                  th:onerror="|this.onerror=null;this.src='@{/images/uploads/movie-single.jpg}'|">
             <div class="cf-program-card__rating" th:if="${movie.ageBadgeText != '미정'}">
@@ -15,12 +17,8 @@
         </a>
         <div class="cf-program-card__preview">
             <p class="cf-program-card__synopsis" th:text="${movie.liveMetadata ? movie.descriptionText : movie.shortDescriptionText}"></p>
-            <a class="cf-program-card__preview-action" th:if="${movie.bookable}"
-               th:href="@{/booking(movieId=${movie.bookingMovieId})}"
-               th:attr="aria-label=${movie.titleText + ' 예매'}">예매하기</a>
-            <a class="cf-program-card__preview-action" th:unless="${movie.bookable}"
-               th:href="@{/movies/{id}(id=${movie.detailRouteId})}"
-               th:attr="aria-label=${movie.titleText + ' 상세 정보'}">상세 보기</a>
+            <a class="cf-program-card__preview-action" th:href="${target}"
+               th:attr="aria-label=${movie.titleText + ' ' + action}" th:text="${action}">예매하기</a>
         </div>
     </div>
     <div class="cf-program-card__caption">
@@ -35,10 +33,9 @@
                 </span>
                 <span>상영 중</span>
             </span>
-            <h3><a th:href="@{/movies/{id}(id=${movie.detailRouteId})}" th:title="${movie.titleText}" th:text="${movie.titleText}">영화 제목</a></h3>
-            <a class="cf-program-card__book" th:if="${movie.bookable}"
-               th:href="@{/booking(movieId=${movie.bookingMovieId})}"
-               th:attr="aria-label=${movie.titleText + ' 예매'}">예매하기 <span aria-hidden="true">↗</span></a>
+            <h3><a th:href="${target}" th:title="${movie.titleText}" th:text="${movie.titleText}">영화 제목</a></h3>
+            <a class="cf-program-card__book" th:href="${target}"
+               th:attr="aria-label=${movie.titleText + ' ' + action}"><span th:text="${action}">예매하기</span> <span aria-hidden="true">↗</span></a>
         </div>
     </div>
 </article>

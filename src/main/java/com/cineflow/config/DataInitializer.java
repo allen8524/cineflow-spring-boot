@@ -33,6 +33,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.cineflow.dto.PublicMovieMetadataDto;
 import com.cineflow.service.PublicMovieMetadataService;
 import com.cineflow.service.SeatService;
+import com.cineflow.service.TmdbClient;
 import org.springframework.data.domain.Sort;
 
 import java.time.LocalDate;
@@ -91,30 +92,36 @@ public class DataInitializer {
     @ConditionalOnProperty(prefix = "app.timetable", name = "demo-enabled", havingValue = "true", matchIfMissing = true)
     CommandLineRunner initDevelopmentTimetable(
             MovieRepository movies, TheaterRepository theaters, ScreenRepository screens, ScheduleRepository schedules,
-            PublicMovieMetadataService metadata, SeatService seats, TransactionTemplate transaction
+            PublicMovieMetadataService metadata, SeatService seats, TransactionTemplate transaction, TmdbClient source
     ) {
         return args -> {
-            var localMovies = movies.findAllByActiveTrueAndBookingOpenTrueOrderByReleaseDateDescTitleAsc();
-            var nowPlaying = localMovies.isEmpty() && movies.count() == 0
-                    ? metadata.getNowShowingMovies(4) : List.<PublicMovieMetadataDto>of();
+            var program = metadata.getKoreanProgram();
+            var candidates = program.nowShowing().stream()
+                    .filter(PublicMovieMetadataDto::isLiveMetadata)
+                    .filter(movie -> movie.getTmdbId() != null)
+                    .toList();
             var developmentScheduleIds = transaction.execute(status -> {
-                List<Movie> lineup = localMovies.stream().limit(4).toList();
-                if (lineup.isEmpty() && movies.count() == 0) {
-                    var imported = nowPlaying.stream().filter(PublicMovieMetadataDto::isLiveMetadata)
-                            .filter(movie -> movie.getTmdbId() != null)
-                            .map(movie -> Movie.builder().tmdbId(movie.getTmdbId()).title(movie.getTitleText())
-                                    .posterUrl(movie.getPosterUrl()).releaseDate(movie.getReleaseDate())
-                                    .runningTime(movie.getRuntimeMinutes()).runtimeMinutes(movie.getRuntimeMinutes())
-                                    .ageRating(movie.getAgeRating()).score(movie.getScore())
-                                    .status(MovieStatus.NOW_SHOWING).bookingOpen(true).build())
-                            .toList();
-                    if (imported.isEmpty()) {
-                        initializeMovies(movies);
-                        lineup = movies.findAllByActiveTrueAndBookingOpenTrueOrderByReleaseDateDescTitleAsc().stream()
-                                .limit(4).toList();
-                    } else {
-                        lineup = movies.saveAll(imported);
+                List<Movie> lineup = new ArrayList<>();
+                for (var candidate : candidates) {
+                    var existing = movies.findByTmdbIdAndActiveTrue(candidate.getTmdbId()).orElse(null);
+                    if (existing != null) {
+                        if (existing.isBookingOpen()) {
+                            lineup.add(existing);
+                        }
+                    } else if (!movies.existsByTmdbId(candidate.getTmdbId())) {
+                        lineup.add(movies.save(Movie.builder().tmdbId(candidate.getTmdbId()).title(candidate.getTitleText())
+                                .posterUrl(candidate.getPosterUrl()).releaseDate(candidate.getReleaseDate())
+                                .runningTime(candidate.getRuntimeMinutes()).runtimeMinutes(candidate.getRuntimeMinutes())
+                                .ageRating(candidate.getAgeRating()).score(candidate.getScore())
+                                .status(MovieStatus.NOW_SHOWING).bookingOpen(true).build()));
                     }
+                }
+                if (candidates.isEmpty() && program.comingSoon().isEmpty()) {
+                    if (!source.isConfigured() && movies.count() == 0) {
+                        initializeMovies(movies);
+                    }
+                    lineup.addAll(movies.findAllByActiveTrueAndBookingOpenTrueOrderByReleaseDateDescTitleAsc().stream()
+                            .filter(movie -> movie.getStatus() == MovieStatus.NOW_SHOWING).toList());
                 }
                 if (lineup.isEmpty()) {
                     return List.<Long>of();
@@ -130,6 +137,7 @@ public class DataInitializer {
                     }
                     int variation = Math.floorMod(theater.getName().hashCode(), 4);
                     var branchSchedules = new ArrayList<Schedule>();
+                    var halls = new ArrayList<Screen>();
                     for (int hall = 0; hall < formats.size(); hall++) {
                         int seatsPerRow = hall == 2 ? 20 : hall == 3 ? 16 : 18;
                         int minimumRows = switch (hall) {
@@ -142,24 +150,28 @@ public class DataInitializer {
                         Screen screen = screens.save(Screen.builder().theater(theater).name((hall + 1) + "관")
                                 .screenType(formats.get(hall)).totalSeats(capacity).build());
                         seats.insertDevelopmentSeatTemplates(screen, seatsPerRow);
-                        for (int day = 0; day < 14; day++) {
+                        halls.add(screen);
+                    }
+                    int nextMovie = variation;
+                    for (int day = 0; day < 14; day++) {
+                        var date = now.toLocalDate().plusDays(day);
+                        for (int hall = 0; hall < halls.size(); hall++) {
+                            var screen = halls.get(hall);
                             LocalDateTime lastEnd = null;
                             for (int slot = 0; slot < startHours.size(); slot++) {
-                                Movie movie = lineup.get((hall + day + slot + variation) % lineup.size());
-                                LocalDateTime start = now.toLocalDate().plusDays(day)
-                                        .atTime(startHours.get(slot), 12).plusMinutes(11L * hall + 3L * variation);
+                                LocalDateTime start = date.atTime(startHours.get(slot), 12).plusMinutes(11L * hall + 3L * variation);
                                 if (lastEnd != null && start.isBefore(lastEnd.plusMinutes(15))) {
                                     start = lastEnd.plusMinutes(15);
                                 }
-                                if (!start.isAfter(now) || !start.toLocalDate().equals(now.toLocalDate().plusDays(day))) {
+                                if (!start.isAfter(now) || !start.toLocalDate().equals(date)) {
                                     continue;
                                 }
-                                int runtime = movie.getRunningTime() == null || movie.getRunningTime() <= 0
-                                        ? 120 : movie.getRunningTime();
+                                Movie movie = lineup.get(nextMovie++ % lineup.size());
+                                int runtime = movie.getRunningTime() == null || movie.getRunningTime() <= 0 ? 120 : movie.getRunningTime();
                                 lastEnd = start.plusMinutes(runtime);
                                 int price = hall == 2 ? 18500 : hall == 3 ? 20000 : slot == 0 ? 10000 : 14000;
                                 branchSchedules.add(Schedule.builder().movie(movie).screen(screen).startTime(start)
-                                        .endTime(lastEnd).price(price).availableSeats(capacity).active(true).build());
+                                        .endTime(lastEnd).price(price).availableSeats(screen.getTotalSeats()).active(true).build());
                             }
                         }
                     }
@@ -169,9 +181,12 @@ public class DataInitializer {
             });
             if (developmentScheduleIds != null) {
                 seats.registerDevelopmentSchedules(developmentScheduleIds);
+                metadata.invalidateKoreanProgram();
             }
         };
     }
+
+
 
     private void initializeMovies(MovieRepository movieRepository) {
         if (movieRepository.count() > 0) {

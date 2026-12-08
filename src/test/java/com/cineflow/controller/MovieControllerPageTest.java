@@ -7,7 +7,6 @@ import com.cineflow.service.MovieService;
 import com.cineflow.service.MoviePresentationService;
 import com.cineflow.service.PublicMovieMetadataService;
 import com.cineflow.service.ScheduleService;
-import com.cineflow.service.TheaterService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -36,8 +35,6 @@ class MovieControllerPageTest {
     @Mock
     private PublicMovieMetadataService publicMovieMetadataService;
 
-    @Mock
-    private TheaterService theaterService;
 
     @Mock
     private ScheduleService scheduleService;
@@ -50,7 +47,7 @@ class MovieControllerPageTest {
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders.standaloneSetup(
-                        new MovieController(movieService, publicMovieMetadataService, theaterService, scheduleService, moviePresentationService)
+                        new MovieController(movieService, publicMovieMetadataService, scheduleService, moviePresentationService)
                 )
                 .build();
     }
@@ -109,11 +106,11 @@ class MovieControllerPageTest {
                 .andExpect(view().name("movies/detail"))
                 .andExpect(model().attributeExists("movie"))
                 .andExpect(model().attributeExists("relatedMovies"))
-                .andExpect(model().attributeExists("schedules"));
+                .andExpect(model().attributeDoesNotExist("schedules", "theaters", "theaterScheduleGroups"));
     }
 
     @Test
-    void detailRendersSchedulesWhenTmdbMovieIsLinkedToLocalBookingMovie() throws Exception {
+    void detailKeepsTimeTableSeparateFromMovieInformation() throws Exception {
         Movie linkedMovie = Movie.builder()
                 .id(1L)
                 .title("Linked Movie")
@@ -135,14 +132,11 @@ class MovieControllerPageTest {
         when(publicMovieMetadataService.getRelatedMovies(301L, 4)).thenReturn(List.of());
         when(movieService.findActiveMovie(1L)).thenReturn(Optional.of(linkedMovie));
         when(scheduleService.getSchedulesForMovie(1L)).thenReturn(List.of());
-        when(scheduleService.getTheaterScheduleGroupsByMovie(1L)).thenReturn(List.of());
-        when(theaterService.getTheatersForMovie(1L)).thenReturn(List.of());
 
         mockMvc.perform(get("/movies/1"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("movies/detail"))
                 .andExpect(model().attributeExists("movie"))
-                .andExpect(model().attributeExists("theaters"))
-                .andExpect(model().attributeExists("schedules"));
+                .andExpect(model().attributeDoesNotExist("schedules", "theaters", "theaterScheduleGroups"));
     }
 }

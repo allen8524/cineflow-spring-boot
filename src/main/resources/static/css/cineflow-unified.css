@@ -209,9 +209,8 @@ body.cf-unified { color: var(--ui-ink); background: var(--ui-paper); }
     box-shadow: 0 4px 12px rgb(0 0 0 / .075);
 }
 .mypage-greeting { padding: clamp(18px,3vw,30px); min-width: 0; }
-.cf-unified .mypage-greeting h1 { margin: 0; font-size: 24px; font-weight: 400; }
-.cf-unified .mypage-greeting p { color: var(--ui-ink); margin: 6px 0 17px; overflow-wrap: anywhere; }
-.mypage-greeting dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 0; padding-top: 13px; border-top: 1px solid var(--ui-line); }
+.cf-unified .mypage-greeting h1 { margin: 0; color: var(--ui-ink); font-size: clamp(19px, 2.5vw, 24px); font-weight: 400; overflow-wrap: anywhere; }
+.mypage-greeting dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 17px 0 0; padding-top: 13px; border-top: 1px solid var(--ui-line); }
 .mypage-greeting dl div { display: grid; gap: 3px; }
 .mypage-greeting dt { font-size: 13px; color: var(--ui-muted); }
 .mypage-greeting dd { margin: 0; font-size: 21px; font-weight: 650; }
@@ -220,9 +219,6 @@ body.cf-unified { color: var(--ui-ink); background: var(--ui-paper); }
 .mypage-empty { min-height: 300px; display: grid; align-content: center; justify-items: center; gap: 14px; text-align: center; }
 .mypage-empty span { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 14px; background: var(--ui-wash); font-size: 24px; }
 .cf-unified .mypage-empty p { color: var(--ui-ink); font-size: 19px; }
-.mypage-notice { padding: 20px; border: 1px solid var(--ui-line); border-radius: 5px; margin-top: 20px; }
-.mypage-notice ul { padding-inline-start: 19px; color: var(--ui-muted); }
-.cf-unified .mypage-notice a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 580px) {
     .mypage-hero { padding-top: 24px; }
 }

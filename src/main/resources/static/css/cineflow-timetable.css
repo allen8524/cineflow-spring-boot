@@ -1,13 +1,12 @@
 
 .tt-stage { width:min(1200px,calc(100% - 48px)); margin:auto; padding:36px 0 72px; }
-.tt-heading { display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:16px; }
+.tt-heading { margin-bottom:16px; }
 .tt-heading h1 { color:#fff; font-size:clamp(24px,3vw,32px); line-height:1.25; margin:0; font-weight:750; }
-.tt-heading a { color:#ddd; font-size:14px; text-decoration:underline; text-underline-offset:3px; }
 .tt-board { --tt-red:#bf1632; --tt-border:#dddde1; color:#202024; background:#fff; border:1px solid #44444a; overflow:hidden; }
 .tt-board ul { all:unset; display:block; list-style:none; }
 .tt-board li { margin:0; list-style:none; }
 .tt-board a { text-decoration:none; color:inherit; }
-.tt-board a:focus-visible,.tt-heading a:focus-visible { outline:2px solid #0074c0; outline-offset:-2px; }
+.tt-board a:focus-visible { outline:2px solid #0074c0; outline-offset:-2px; }
 .tt-tabs { display:grid; grid-template-columns:1fr 1fr; background:#16161a; }
 .tt-tabs a { display:grid; place-items:center; min-height:52px; padding:8px; font-size:15px; line-height:1.35; font-weight:700; text-align:center; color:#fff; }
 .tt-tabs a:hover { background:#303036; }

@@ -156,14 +156,6 @@
             </article>
         </section>
     </div>
-    <aside class="mypage-notice" th:if="${memberDashboard}" aria-labelledby="mypage-notice-title">
-        <h2 id="mypage-notice-title">유의사항</h2>
-        <ul>
-            <li>예매 상세에서 예매번호와 좌석을 확인할 수 있어요.</li>
-            <li>상영 시작 전까지 예매를 취소할 수 있어요.</li>
-        </ul>
-        <a th:href="@{/support#cancel-policy}">취소 · 환불 안내</a>
-    </aside>
 </main>
 
 <footer th:replace="~{fragments/site-layout :: siteFooter}"></footer>

@@ -71,6 +71,7 @@ public class BookingController {
             @RequestParam(required = false) String region,
             @RequestParam(required = false) String branch,
             @RequestParam(required = false) Long movieId,
+            @RequestParam(defaultValue = "false") boolean unavailableMovie,
             @RequestParam(required = false) Long theaterId,
             @RequestParam(required = false) Long scheduleId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
@@ -93,7 +94,10 @@ public class BookingController {
             return renderCinemaTimetable(movies, theaterId, region, branch, date, model);
         }
 
-        MovieViewDto selectedMovie = resolveSelectedMovie(movies, movieId);
+        MovieViewDto selectedMovie = unavailableMovie ? null : resolveSelectedMovie(movies, movieId);
+        if (unavailableMovie && !model.containsAttribute("errorMessage")) {
+            model.addAttribute("errorMessage", "이 영화의 예매 가능한 회차가 아직 없어요. 다른 영화를 선택해 주세요.");
+        }
         if (movieId != null && (selectedMovie == null || !movieId.equals(selectedMovie.getId()))
                 && !model.containsAttribute("errorMessage")) {
             model.addAttribute("errorMessage", "선택한 영화는 현재 온라인 예매가 불가능해요. 다른 영화를 선택해 주세요.");

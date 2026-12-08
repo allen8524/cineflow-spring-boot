@@ -4,8 +4,7 @@
 <section class="mypage-hero" th:fragment="hero(showCounts)" aria-labelledby="mypage-title">
     <div class="mypage-hero-card">
         <div class="mypage-greeting">
-            <h1 id="mypage-title">마이페이지</h1>
-            <p><strong th:text="${accountName}">회원</strong>님, 반가워요!</p>
+            <h1 id="mypage-title"><strong th:text="${accountName}">회원</strong>님, 반가워요!</h1>
             <dl th:if="${showCounts}">
                 <div><dt>예정</dt><dd th:text="${currentBookingCount}">0</dd></div>
                 <div><dt>지난 예매</dt><dd th:text="${pastBookingCount}">0</dd></div>
