@@ -29,7 +29,7 @@
 
         <div class="tt-layout">
             <aside class="tt-choices" aria-label="상영시간표 조건 선택">
-                <h2 th:if="${cinema}" th:text="${selectedTheater != null ? selectedTheater.name : '영화관 선택'}">영화관 선택</h2>
+                <h2 th:if="${cinema}" th:text="${selectedLotte != null ? '롯데시네마 ' + selectedLotte : (selectedTheater != null ? selectedTheater.name : '영화관 선택')}">영화관 선택</h2>
                 <h2 th:unless="${cinema}">
                     <a th:if="${selectedMovie != null}" th:href="@{/movies/{id}(id=${selectedMovie.id})}" th:text="${selectedMovie.titleText}">영화 선택</a>
                     <span th:if="${selectedMovie == null}">영화 선택</span>
@@ -47,7 +47,16 @@
                                 th:href="@{/booking(view='cinema',region=${selectedRegion},theaterId=${theater.id},date=${selectedDate})}"
                                 th:attr="aria-current=${theater.id == selectedTheater?.id ? 'true' : null}" th:text="${theater.name}">강남</a></li>
                         </ul>
-                        <p th:if="${#lists.isEmpty(theaters)}">등록된 영화관이 없어요.</p>
+                        <th:block th:if="${!#lists.isEmpty(lotteBranches)}">
+                            <p class="tt-provider">롯데시네마</p>
+                            <ul>
+                                <li th:each="branch : ${lotteBranches}"><a
+                                    th:href="@{/booking(view='cinema',region=${selectedRegion},lotteBranch=${branch})}"
+                                    th:attr="aria-current=${branch == selectedLotte ? 'true' : null}"
+                                    th:text="${branch}">노원</a></li>
+                            </ul>
+                        </th:block>
+                        <p th:if="${#lists.isEmpty(theaters) and #lists.isEmpty(lotteBranches)}">등록된 영화관이 없어요.</p>
                     </nav>
                 </div>
                 <div th:unless="${cinema}" class="tt-pickers tt-film-picker">
@@ -112,9 +121,14 @@
                             <ul th:replace="~{::showTiles(${schedules})}"></ul>
                         </div>
                     </article>
-                    <div class="tt-empty" th:if="${#lists.isEmpty(timetableGroups) and #lists.isEmpty(schedules)}">
+                    <div class="tt-empty tt-external" th:if="${cinema and selectedLotte != null}">
+                        <strong>롯데시네마 상영시간표</strong>
+                        <p th:text="|${selectedLotte} 지점의 상영시간과 예매는 공식 사이트에서 확인해 주세요.|">공식 사이트에서 확인해 주세요.</p>
+                        <a th:href="${lotteScheduleUrl}" target="_blank" rel="noopener noreferrer">공식 상영시간표 열기 (새 탭)</a>
+                    </div>
+                    <div class="tt-empty" th:if="${selectedLotte == null and #lists.isEmpty(timetableGroups) and #lists.isEmpty(schedules)}">
                         <strong>등록된 상영 회차가 없어요.</strong>
-                        <p>다른 영화관이나 날짜를 선택해 보세요.</p>
+                        <p>영화관에 등록된 회차가 생기면 여기에서 확인할 수 있어요.</p>
                         <a th:href="@{/#now-playing}">상영 중인 영화 보기</a>
                     </div>
                 </div>

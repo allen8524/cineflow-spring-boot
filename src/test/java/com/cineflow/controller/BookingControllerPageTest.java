@@ -167,6 +167,24 @@ class BookingControllerPageTest {
     }
 
     @Test
+    void lotteBranchIsListedWithoutCreatingLocalTheatersOrSeatInventory() throws Exception {
+        mockMvc.perform(get("/booking").param("view", "cinema")
+                        .param("region", "서울").param("lotteBranch", "노원"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("selectedLotte", "노원"))
+                .andExpect(model().attribute("lotteBranches", org.hamcrest.Matchers.hasSize(22)))
+                .andExpect(model().attribute("theaters", List.of()))
+                .andExpect(model().attribute("timetableGroups", List.of()))
+                .andExpect(model().attribute("lotteScheduleUrl", LotteCinemaDirectory.SCHEDULE_URL));
+
+        mockMvc.perform(get("/booking").param("view", "cinema")
+                        .param("region", "제주").param("lotteBranch", "노원"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("selectedLotte", "서귀포"))
+                .andExpect(model().attribute("lotteBranches", List.of("서귀포", "제주연동")));
+    }
+
+    @Test
     void bookingExplainsWhenRequestedMovieCanNoLongerBeBooked() throws Exception {
         MovieViewDto availableMovie = MovieViewDto.builder().id(1L).title("Available Movie").build();
         when(movieService.getBookableMovieViews()).thenReturn(List.of(availableMovie));

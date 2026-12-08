@@ -52,7 +52,7 @@ Spring Boot와 Thymeleaf로 구현한 영화 예매 및 영화관 운영 관리 
 
 | 환경 | DB | 특징 |
 | --- | --- | --- |
-| dev | H2 in-memory | 빠른 실행, H2 Console, seed 데이터 자동 생성 |
+| dev | H2 in-memory | 빠른 실행, H2 Console, 요청할 때만 샘플 생성 |
 | local | MySQL | 운영형 로컬 DB 검증, Flyway validate 사용 |
 
 ## 프로젝트 목적
@@ -696,7 +696,7 @@ src/main/resources
 | 파일 | 역할 |
 | --- | --- |
 | `application.yml` | 공통 설정, 기본 profile, port, JPA 공통 설정, Flyway, TMDB |
-| `application-dev.yml` | H2 개발 환경, H2 Console, seed 활성화 |
+| `application-dev.yml` | H2 개발 환경, H2 Console, seed 선택 활성화 |
 | `application-local.yml` | MySQL 로컬 환경, Flyway validate, seed 선택 활성화 |
 
 ### 공통 설정
@@ -718,9 +718,9 @@ src/main/resources
 | DB URL | `jdbc:h2:mem:cineflow;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE` |
 | H2 Console | `/h2-console` |
 | Hibernate ddl-auto | `update` |
-| seed | `app.seed.enabled=true` |
+| seed | `${APP_SEED_ENABLED:false}` |
 
-dev profile에서는 실행 시 영화, 극장, 상영관, 상영 일정, 좌석, 예매 샘플 데이터와 관리자 계정을 생성합니다.
+기본 실행에서는 샘플을 생성하지 않습니다. 영화·극장·상영 일정·좌석·예매 샘플과 테스트 관리자 계정은 데모가 필요한 경우에만 `--app.seed.enabled=true`를 전달해 생성합니다.
 
 기본 관리자 계정은 다음과 같습니다.
 
@@ -757,7 +757,7 @@ local profile에서 사용하는 환경 변수는 다음과 같습니다.
 
 ### 1. dev profile 실행
 
-H2 메모리 DB와 seed 데이터를 사용해 바로 확인할 수 있습니다.
+H2 메모리 DB를 사용합니다. 실제 등록된 회차가 없으면 상영시간표는 빈 상태를 표시합니다. 데모가 필요하면 아래 명령의 `--args` 값에 `--app.seed.enabled=true`를 추가하세요.
 
 Windows PowerShell:
 
@@ -785,7 +785,9 @@ http://localhost:8080/h2-console
 
 ### 2. TMDB API 사용
 
-TMDB 연동은 선택 사항입니다. 토큰이 없으면 로컬 fallback 데이터로 화면을 렌더링합니다.
+TMDB 연동은 선택 사항이며 영화 정보만 제공합니다. CineFlow의 상영관·회차·잔여석은 예매 DB에서 조회합니다. TMDB 키를 입력해도 상영 회차가 생성되지는 않습니다.
+
+영화관별 시간표에 롯데시네마의 [공식 지점 목록](https://www.lottecinema.co.kr/NLCHS/Ticketing/Schedule)(2026-12-08 기준)을 별도로 제공합니다. 지점 목록은 정적 안내이며, 롯데시네마의 실시간 회차·좌석·예매는 공식 사이트에서 확인합니다.
 
 Windows PowerShell:
 

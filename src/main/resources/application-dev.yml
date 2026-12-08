@@ -9,7 +9,7 @@ spring:
     password:
   h2:
     console:
-      enabled: true
+      enabled: ${APP_SEED_ENABLED:false}
       path: /h2-console
   jpa:
     database-platform: org.hibernate.dialect.H2Dialect
@@ -22,4 +22,4 @@ spring:
 
 app:
   seed:
-    enabled: true
+    enabled: ${APP_SEED_ENABLED:false}
