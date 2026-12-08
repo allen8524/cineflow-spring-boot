@@ -23,6 +23,7 @@ spring:
 app:
   auth:
     demo-admin-enabled: ${APP_DEMO_ADMIN_ENABLED:false}
+    demo-user-password: ${APP_DEMO_USER_PASSWORD:}
   timetable:
     demo-enabled: ${APP_TIMETABLE_DEMO_ENABLED:true}
   seed:

@@ -729,6 +729,14 @@ src/main/resources
 | ID | `admin` |
 | Password | `admin1234!` |
 
+일반 회원 테스트 계정은 같은 PowerShell 창에서 비밀번호를 지정한 뒤 기존 실행기로 서버를 다시 시작하면 생성됩니다. 로그인 ID는 `demo-user`입니다. `dev` 프로필에서 `SERVER_ADDRESS`가 루프백 주소일 때만 적용되며, 관리자 계정 및 샘플 데이터 설정과 독립적입니다.
+
+```powershell
+$env:SERVER_ADDRESS = '127.0.0.1'
+$env:APP_DEMO_USER_PASSWORD = Read-Host '테스트 회원 비밀번호 (영문·숫자 기준 8~72자)'
+.\CineFlow-8080.cmd
+```
+
 ### local profile
 
 로컬 MySQL을 사용합니다.
