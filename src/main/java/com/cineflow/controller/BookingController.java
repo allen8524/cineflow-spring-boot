@@ -277,12 +277,7 @@ public class BookingController {
         if (bookingRequest.getScheduleId() == null) {
             bookingRequest.setScheduleId(selectedSchedule.getScheduleId());
         }
-        if (bookingRequest.getPeopleCount() == 0) {
-            bookingRequest.setAdultCount(1);
-            bookingRequest.setTeenCount(0);
-            bookingRequest.setSeniorCount(0);
-        }
-
+        model.addAttribute("maxBookingPeople", BookingRequestDto.MAX_PEOPLE);
         model.addAttribute("bookingRequest", bookingRequest);
         model.addAttribute("selectedSchedule", selectedSchedule);
         model.addAttribute("seatRows", seatService.getSeatLayout(selectedSchedule.getScheduleId()));

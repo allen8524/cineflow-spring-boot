@@ -343,6 +343,9 @@ public class BookingService {
         if (request == null || request.getScheduleId() == null) {
             throw new IllegalArgumentException("상영 회차 정보가 없습니다.");
         }
+        if (request.exceedsPeopleLimit()) {
+            throw new IllegalArgumentException("한 번에 최대 " + BookingRequestDto.MAX_PEOPLE + "명까지 예매할 수 있습니다.");
+        }
         if (request.getPeopleCount() <= 0) {
             throw new IllegalArgumentException("관람 인원을 1명 이상 선택해 주세요.");
         }
