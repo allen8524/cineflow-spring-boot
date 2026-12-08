@@ -6,6 +6,9 @@
 .cf-editorial .cf-footer { background:#eeeae4;border-top:1px solid #ded8d2; }
 .cf-editorial .cf-footer__grid { row-gap:24px; }
 .cf-reel .cf-program { margin-top:0; }
+.cf-reel .cf-segment[hidden], .cf-reel .cf-program__view[hidden] { display:none; }
+.cf-reel .cf-program__view[hidden] + .cf-program__view { margin-top:0; }
+
 .cf-reel .cf-feature-strip { margin-top:16px; }
 .cf-reel .cf-pick { border-radius:11px; }
 .cf-reel .cf-showtime { background:#eae1d8;color:#282329; }

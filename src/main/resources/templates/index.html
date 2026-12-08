@@ -8,7 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/plugins.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/cineflow-editorial.css}">
-    <link rel="stylesheet" th:href="@{/css/cineflow-view.css(v='card-preview')}">
+    <link rel="stylesheet" th:href="@{/css/cineflow-view.css(v='program-all')}">
 </head>
 <body class="cf-editorial cf-reel">
 <header th:replace="~{fragments/site-layout :: siteHeader('home')}"></header>
@@ -19,11 +19,20 @@
         <div class="cf-section-head">
             <div class="cf-program__title"><h2 id="cf-playing">지금 영화관에서</h2>
                 <div class="cf-segment" role="group" aria-label="상영 상태" hidden>
+                    <button type="button" aria-pressed="false" aria-controls="cf-all" data-program="cf-all">전체</button>
                     <button type="button" aria-pressed="true" aria-controls="cf-now" data-program="cf-now">상영 중</button>
                     <button type="button" aria-pressed="false" aria-controls="cf-next" data-program="cf-next">개봉 예정</button>
                 </div>
             </div>
             <a class="cf-link" th:href="@{/movies}">전체 영화 <span aria-hidden="true">↗</span></a>
+        </div>
+        <div id="cf-all" class="cf-program__view" hidden>
+            <div class="cf-program-rail">
+                <div class="cf-film-grid cf-program-rail__track" id="cf-all-track" role="region" aria-label="전체 영화 목록"></div>
+                <button class="cf-program-rail__button cf-program-rail__button--prev" type="button" aria-label="이전 영화" aria-controls="cf-all-track" data-program-direction="-1" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m7.5 3.5 6 6.5-6 6.5"/></svg></button>
+                <button class="cf-program-rail__button cf-program-rail__button--next" type="button" aria-label="다음 영화" aria-controls="cf-all-track" data-program-direction="1" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m7.5 3.5 6 6.5-6 6.5"/></svg></button>
+            </div>
+            <p class="cf-empty" hidden>영화 목록을 준비 중이에요.</p>
         </div>
         <div id="cf-now" class="cf-program__view">
         <h3 class="cf-sr">현재 상영작</h3>
@@ -99,6 +108,6 @@
     </div>
 </main>
 <footer th:replace="~{fragments/site-layout :: siteFooter}"></footer>
-<script defer th:src="@{/js/cineflow-program.js(v='program-rail')}"></script>
+<script defer th:src="@{/js/cineflow-program.js(v='program-all')}"></script>
 </body>
 </html>

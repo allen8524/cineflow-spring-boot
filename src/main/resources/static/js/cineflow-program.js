@@ -19,19 +19,6 @@
         new ResizeObserver(update).observe(rail);
         update();
     }
-
-    const switcher = document.querySelector('.cf-segment');
-    if (!switcher) return;
-    const choices = [...switcher.querySelectorAll('button')];
-    if (!choices.every(button => document.getElementById(button.dataset.program))) return;
-    const select = active => choices.forEach(button => {
-        const selected = button === active;
-        button.setAttribute('aria-pressed', String(selected));
-        document.getElementById(button.dataset.program).hidden = !selected;
-    });
-    choices.forEach(button => button.addEventListener('click', () => select(button)));
-    select(choices[0]);
-    switcher.hidden = false;
 })();
 
 (() => {
@@ -65,6 +52,39 @@
         empty.textContent = '개봉일이 확인된 예정작이 아직 없어요.';
         upcoming.replaceWith(empty);
     }
+})();
+
+(() => {
+    const all = document.querySelector('#cf-all-track');
+    const switcher = document.querySelector('.cf-segment');
+    if (!all || !switcher) return;
+
+    const seen = new Set();
+    const movies = document.querySelectorAll('#cf-now-track > .cf-program-card, #cf-next-track > .cf-program-card');
+    for (const movie of movies) {
+        const key = movie.querySelector('.cf-program-card__poster-link')?.getAttribute('href');
+        if (key && seen.has(key)) continue;
+        if (key) seen.add(key);
+        const card = movie.cloneNode(true);
+        const rank = card.querySelector('.cf-program-card__rank');
+        if (rank) rank.textContent = String(all.childElementCount + 1);
+        all.append(card);
+    }
+    if (!all.childElementCount) {
+        all.closest('.cf-program-rail').hidden = true;
+        document.querySelector('#cf-all > .cf-empty').hidden = false;
+    }
+
+    const choices = [...switcher.querySelectorAll('button')];
+    if (!choices.every(button => document.getElementById(button.dataset.program))) return;
+    const select = active => choices.forEach(button => {
+        const selected = button === active;
+        button.setAttribute('aria-pressed', String(selected));
+        document.getElementById(button.dataset.program).hidden = !selected;
+    });
+    choices.forEach(button => button.addEventListener('click', () => select(button)));
+    select(choices[0]);
+    switcher.hidden = false;
 })();
 
 (() => {
