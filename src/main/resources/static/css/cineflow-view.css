@@ -44,7 +44,7 @@
     color:#151515;font-size:clamp(33px,26cqi,64px);line-height:.9;
     letter-spacing:-.06em;font-weight:750;font-variant-numeric:tabular-nums;
 }
-:is(.cf-reel,.cf-library) .cf-program-card__text { display:grid;gap:3px;min-width:0;padding-top:1px; }
+:is(.cf-reel,.cf-library) .cf-program-card__text { display:grid;gap:3px;min-width:0;padding-top:5px; }
 :is(.cf-reel,.cf-library) .cf-program-card__countdown {
     color:#c52035;font-size:clamp(11px,7cqi,17px);line-height:1.2;font-weight:650;
 }
