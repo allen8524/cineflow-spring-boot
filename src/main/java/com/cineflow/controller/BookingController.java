@@ -140,7 +140,10 @@ public class BookingController {
         String selectedRegion = requestedTheater != null ? requestedTheater.getRegion()
                 : region != null && regions.contains(region) ? region : null;
         var movieIds = movies.stream().map(MovieViewDto::getId).collect(Collectors.toSet());
-        List<ScheduleViewDto> published = scheduleService.getAllScheduleViews().stream()
+        List<ScheduleViewDto> source = requestedTheater == null
+                ? scheduleService.getAllScheduleViews()
+                : scheduleService.getSchedulesForTheater(requestedTheater.getId());
+        List<ScheduleViewDto> published = source.stream()
                 .filter(show -> movieIds.contains(show.getMovieId())).toList();
         var venuesWithShows = published.stream().map(ScheduleViewDto::getTheaterId).collect(Collectors.toSet());
         if (selectedRegion == null) {

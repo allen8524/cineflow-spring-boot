@@ -39,7 +39,30 @@ public class SeatService {
     private final ScheduleSeatRepository scheduleSeatRepository;
     private final SeatTemplateRepository seatTemplateRepository;
 
+    private final com.cineflow.repository.ScheduleRepository scheduleRepository;
+    private final org.springframework.transaction.support.TransactionTemplate transactionTemplate;
+    private final java.util.Set<Long> developmentSchedules = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    public void registerDevelopmentSchedules(Collection<Long> scheduleIds) {
+        developmentSchedules.addAll(scheduleIds);
+    }
+
+    private synchronized void initializeDevelopmentSeats(Long scheduleId) {
+        if (!developmentSchedules.contains(scheduleId)) {
+            return;
+        }
+        transactionTemplate.executeWithoutResult(status -> {
+            if (!scheduleSeatRepository.existsByScheduleId(scheduleId)) {
+                scheduleRepository.findByIdAndActiveTrue(scheduleId).ifPresent(this::rebuildScheduleSeatsForSchedule);
+            }
+        });
+        developmentSchedules.remove(scheduleId);
+    }
+
     public List<SeatRowDto> getSeatLayout(Long scheduleId) {
+        if (scheduleId != null && developmentSchedules.contains(scheduleId)) {
+            initializeDevelopmentSeats(scheduleId);
+        }
         Map<String, List<SeatViewDto>> groupedRows = scheduleSeatRepository
                 .findByScheduleIdOrderBySeatTemplateSeatRowAscSeatTemplateSeatNumberAsc(scheduleId)
                 .stream()

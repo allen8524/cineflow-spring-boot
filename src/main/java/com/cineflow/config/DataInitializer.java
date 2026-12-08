@@ -94,16 +94,10 @@ public class DataInitializer {
             PublicMovieMetadataService metadata, SeatService seats, TransactionTemplate transaction
     ) {
         return args -> {
-            if (schedules.count() > 0) {
-                return;
-            }
             var localMovies = movies.findAllByActiveTrueAndBookingOpenTrueOrderByReleaseDateDescTitleAsc();
             var nowPlaying = localMovies.isEmpty() && movies.count() == 0
                     ? metadata.getNowShowingMovies(4) : List.<PublicMovieMetadataDto>of();
-            transaction.executeWithoutResult(status -> {
-                if (schedules.count() > 0) {
-                    return;
-                }
+            var developmentScheduleIds = transaction.execute(status -> {
                 List<Movie> lineup = localMovies.stream().limit(4).toList();
                 if (lineup.isEmpty() && movies.count() == 0) {
                     var imported = nowPlaying.stream().filter(PublicMovieMetadataDto::isLiveMetadata)
@@ -123,37 +117,52 @@ public class DataInitializer {
                     }
                 }
                 if (lineup.isEmpty()) {
-                    return;
+                    return List.<Long>of();
                 }
 
-                var demoBranches = List.of("노원", "월드타워", "수원(수원역)", "대전센트럴",
-                        "광주(백화점)", "동성로", "센텀시티", "강릉", "제주연동");
-                var demoTheaters = theaters.findAllByActiveTrueOrderByRegionAscNameAsc().stream()
-                        .filter(theater -> demoBranches.contains(theater.getName())).toList();
+                var formats = List.of("2D", "2D", "IMAX", "4DX");
+                var startHours = List.of(10, 14, 18, 22);
                 LocalDateTime now = LocalDateTime.now(java.time.ZoneId.of("Asia/Seoul"));
-                for (Theater theater : demoTheaters) {
+                var scheduleIds = new ArrayList<Long>();
+                for (Theater theater : theaters.findAllByActiveTrueOrderByRegionAscNameAsc()) {
                     if (!screens.findByTheaterIdOrderByNameAsc(theater.getId()).isEmpty()) {
                         continue;
                     }
-                    Screen screen = screens.save(Screen.builder().theater(theater).name("1관")
-                            .screenType("2D").totalSeats(48).build());
-                    seats.syncSeatTemplatesForScreen(screen);
-                    for (int day = 0; day < 7; day++) {
-                        for (int slot = 0; slot < 2; slot++) {
-                            Movie movie = lineup.get((2 * day + slot + demoBranches.indexOf(theater.getName())) % lineup.size());
-                            LocalDateTime start = now.toLocalDate().plusDays(day).atTime(slot == 0 ? 13 : 18, 30);
-                            if (!start.isAfter(now)) {
-                                continue;
+                    int variation = Math.floorMod(theater.getName().hashCode(), 4);
+                    var branchSchedules = new ArrayList<Schedule>();
+                    for (int hall = 0; hall < formats.size(); hall++) {
+                        int capacity = (hall == 2 ? 96 : hall == 3 ? 48 : 60) + 12 * ((variation + hall) % 3);
+                        Screen screen = screens.save(Screen.builder().theater(theater).name((hall + 1) + "관")
+                                .screenType(formats.get(hall)).totalSeats(capacity).build());
+                        seats.syncSeatTemplatesForScreen(screen);
+                        for (int day = 0; day < 14; day++) {
+                            LocalDateTime lastEnd = null;
+                            for (int slot = 0; slot < startHours.size(); slot++) {
+                                Movie movie = lineup.get((hall + day + slot + variation) % lineup.size());
+                                LocalDateTime start = now.toLocalDate().plusDays(day)
+                                        .atTime(startHours.get(slot), 12).plusMinutes(11L * hall + 3L * variation);
+                                if (lastEnd != null && start.isBefore(lastEnd.plusMinutes(15))) {
+                                    start = lastEnd.plusMinutes(15);
+                                }
+                                if (!start.isAfter(now) || !start.toLocalDate().equals(now.toLocalDate().plusDays(day))) {
+                                    continue;
+                                }
+                                int runtime = movie.getRunningTime() == null || movie.getRunningTime() <= 0
+                                        ? 120 : movie.getRunningTime();
+                                lastEnd = start.plusMinutes(runtime);
+                                int price = hall == 2 ? 18500 : hall == 3 ? 20000 : slot == 0 ? 10000 : 14000;
+                                branchSchedules.add(Schedule.builder().movie(movie).screen(screen).startTime(start)
+                                        .endTime(lastEnd).price(price).availableSeats(capacity).active(true).build());
                             }
-                            int runtime = movie.getRunningTime() == null ? 120 : movie.getRunningTime();
-                            Schedule schedule = schedules.save(Schedule.builder().movie(movie).screen(screen)
-                                    .startTime(start).endTime(start.plusMinutes(runtime))
-                                    .price(14000).availableSeats(48).active(true).build());
-                            seats.rebuildScheduleSeatsForSchedule(schedule);
                         }
                     }
+                    schedules.saveAll(branchSchedules).stream().map(Schedule::getId).forEach(scheduleIds::add);
                 }
+                return List.copyOf(scheduleIds);
             });
+            if (developmentScheduleIds != null) {
+                seats.registerDevelopmentSchedules(developmentScheduleIds);
+            }
         };
     }
 
