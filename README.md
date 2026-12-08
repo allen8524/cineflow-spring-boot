@@ -787,7 +787,7 @@ http://localhost:8080/h2-console
 
 TMDB 연동은 선택 사항이며 영화 정보만 제공합니다. CineFlow의 상영관·회차·잔여석은 예매 DB에서 조회합니다. TMDB 키를 입력해도 상영 회차가 생성되지는 않습니다.
 
-영화관별 시간표의 지역별 지점명은 [공식 지점 목록](https://www.lottecinema.co.kr/NLCHS/Ticketing/Schedule)(2026-12-08 기준)을 참고했습니다. 지점명만 표시하며 외부 회차나 좌석 정보는 불러오지 않습니다.
+영화관별 시간표의 지역별 지점명은 [공식 지점 목록](https://www.lottecinema.co.kr/NLCHS/Ticketing/Schedule)(2026-12-08 기준)을 참고했습니다. dev 프로필에서는 지점명과 권역만 기존 영화관 테이블에 추가하며, 기존 영화관은 덮어쓰지 않습니다. 상영관·회차·좌석은 생성하지 않습니다.
 
 Windows PowerShell:
 

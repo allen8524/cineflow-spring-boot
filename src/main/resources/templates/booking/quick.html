@@ -29,7 +29,7 @@
 
         <div class="tt-layout">
             <aside class="tt-choices" aria-label="상영시간표 조건 선택">
-                <h2 th:if="${cinema}" th:text="${selectedBranch != null ? selectedBranch : (selectedTheater != null ? selectedTheater.name : '영화관 선택')}">영화관 선택</h2>
+                <h2 th:if="${cinema}" th:text="${selectedTheater != null ? selectedTheater.name : '영화관 선택'}">영화관 선택</h2>
                 <h2 th:unless="${cinema}">
                     <a th:if="${selectedMovie != null}" th:href="@{/movies/{id}(id=${selectedMovie.id})}" th:text="${selectedMovie.titleText}">영화 선택</a>
                     <span th:if="${selectedMovie == null}">영화 선택</span>
@@ -47,15 +47,7 @@
                                 th:href="@{/booking(view='cinema',region=${selectedRegion},theaterId=${theater.id},date=${selectedDate})}"
                                 th:attr="aria-current=${theater.id == selectedTheater?.id ? 'true' : null}" th:text="${theater.name}">강남</a></li>
                         </ul>
-                        <th:block th:if="${!#lists.isEmpty(directoryBranches)}">
-                            <ul>
-                                <li th:each="branch : ${directoryBranches}"><a
-                                    th:href="@{/booking(view='cinema',region=${selectedRegion},branch=${branch},date=${selectedDate})}"
-                                    th:attr="aria-current=${branch == selectedBranch ? 'true' : null}"
-                                    th:text="${branch}">노원</a></li>
-                            </ul>
-                        </th:block>
-                        <p th:if="${#lists.isEmpty(theaters) and #lists.isEmpty(directoryBranches)}">등록된 영화관이 없어요.</p>
+                        <p th:if="${#lists.isEmpty(theaters)}">등록된 영화관이 없어요.</p>
                     </nav>
                 </div>
                 <div th:unless="${cinema}" class="tt-pickers tt-film-picker">
@@ -81,7 +73,7 @@
                 <nav class="tt-calendar" aria-label="관람일" th:if="${!#lists.isEmpty(days)}">
                     <ul>
                         <li th:each="day : ${days}" th:classappend="${day.dayOfWeek.value == 6 ? 'tt-sat' : (day.dayOfWeek.value == 7 ? 'tt-sun' : '')}">
-                            <a th:href="@{/booking(view=${timetableView},movieId=${cinema ? null : selectedMovie?.id},theaterId=${selectedTheater?.id},region=${cinema ? selectedRegion : null},branch=${cinema ? selectedBranch : null},date=${day})}"
+                            <a th:href="@{/booking(view=${timetableView},movieId=${cinema ? null : selectedMovie?.id},theaterId=${selectedTheater?.id},region=${cinema ? selectedRegion : null},date=${day})}"
                                th:attr="aria-current=${day == selectedDate ? 'date' : null},aria-label=${#temporals.format(day, 'M월 d일 EEEE')}">
                                 <strong th:text="${day.dayOfMonth}">8</strong>
                                 <small th:text="${#temporals.format(day, 'M월 E')}">12월 화</small>

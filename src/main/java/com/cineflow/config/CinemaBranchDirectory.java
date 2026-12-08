@@ -1,4 +1,4 @@
-package com.cineflow.controller;
+package com.cineflow.config;
 
 import java.util.List;
 

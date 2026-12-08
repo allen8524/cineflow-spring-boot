@@ -167,23 +167,25 @@ class BookingControllerPageTest {
     }
 
     @Test
-    void directoryBranchIsListedWithoutCreatingLocalTheatersOrSeatInventory() throws Exception {
+    void registeredBranchUsesTheaterIdAndKeepsDateSelectionWithoutInventingSchedules() throws Exception {
         LocalDate tomorrow = LocalDate.now(java.time.ZoneId.of("Asia/Seoul")).plusDays(1);
+        Theater nowon = Theater.builder().id(132L).name("노원").region("서울").build();
+        Theater other = Theater.builder().id(133L).name("서귀포").region("제주").build();
+        when(theaterService.getAllTheaters()).thenReturn(List.of(nowon, other));
+
         mockMvc.perform(get("/booking").param("view", "cinema")
-                        .param("region", "서울").param("branch", "노원").param("date", tomorrow.toString()))
+                        .param("region", "서울").param("theaterId", "132").param("date", tomorrow.toString()))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("selectedBranch", "노원"))
-                .andExpect(model().attribute("directoryBranches", org.hamcrest.Matchers.hasSize(22)))
+                .andExpect(model().attribute("selectedTheater", nowon))
+                .andExpect(model().attribute("theaters", List.of(nowon)))
                 .andExpect(model().attribute("calendarDates", org.hamcrest.Matchers.hasSize(14)))
                 .andExpect(model().attribute("selectedDate", tomorrow))
-                .andExpect(model().attribute("theaters", List.of()))
                 .andExpect(model().attribute("timetableGroups", List.of()));
 
         mockMvc.perform(get("/booking").param("view", "cinema")
-                        .param("region", "제주").param("branch", "노원"))
+                        .param("region", "서울").param("branch", "노원"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("selectedBranch", "서귀포"))
-                .andExpect(model().attribute("directoryBranches", List.of("서귀포", "제주연동")));
+                .andExpect(model().attribute("selectedTheater", nowon));
     }
 
     @Test

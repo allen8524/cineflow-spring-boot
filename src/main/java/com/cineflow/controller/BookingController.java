@@ -126,10 +126,8 @@ public class BookingController {
                                          String branch, LocalDate date, Model model) {
         List<Theater> theaters = theaterService.getAllTheaters();
         Theater requestedTheater = resolveSelectedTheater(theaters, theaterId);
-        List<String> regions = java.util.stream.Stream.concat(
-                CinemaBranchDirectory.REGIONS.stream().map(CinemaBranchDirectory.Region::name),
-                theaters.stream().map(Theater::getRegion).filter(StringUtils::hasText)
-        ).distinct().toList();
+        List<String> regions = theaters.stream().map(Theater::getRegion)
+                .filter(StringUtils::hasText).distinct().toList();
         String selectedRegion = requestedTheater != null ? requestedTheater.getRegion()
                 : region != null && regions.contains(region) ? region : null;
         var movieIds = movies.stream().map(MovieViewDto::getId).collect(Collectors.toSet());
@@ -144,17 +142,12 @@ public class BookingController {
         String currentRegion = selectedRegion;
         List<Theater> regionalTheaters = theaters.stream()
                 .filter(theater -> currentRegion == null || Objects.equals(theater.getRegion(), currentRegion)).toList();
-        List<String> directoryBranches = CinemaBranchDirectory.REGIONS.stream()
-                .filter(group -> group.name().equals(currentRegion))
-                .findFirst().map(CinemaBranchDirectory.Region::branches).orElse(List.of());
-        String selectedBranch = requestedTheater == null && branch != null && directoryBranches.contains(branch)
-                ? branch : null;
-        Theater selectedTheater = selectedBranch != null ? null : requestedTheater != null ? requestedTheater
+        Theater legacyTheater = branch == null ? null : regionalTheaters.stream()
+                .filter(theater -> branch.equals(theater.getName())).findFirst().orElse(null);
+        Theater selectedTheater = requestedTheater != null ? requestedTheater
+                : legacyTheater != null ? legacyTheater
                 : regionalTheaters.stream().filter(theater -> venuesWithShows.contains(theater.getId())).findFirst()
                 .orElse(regionalTheaters.isEmpty() ? null : regionalTheaters.get(0));
-        if (selectedBranch == null && selectedTheater == null && !directoryBranches.isEmpty()) {
-            selectedBranch = directoryBranches.get(0);
-        }
         List<ScheduleViewDto> theaterShows = selectedTheater == null ? List.of()
                 : published.stream().filter(show -> selectedTheater.getId().equals(show.getTheaterId())).toList();
         List<LocalDate> dates = theaterShows.stream().map(ScheduleViewDto::getShowDate)
@@ -170,8 +163,6 @@ public class BookingController {
         model.addAttribute("theaters", regionalTheaters);
         model.addAttribute("regions", regions);
         model.addAttribute("selectedRegion", selectedRegion);
-        model.addAttribute("directoryBranches", directoryBranches);
-        model.addAttribute("selectedBranch", selectedBranch);
         model.addAttribute("selectedTheater", selectedTheater);
         model.addAttribute("availableDates", dates);
         model.addAttribute("calendarDates", calendarDates);
